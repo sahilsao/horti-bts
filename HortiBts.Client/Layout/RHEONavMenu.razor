@@ -12,6 +12,44 @@
                         Icon="@Icons.Material.Filled.Dashboard">
                 @Lang.Text("Dashboard", "डैशबोर्ड")
             </MudNavLink>
+            <MudNavLink Href="/rheo/farmer-details" Match="NavLinkMatch.Prefix" Ripple
+                        Icon="@Icons.Material.Filled.PersonSearch">
+                @Lang.Text("Farmer Details", "कृषक विवरण")
+            </MudNavLink>
+            <MudNavGroup Ripple Icon="@Icons.Material.Filled.Edit">
+                <TitleContent>
+                    @Lang.Text("Application Verification", "आवेदन सत्यापन")
+                    <MudChip T="string" Size="Size.Small" Color="Color.Primary">FY (2025-26 / 2026-27)</MudChip>
+                </TitleContent>
+                <ChildContent>
+                    <MudNavLink Href="/rheo/scheme-type-wise-new-application-list" Match="NavLinkMatch.Prefix"
+                                Ripple Icon="@Icons.Material.Filled.DomainVerification">
+                        @Lang.Text("Scheme Wise New Application List (2025-26 / 2026-27)", "योजनावार नविन आवेदन सूची (2025-26 / 2026-27)")
+                    </MudNavLink>
+                </ChildContent>
+            </MudNavGroup>
+            <MudNavGroup Ripple Icon="@Icons.Material.Filled.FileOpen">
+                <TitleContent>
+                    @Lang.Text("Reports / Application Verification", "रिपोर्ट्स / आवेदन सत्यापन")
+                    <MudChip T="string" Size="Size.Small" Color="Color.Primary">FY (2026-27)</MudChip>
+                </TitleContent>
+                <ChildContent>
+                    <MudNavGroup Title="@Lang.Text("Applications Reports", "आवेदन रिपोर्ट्स")" Ripple
+                                 Icon="material-symbols-outlined/order_approve">
+                        @if (_finyears.FirstOrDefault() is { } financialYear)
+                        {
+                            <MudNavLink Href="@($"/reports/applications/current/farmerwise-farmer-applications-list")"
+                                        Match="NavLinkMatch.Prefix" Ripple="true" Icon="material-symbols-outlined/domain">
+
+                                @Lang.Text(
+                                    "Farmer Wise Applications List",
+                                    "किसानवार आवेदन सूची")
+
+                            </MudNavLink>
+                        }
+                    </MudNavGroup>
+                </ChildContent>
+            </MudNavGroup>
             <MudNavGroup Ripple Icon="@Icons.Material.Filled.FileOpen">
                 <TitleContent>
                     @Lang.Text("Reports", "रिपोर्ट्स")

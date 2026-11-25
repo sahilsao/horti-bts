@@ -14,7 +14,7 @@
 @using HortiBts.Shared.Dtos.SubDistricts
 @using Microsoft.AspNetCore.Components.Authorization
 
-@attribute [Authorize(Roles = "Admin, District")]
+@attribute [Authorize(Roles = "Admin, District, RHEO")]
 
 @inject IUserContextService UserContextService
 @inject DistrictsApiService DistrictsApiService
@@ -49,7 +49,8 @@
 
 <MudGrid Spacing="3" Class="mb-4">
     
-    <AuthorizeView Roles="Admin">
+     @if (IsAdmin)
+    {
         <MudItem xs="12" sm="4">
             <MudSelect T="int?"
                     Value="_selectedDistrictCensus"
@@ -70,7 +71,9 @@
                 }
             </MudSelect>
         </MudItem>
-    </AuthorizeView>
+    }
+    @if (!IsRheo)
+    {
     <MudItem xs="12" sm="4">
         <MudSelect T="int?"
                    Value="_selectedSubDistrictCode"
@@ -112,7 +115,7 @@
             }
         </MudSelect>
     </MudItem>
-
+}
     <MudItem xs="12" sm="4">
         <MudSelect T="int?"
                    @bind-Value="_selectedVillageCode"
@@ -206,8 +209,9 @@
             <MudTh><MudTableSortLabel SortBy="new Func<FarmerWiseFarmerApplicationsDto, object>(x => x.TotalLandKhasra!)">@Lang.Text("Total Khasra", "कुल खसरा")</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortBy="new Func<FarmerWiseFarmerApplicationsDto, object>(x => x.TotalLandArea!)">@Lang.Text("Total area (in hectares)", "कुल रकबा (हेक्टेयर में)")</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortBy="new Func<FarmerWiseFarmerApplicationsDto, object>(x => x.Area!)">@Lang.Text("Beneficiary area (in hectares)", "लाभान्वित रकबा(हेक्टेयर में)")</MudTableSortLabel></MudTh>
-            <AuthorizeView Roles="District" Context="authState">
+            <AuthorizeView Roles="District, RHEO" Context="authState">
                 <MudTh>@Lang.Text("View Application Letter", "आवेदन पत्र देखें")</MudTh>
+                <MudTh>@Lang.Text("Status (Accept/Reject the farmer)", "स्थिति (कृषक का स्वीकृत/निरस्त करें)")</MudTh>
             </AuthorizeView>
         </HeaderContent>
         <RowTemplate>
@@ -228,14 +232,24 @@
             <MudTd DataLabel="@Lang.Text("Beneficiary Khasra", "लाभान्वित खसरा")">@context.KhasraNo</MudTd>
             <MudTd DataLabel="@Lang.Text("Total area (in hectares)", "कुल रकबा (हेक्टेयर में)")">@context.TotalLandArea?.ToString("N2")</MudTd>
             <MudTd DataLabel="@Lang.Text("Beneficiary area (in hectares)", "लाभान्वित रकबा(हेक्टेयर में)")">@context.Area?.ToString("N2")</MudTd>
-            <AuthorizeView Roles="District" Context="authState">
+            <AuthorizeView Roles="District, RHEO" Context="authState">
                 <MudTd DataLabel="@Lang.Text("View Application Letter", "आवेदन पत्र देखें")">
+                    <MudTooltip Text="@Lang.Text("View Applications", "आवेदन देखें")">
                     <MudIconButton
                     Href="@($"/reports/farmer-application-letter-details/{context.ApplicationId}")"
                     Icon="@Icons.Material.Filled.Visibility"
                     Color="Color.Primary"
                     Size="Size.Small" />
+                     </MudTooltip>
                 </MudTd>
+                <MudTd DataLabel="@Lang.Text("Status (Accept/Reject the farmer)", "स्थिति (कृषक का स्वीकृत/निरस्त करें)")">
+                        <MudTooltip Text="@Lang.Text("Accept/Reject the farmer", "स्वीकृत/निरस्त करें")">
+                            <MudIconButton
+                                Icon="@Icons.Material.Filled.Visibility"
+                                Color="Color.Primary"
+                                Href="@($"rheo/approve-reject-farmer-new-application/{context.ApplicationId}")" />
+                        </MudTooltip>
+                    </MudTd>
             </AuthorizeView>
         </RowTemplate>
         <FooterContent>
@@ -267,7 +281,7 @@
                     @_filteredReportData.Sum(x => x.Area ?? 0).ToString("N2") @Lang.Text("(Hect.)", "(हेक्ट.)")
                 </b>
             </MudTd>
-            <AuthorizeView Roles="District" Context="authState">
+            <AuthorizeView Roles="District, RHEO" Context="authState">
                <MudTd></MudTd>
             </AuthorizeView>
         </FooterContent>
@@ -308,11 +322,29 @@
     private List<FarmerWiseFarmerApplicationsDto> _reportData = new();
 
     private string _searchString = string.Empty;
-
+private bool IsRheo => _currentUser.UserType == 12;
+private bool IsAdmin => !IsRheo && _currentUser.UserId == "100";
     protected override async Task OnInitializedAsync()
     {   
-        await LoadDistrictsAsync();
-        await LoadFinancialYearsAsync();
+        _currentUser = await UserContextService.GetCurrentUserAsync();   // was missing
+    await LoadFinancialYearsAsync();
+
+    if (IsRheo)
+    {
+        await PreselectRheoAsync();
+
+        // a link from a village report brings the village and the year: apply them,
+        // but never trust DistrictCode / SubDistrictCode / OfficerCode from the route
+        if (FinancialYear > 0)
+        {
+            _selectedVillageCode = VillageCode;
+            _selectedFinancialYear = FinancialYear;
+            await LoadReport();
+        }
+        return;
+    }
+
+    await LoadDistrictsAsync();
         
         if(DistrictCode>0 && SubDistrictCode>0 && VillageCode>0 && OfficerCode>0 && FinancialYear>0)
         {
@@ -332,17 +364,49 @@
             await LoadReport();
         }
     }
-    private async Task LoadDistrictsAsync()
+    private async Task PreselectRheoAsync()
+{
+    if (!int.TryParse(_currentUser.DistrictCode, out var districtCode)
+        || !int.TryParse(_currentUser.SubDistrictCode, out var subDistrictCode)
+        || !int.TryParse(_currentUser.UserId, out var officerCode))
     {
-        var result = await DistrictsApiService.GetDistrictsAsync();
-        if (result.IsSuccess)
-            _districts = result.Data!;
-        else
-            Snackbar.Add(Lang.Text("Failed to load districts.", "जिले लोड करने में विफल।"), Severity.Warning);
+        Snackbar.Add(Lang.Text("Could not read your district, block or officer code.",
+            "आपका जिला, विकासखण्ड या अधिकारी कोड प्राप्त नहीं हो सका।"), Severity.Warning);
+        return;
     }
 
+    await OnDistrictChanged(districtCode);        // loads the blocks
+    await OnSubDistrictChanged(subDistrictCode);  // loads the officers
+    await OnOfficerChanged(officerCode);          // loads the officer's villages for the Village select
+}
+
+private async Task LoadDistrictsAsync()
+{
+    var result = await DistrictsApiService.GetDistrictsAsync();
+    if (!result.IsSuccess || result.Data is null)
+    {
+        Snackbar.Add(Lang.Text("Failed to load districts.", "जिले लोड करने में विफल।"), Severity.Warning);
+        return;
+    }
+
+    if (IsAdmin)
+    {
+        _districts = result.Data;
+        return;
+    }
+
+    // District user: UserId is the district code. The district select is hidden, so select it here
+    _districts = result.Data
+        .Where(x => x.DistrictCensus.ToString() == _currentUser.UserId)
+        .ToList();
+
+    _selectedDistrictCensus = _districts.FirstOrDefault()?.DistrictCensus;
+    await OnDistrictChanged(_selectedDistrictCensus);
+}
     private async Task OnDistrictChanged(int? districtId)
     {
+        if (districtId is null or 0) return;
+
         _selectedDistrictCensus = districtId;
 
         // reset everything that depends on district
@@ -370,6 +434,8 @@
 
     private async Task OnSubDistrictChanged(int? subDistrictCode)
     {
+        if (subDistrictCode is null or 0) return;
+
         _selectedSubDistrictCode = subDistrictCode;
 
         // reset everything that depends on sub-district
@@ -477,8 +543,15 @@
 
         try
         {
-            var result =
-                await NewFarmerApplicationsListApiService
+            var result = IsRheo
+                ? await NewFarmerApplicationsListApiService
+                    .GetRptOfFarmerWiseFarmerApplicationsListAsync(
+                        0,
+                        0,
+                        0,
+                        _selectedOfficerCode ?? 0,
+                        _selectedFinancialYear!.Value)
+                : await NewFarmerApplicationsListApiService
                     .GetRptOfFarmerWiseFarmerApplicationsListAsync(
                         _selectedDistrictCensus!.Value,
                         _selectedSubDistrictCode!.Value,
@@ -530,17 +603,33 @@
     }
 
     private async Task Reset()
+{
+    _selectedFinancialYear = null;
+    _selectedVillageCode = null;
+    _reportData.Clear();
+
+    if (IsRheo)
     {
-        _selectedFinancialYear = null;
-        _selectedDistrictCensus = null;
-        _selectedSubDistrictCode = null;
-        _selectedOfficerCode = null;
-        _selectedVillageCode = null;
-        _subdistricts.Clear();
-        _officers.Clear();
-        _villages.Clear();
-        _reportData.Clear();
+        await PreselectRheoAsync();
+        return;
     }
+
+    _selectedSubDistrictCode = null;
+    _selectedOfficerCode = null;
+    _subdistricts.Clear();
+    _officers.Clear();
+    _villages.Clear();
+
+    if (IsAdmin)
+    {
+        _selectedDistrictCensus = null;
+    }
+    else
+    {
+        // District user: keep the district and reload its blocks
+        await OnDistrictChanged(_selectedDistrictCensus);
+    }
+}
 
     private IEnumerable<FarmerWiseFarmerApplicationsDto> _filteredReportData =>
             _reportData.Where(t =>

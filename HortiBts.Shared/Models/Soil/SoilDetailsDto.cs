@@ -61,6 +61,16 @@ public class SoilDetailsDto
     public string? SubCropCode { get; set; }
     public string? SubCropName { get; set; }
     public string? SubCropArea { get; set; }
+    public string? CropYear { get; set; }
+    public string? CropSeason { get; set; }
+    public string? UpdateDate { get; set; }
     public string? kafiyat { get; set; }
 
+}
+
+public sealed class GirdawariSearchParam
+{
+    public int Village_Code { get; set; }
+    public string Khasra_No { get; set; } = string.Empty;
+    public int Financial_Year { get; set; }
 }

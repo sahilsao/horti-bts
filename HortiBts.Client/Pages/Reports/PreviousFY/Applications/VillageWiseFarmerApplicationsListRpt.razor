@@ -22,6 +22,7 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Navigation
 @inject ExcelExportService ExcelExport
+@inject IUserContextService UserContextService
 
 <style>
     .report-header-row th,
@@ -45,45 +46,47 @@
 </MudText>
 
 <MudGrid Spacing="3" Class="mb-4">
-    <MudItem xs="12" sm="4">
-        <MudSelect T="int?" Value="_selectedDistrictCensus" Label="@Lang.Text("District", "जिला")"
-                   Variant="Variant.Outlined" ValueChanged="OnDistrictChanged">
+    @if (!IsRheo)
+    {
+        <MudItem xs="12" sm="4">
+            <MudSelect T="int?" Value="_selectedDistrictCensus" Label="@Lang.Text("District", "जिला")"
+                       Variant="Variant.Outlined" ValueChanged="OnDistrictChanged">
 
-            @foreach (var d in _districts)
-            {
-                <MudSelectItem T="int?" Value="@((int?)d.DistrictCensus)">
-                    @(Lang.IsHindi ? d.DistrictNameHindi : d.DistrictName)
-                </MudSelectItem>
-            }
-        </MudSelect>
-    </MudItem>
+                @foreach (var d in _districts)
+                {
+                    <MudSelectItem T="int?" Value="@((int?)d.DistrictCensus)">
+                        @(Lang.IsHindi ? d.DistrictNameHindi : d.DistrictName)
+                    </MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
 
-    <MudItem xs="12" sm="4">
-        <MudSelect T="int?" Value="_selectedSubDistrictCode" Label="@Lang.Text("Block", "विकासखण्ड")"
-                   Variant="Variant.Outlined" ValueChanged="OnSubDistrictChanged">
+        <MudItem xs="12" sm="4">
+            <MudSelect T="int?" Value="_selectedSubDistrictCode" Label="@Lang.Text("Block", "विकासखण्ड")"
+                       Variant="Variant.Outlined" ValueChanged="OnSubDistrictChanged">
 
-            @foreach (var s in _subdistricts)
-            {
-                <MudSelectItem T="int?" Value="@((int?)s.SubDistrictCode)">
-                    @(Lang.IsHindi ? s.SubDistrictNameHi : s.SubDistrictName)
-                </MudSelectItem>
-            }
-        </MudSelect>
-    </MudItem>
+                @foreach (var s in _subdistricts)
+                {
+                    <MudSelectItem T="int?" Value="@((int?)s.SubDistrictCode)">
+                        @(Lang.IsHindi ? s.SubDistrictNameHi : s.SubDistrictName)
+                    </MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
 
-    <MudItem xs="12" sm="4">
-        <MudSelect T="int?" @bind-Value="_selectedOfficerCode" Label="@Lang.Text("Officer", "अधिकारी")"
-                   Variant="Variant.Outlined">
+        <MudItem xs="12" sm="4">
+            <MudSelect T="int?" @bind-Value="_selectedOfficerCode" Label="@Lang.Text("Officer", "अधिकारी")"
+                       Variant="Variant.Outlined">
 
-            @foreach (var o in _officers)
-            {
-                <MudSelectItem T="int?" Value="@((int?)o.OfficerCode)">
-                    @o.OfficerName
-                </MudSelectItem>
-            }
-        </MudSelect>
-    </MudItem>
-
+                @foreach (var o in _officers)
+                {
+                    <MudSelectItem T="int?" Value="@((int?)o.OfficerCode)">
+                        @o.OfficerName
+                    </MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    }
     <MudItem xs="12" sm="4">
         <MudSelect T="int?" Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
                    @bind-Value="_selectedFinancialYear" Variant="Variant.Outlined" FullWidth="true" Class="mb-3"
@@ -147,48 +150,53 @@
             <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
             <MudTh>
                 <MudTableSortLabel SortBy="new Func<VillageWiseFarmerApplicationsDto, object>(x => x.VillageName!)">
-                    @Lang.Text("Village Name", "ग्राम का नाम")</MudTableSortLabel>
-                </MudTh>
-                <MudTh>
-                    <MudTableSortLabel SortBy="new Func<VillageWiseFarmerApplicationsDto, object>(x => x.FCount!)">
-                        @Lang.Text("Farmer Count", "कृषक संख्या")</MudTableSortLabel>
-                    </MudTh>
-                    <MudTh>
-                        <MudTableSortLabel SortBy="new Func<VillageWiseFarmerApplicationsDto, object>(x => x.SCount!)">
-                            @Lang.Text("Applications Count", "आवेदन संख्या")</MudTableSortLabel>
-                        </MudTh>
-                        <MudTh>
-                            <MudTableSortLabel SortBy="new Func<VillageWiseFarmerApplicationsDto, object>(x => x.Area!)">
-                                @Lang.Text("Area (Hectares)", "रकबा (हेक्टेयर में)")</MudTableSortLabel>
-                            </MudTh>
-                        </HeaderContent>
-                        <RowTemplate>
-                            <MudTd DataLabel="@Lang.Text("S.No.", "क्रमाँक")">@(_filteredReportData.ToList().IndexOf(context) + 1)</MudTd>
-                            <MudTd DataLabel="@Lang.Text("Village Name", "ग्राम का नाम")">
-                                <MudLink
-                                    Href="@($"/reports/applications/previous/farmerwise-farmer-applications-list/{_selectedDistrictCensus}/{_selectedSubDistrictCode}/{context.VillageCode}/{context.OfficerCode!.Value}/{_selectedFinancialYear!.Value}")"
-                                    Color="Color.Info">
-                                    @context.VillageName
-                                </MudLink>
-                            </MudTd>
-                            <MudTd DataLabel="@Lang.Text("Farmer Count", "कृषक संख्या")">@context.FCount</MudTd>
-                            <MudTd DataLabel="@Lang.Text("Applications Count", "आवेदन संख्या")">@context.SCount</MudTd>
-                            <MudTd DataLabel="@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")">
-                                @context.Area?.ToString("N2")</MudTd>
-                            </RowTemplate>
-                            <FooterContent>
-                                <MudTd></MudTd>
-                                <MudTd><b>@Lang.Text("Total", "योग")</b></MudTd>
-                                <MudTd><b>@_filteredReportData.Sum(x => x.FCount ?? 0)</b></MudTd>
-                                <MudTd><b>@_filteredReportData.Sum(x => x.SCount ?? 0)</b></MudTd>
-                                <MudTd><b>@_filteredReportData.Sum(x => x.Area ?? 0).ToString("N2") @Lang.Text("(Hect.)", "(हेक्ट.)")</b>
-                                </MudTd>
-                            </FooterContent>
-                            <PagerContent>
-                                <MudTablePager PageSizeOptions="new int[] { 10, 25, 50 }" />
-                            </PagerContent>
-                        </MudTable>
-                    }
+                    @Lang.Text("Village Name", "ग्राम का नाम")
+                </MudTableSortLabel>
+            </MudTh>
+            <MudTh>
+                <MudTableSortLabel SortBy="new Func<VillageWiseFarmerApplicationsDto, object>(x => x.FCount!)">
+                    @Lang.Text("Farmer Count", "कृषक संख्या")
+                </MudTableSortLabel>
+            </MudTh>
+            <MudTh>
+                <MudTableSortLabel SortBy="new Func<VillageWiseFarmerApplicationsDto, object>(x => x.SCount!)">
+                    @Lang.Text("Applications Count", "आवेदन संख्या")
+                </MudTableSortLabel>
+            </MudTh>
+            <MudTh>
+                <MudTableSortLabel SortBy="new Func<VillageWiseFarmerApplicationsDto, object>(x => x.Area!)">
+                    @Lang.Text("Area (Hectares)", "रकबा (हेक्टेयर में)")
+                </MudTableSortLabel>
+            </MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="@Lang.Text("S.No.", "क्रमाँक")">@(_filteredReportData.ToList().IndexOf(context) + 1)</MudTd>
+            <MudTd DataLabel="@Lang.Text("Village Name", "ग्राम का नाम")">
+                <MudLink Href="@($"/reports/applications/previous/farmerwise-farmer-applications-list/{_selectedDistrictCensus}/{_selectedSubDistrictCode}/{context.VillageCode}/{context.OfficerCode!.Value}/{_selectedFinancialYear!.Value}")"
+                         Color="Color.Info">
+                    @context.VillageName
+                </MudLink>
+            </MudTd>
+            <MudTd DataLabel="@Lang.Text("Farmer Count", "कृषक संख्या")">@context.FCount</MudTd>
+            <MudTd DataLabel="@Lang.Text("Applications Count", "आवेदन संख्या")">@context.SCount</MudTd>
+            <MudTd DataLabel="@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")">
+                @context.Area?.ToString("N2")
+            </MudTd>
+        </RowTemplate>
+        <FooterContent>
+            <MudTd></MudTd>
+            <MudTd><b>@Lang.Text("Total", "योग")</b></MudTd>
+            <MudTd><b>@_filteredReportData.Sum(x => x.FCount ?? 0)</b></MudTd>
+            <MudTd><b>@_filteredReportData.Sum(x => x.SCount ?? 0)</b></MudTd>
+            <MudTd>
+                <b>@_filteredReportData.Sum(x => x.Area ?? 0).ToString("N2") @Lang.Text("(Hect.)", "(हेक्ट.)")</b>
+            </MudTd>
+        </FooterContent>
+        <PagerContent>
+            <MudTablePager PageSizeOptions="new int[] { 10, 25, 50 }" />
+        </PagerContent>
+    </MudTable>
+}
 @code {
 
     private List<DistrictsDto> _districts = [];
@@ -199,6 +207,7 @@
     private int? _selectedDistrictCensus;
     private int? _selectedSubDistrictCode;
     private int? _selectedOfficerCode;
+    private bool IsRheo => _currentUser.UserType == 12;
 
     [Parameter]
     public int DistrictCode { get; set; }
@@ -218,8 +227,22 @@
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadDistrictsAsync();
+        
         await LoadFinancialYearsAsync();
+        if (IsRheo)
+        {
+            await PreselectRheoAsync();
+
+            // a link from another report brings the year: apply it, never trust the codes from the route
+            if (FinancialYear > 0)
+            {
+                _selectedFinancialYear = FinancialYear;
+                await LoadReport();
+            }
+            return;
+        }
+
+        await LoadDistrictsAsync();
 
         if (DistrictCode > 0 && SubDistrictCode > 0 && OfficerCode > 0 && FinancialYear > 0)
         {
@@ -239,6 +262,22 @@
 
             await LoadReport();
         }
+    }
+
+    private async Task PreselectRheoAsync()
+    {
+        if (!int.TryParse(_currentUser.DistrictCode, out var districtCode)
+            || !int.TryParse(_currentUser.SubDistrictCode, out var subDistrictCode)
+            || !int.TryParse(_currentUser.UserId, out var officerCode))
+        {
+            Snackbar.Add(Lang.Text("Could not read your district, block or officer code.",
+                "आपका जिला, विकासखण्ड या अधिकारी कोड प्राप्त नहीं हो सका।"), Severity.Warning);
+            return;
+        }
+
+        await OnDistrictChanged(districtCode);        // loads the blocks
+        await OnSubDistrictChanged(subDistrictCode);  // loads the officers
+        _selectedOfficerCode = officerCode;           // no village list on this page
     }
 
     private async Task LoadDistrictsAsync()
@@ -397,16 +436,19 @@ subDistrictCode.Value);
     private async Task Reset()
     {
         _selectedFinancialYear = null;
+        _reportData.Clear();
+
+        if (IsRheo) return;
+
         _selectedDistrictCensus = null;
         _selectedSubDistrictCode = null;
         _selectedOfficerCode = null;
         _subdistricts.Clear();
         _officers.Clear();
-        _reportData.Clear();
 
         Navigation.NavigateTo(
-                "/reports/applications/previous/villagewise-farmer-applications-list",
-                replace: true);
+            "/reports/applications/previous/villagewise-farmer-applications-list",
+            replace: true);
     }
 
     private IEnumerable<VillageWiseFarmerApplicationsDto> _filteredReportData =>
@@ -419,8 +461,7 @@ subDistrictCode.Value);
 
     private List<ExcelColumn<VillageWiseFarmerApplicationsDto>> GetColumns() => new()
     {
-
-new() { HeaderEn = "Village", HeaderHi = "ग्राम",
+        new() { HeaderEn = "Village", HeaderHi = "ग्राम",
                 ValueSelector = x => x.VillageName! },
         new() { HeaderEn = "Farmer Count", HeaderHi = "कृषक संख्या",
                 ValueSelector = x => x.FCount ?? 0,

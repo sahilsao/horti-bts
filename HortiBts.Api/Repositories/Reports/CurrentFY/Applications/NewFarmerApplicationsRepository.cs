@@ -178,15 +178,31 @@ public class NewFarmerApplicationsRepository(IDbConnectionFactory connectionFact
     int districtCode, int subDistrictCode, int villageCode, int officerCode, int financialYear)
     {
         using var connection = connectionFactory.CreateConnection();
-        string Sql = @"
+
+        const string sql = """
         SELECT DISTINCT
-            fa.application_id, mf.uf_id, fa.fd_id, fa.hf_id, sd.sd_id, fa.village_code, v.village_name,
-            mf.farmer_name_eng, mf.farmer_name_hi, mf.father_name, mf.mobile_no,
-            sd.scheme_type, sd.scheme_id, ms.scheme_name, mc.cname AS component_name, sd.component_id,
-            SUM(DISTINCT sd.area) AS area, SUM(DISTINCT sd.quantity) AS quantity,
-            GROUP_CONCAT(DISTINCT ld.khasra_no, '(', ld.area, ') ') AS total_land_khasra,
-            SUM(DISTINCT ld.area) AS total_land_area,
-            GROUP_CONCAT(DISTINCT ' ', sk.khasra_no) AS khasra_no, sd.financial_year
+            fa.application_id AS ApplicationId,
+            mf.uf_id AS UfId,
+            fa.fd_id AS FdId,
+            fa.hf_id AS HfId,
+            sd.sd_id AS SdId,
+            fa.village_code AS VillageCode,
+            v.village_name AS VillageName,
+            mf.farmer_name_eng AS FarmerNameEng,
+            mf.farmer_name_hi AS FarmerNameHi,
+            mf.father_name AS FatherName,
+            mf.mobile_no AS MobileNo,
+            sd.scheme_type AS SchemeType,
+            sd.scheme_id AS SchemeId,
+            ms.scheme_name AS SchemeName,
+            mc.cname AS ComponentName,
+            sd.component_id AS ComponentId,
+            SUM(DISTINCT sd.area) AS Area,
+            SUM(DISTINCT sd.quantity) AS Quantity,
+            GROUP_CONCAT(DISTINCT ld.khasra_no, '(', ld.area, ') ') AS TotalLandKhasra,
+            SUM(DISTINCT ld.area) AS TotalLandArea,
+            GROUP_CONCAT(DISTINCT ' ', sk.khasra_no) AS KhasraNo,
+            sd.financial_year AS FinancialYear
         FROM temp_scheme_details sd
         INNER JOIN temp_farmer_application fa ON sd.application_id = fa.application_id
         INNER JOIN view_all_villages v ON v.village_code = fa.village_code
@@ -195,17 +211,21 @@ public class NewFarmerApplicationsRepository(IDbConnectionFactory connectionFact
         INNER JOIN mas_component_horti mc ON mc.c_id = sd.component_id
         INNER JOIN temp_land_details ld ON ld.application_id = fa.application_id
         INNER JOIN temp_scheme_khasra_details sk ON sk.sd_id = sd.sd_id
-        LEFT JOIN officer_village_details ovd ON ovd.village_code = fa.village_code
-        LEFT JOIN mas_raeo mr ON mr.officer_code = ovd.officer_code AND mr.usertype = 3
         WHERE sd.financial_year = @FinancialYear
-        AND (@DistrictCode IS NULL OR @DistrictCode = 0 OR v.DistCodeCensus = @DistrictCode)
-        AND (@SubDistrictCode IS NULL OR @SubDistrictCode = 0 OR v.subdistrict_code = @SubDistrictCode)
-        AND (@VillageCode IS NULL OR @VillageCode = 0 OR v.village_code = @VillageCode)
-        AND (@OfficerCode IS NULL OR @OfficerCode = 0 OR mr.officer_code = @OfficerCode)
+          AND (@DistrictCode = 0 OR v.DistCodeCensus = @DistrictCode)
+          AND (@SubDistrictCode = 0 OR v.subdistrict_code = @SubDistrictCode)
+          AND (@VillageCode = 0 OR v.village_code = @VillageCode)
+          AND (@OfficerCode = 0 OR EXISTS (
+                SELECT 1
+                FROM officer_village_details ovd
+                INNER JOIN mas_raeo mr ON mr.officer_code = ovd.officer_code AND mr.usertype = 3
+                WHERE ovd.village_code = fa.village_code
+                  AND mr.officer_code = @OfficerCode))
         GROUP BY sd.application_id, sd.scheme_id, sd.component_id
-        ORDER BY v.village_name, mf.farmer_name_eng;";
+        ORDER BY v.village_name, mf.farmer_name_eng
+        """;
 
-        var result = await connection.QueryAsync<FarmerWiseFarmerApplicationsDto>(Sql, new
+        var result = await connection.QueryAsync<FarmerWiseFarmerApplicationsDto>(sql, new
         {
             DistrictCode = districtCode,
             SubDistrictCode = subDistrictCode,
@@ -213,6 +233,7 @@ public class NewFarmerApplicationsRepository(IDbConnectionFactory connectionFact
             OfficerCode = officerCode,
             FinancialYear = financialYear
         });
+
         return Result<List<FarmerWiseFarmerApplicationsDto>>.Success(result.ToList());
     }
 }
