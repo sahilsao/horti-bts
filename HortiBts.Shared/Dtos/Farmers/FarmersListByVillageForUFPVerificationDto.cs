@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace HortiBts.Shared.Dtos.Farmers
+﻿namespace HortiBts.Shared.Dtos.Farmers
 {
     public class FarmersListByVillageForUFPVerificationDto
     {

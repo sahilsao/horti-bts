@@ -1,23 +1,25 @@
-﻿using Microsoft.AspNetCore.Components.Authorization;
+﻿using HortiBts.Client.MultiLanguage;
+using Microsoft.AspNetCore.Components.Authorization;
 using System.Security.Claims;
-using HortiBts.Client.MultiLanguage;
 
 namespace HortiBts.Client.Services.Auth
 {
     public interface IUserContextService
     {
         Task<CurrentUserInfo> GetCurrentUserAsync();
-
         string GetUserRoleText(CurrentUserInfo currentUser);
-
         string GetUserNameText(CurrentUserInfo currentUser);
+        string GetRheoUserDistrictCode(CurrentUserInfo currentUser);
+        string GetRheoUserSubDistrictCode(CurrentUserInfo currentUser);
     }
 
     public record CurrentUserInfo(
         string UserId,
         string UsernameEn,
         string UsernameHi,
-        int UserType);
+        int UserType,
+        string DistrictCode = "",
+        string SubDistrictCode = "");
 
     public class UserContextService(
         AuthenticationStateProvider authStateProvider,
@@ -31,6 +33,8 @@ namespace HortiBts.Client.Services.Auth
             var userId = user.Identity?.Name ?? "";
             var usernameEn = user.FindFirst("username_en")?.Value ?? "";
             var usernameHi = user.FindFirst("username_hi")?.Value ?? "";
+            var districtCode = user.FindFirst("district_code")?.Value ?? "";
+            var subDistrictCode = user.FindFirst("subdistrict_code")?.Value ?? "";
 
             var userTypeClaim =
                 user.FindFirst("UserType")?.Value ??
@@ -43,7 +47,9 @@ namespace HortiBts.Client.Services.Auth
                 userId,
                 usernameEn,
                 usernameHi,
-                userType);
+                userType,
+                districtCode,
+                subDistrictCode);
         }
 
         public string GetUserRoleText(CurrentUserInfo currentUser)
@@ -76,5 +82,8 @@ namespace HortiBts.Client.Services.Auth
                 currentUser.UsernameEn,
                 currentUser.UsernameHi);
         }
+        public string GetRheoUserDistrictCode(CurrentUserInfo currentUser) => currentUser.DistrictCode;
+        public string GetRheoUserSubDistrictCode(CurrentUserInfo currentUser) => currentUser.SubDistrictCode;
+
     }
 }

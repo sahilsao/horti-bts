@@ -2,7 +2,6 @@
 using HortiBts.Api.Data;
 using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.Reports.PreviousFY.Comparative;
-using Microsoft.AspNetCore.Connections;
 
 namespace HortiBts.Api.Repositories.Reports.PreviousFY.Comparative
 {
@@ -10,7 +9,7 @@ namespace HortiBts.Api.Repositories.Reports.PreviousFY.Comparative
     {
         Task<Result<List<DistWiseComparativeFarmerRegistrationDto>>> GetRptOfDistWiseComparativeFarmerRegistrationAsync(int financialYear);
         Task<Result<List<BlockWiseComparativeFarmerRegistrationDto>>> GetRptOfBlockWiseComparativeFarmerRegistrationAsync(int districtCode, int financialYear);
-        Task<Result<List<RheoWiseComparativeFarmerRegistrationDto>>> GetRptOfRheoWiseComparativeFarmerRegistrationAsync(RheoWiseFarmerFilterDto filter);        
+        Task<Result<List<RheoWiseComparativeFarmerRegistrationDto>>> GetRptOfRheoWiseComparativeFarmerRegistrationAsync(RheoWiseFarmerFilterDto filter);
         Task<Result<List<VillageWiseComparativeFarmerRegistrationDto>>> GetRptOfVillageWiseComparativeFarmerRegistrationAsync(int officerCode, int financialYear);
     }
     public class ComparativeFarmerRegistrationRepository(IDbConnectionFactory connectionFactory) : IComparativeFarmerRegistrationRepository

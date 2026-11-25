@@ -18,6 +18,6 @@
 
         public string? DistrictCode { get; set; }
 
-        public int? SubDistrictCode { get; set; }
+        public string? SubDistrictCode { get; set; }
     }
 }

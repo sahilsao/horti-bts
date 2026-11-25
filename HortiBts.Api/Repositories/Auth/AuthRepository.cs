@@ -67,9 +67,9 @@ namespace HortiBts.Api.Repositories.Auth
                          user.UsernameEn,
                          user.UsernameHi,
                          user.DistrictCode,
-                         user.SubDistrictCode,
 
-                         user.PasswordFlag));
+                         user.PasswordFlag,
+                         user.SubDistrictCode));
         }
 
         public async Task<Result<LoginResponseDto>> RefreshTokenAsync(string refreshToken)
@@ -122,9 +122,10 @@ namespace HortiBts.Api.Repositories.Auth
                   user.UsernameHi,
 
                   user.DistrictCode,
-                  user.SubDistrictCode,
 
-                  user.PasswordFlag));
+                  user.PasswordFlag,
+
+                  user.SubDistrictCode));
         }
 
         public async Task<Result<PasswordUpdateResult>> ChangeAdminPasswordAsync(string currentPassword, string newPassword)

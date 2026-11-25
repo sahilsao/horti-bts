@@ -9,7 +9,7 @@ namespace HortiBts.Client.Services.Reports.Scheme
         public async Task<Result<List<SchemeWiseRegistrationDto>>> GetSchemeWiseFarmerRegistrationListAsync
            (int districtCode,
              int subDistrictCode,
-             int officerCode,             
+             int officerCode,
              int villageCode,
              int financialYear)
         {
@@ -21,7 +21,7 @@ namespace HortiBts.Client.Services.Reports.Scheme
                     $"api/reports/backlog/scheme-wise-farmer-registration?" +
                     $"&districtCode={districtCode}" +
                     $"&subDistrictCode={subDistrictCode}" +
-                    $"&officerCode={officerCode}" +                    
+                    $"&officerCode={officerCode}" +
                     $"&villageCode={villageCode}" +
                     $"&financialYear={financialYear}"
                 );

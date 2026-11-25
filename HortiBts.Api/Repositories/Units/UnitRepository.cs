@@ -1,7 +1,6 @@
 ﻿using Dapper;
 using HortiBts.Api.Data;
 using HortiBts.Shared.Common;
-using HortiBts.Shared.Dtos.Districts;
 using HortiBts.Shared.Dtos.Units;
 
 namespace HortiBts.Api.Repositories.Units

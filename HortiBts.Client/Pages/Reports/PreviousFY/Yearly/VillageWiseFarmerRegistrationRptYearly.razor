@@ -12,7 +12,7 @@
 @using HortiBts.Shared.Dtos.Officers
 @using HortiBts.Shared.Dtos.Reports.PreviousFY.Yearly
 @using HortiBts.Shared.Dtos.SubDistricts
-@attribute [Authorize(Roles = "Admin, District")]
+@attribute [Authorize(Roles = "Admin, District, RHEO")]
 
 @inject DistrictsApiService DistrictsApiService
 @inject SubDistrictsApiService SubDistrictsApiService
@@ -46,6 +46,8 @@
 </MudText>
 
 <MudGrid Spacing="3" Class="mb-4">
+    @if (!IsRheo)
+    {
     <MudItem xs="12" sm="4">
         <MudSelect T="int?"
                    Value="_selectedDistrictCensus"
@@ -92,7 +94,7 @@
             }
         </MudSelect>
     </MudItem>
-
+    }
     <MudItem xs="12" sm="4">
         <MudSelect T="int?"
                    Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
@@ -186,8 +188,23 @@
                     @context.VillageName
                 </MudLink>
             </MudTd>
-            <MudTd DataLabel="@Lang.Text("Farmer Count", "कृषक संख्या")">@context.FarmerCount</MudTd>
-            <MudTd DataLabel="@Lang.Text("Applications Count", "आवेदन संख्या")">@context.SchemeCount</MudTd>
+            <MudTd DataLabel="@Lang.Text("Farmer Count", "कृषक संख्या")"> 
+                @if ((context.FarmerCount ?? 0) > 0)
+        {             
+                <MudLink
+                        Href="@($"/reports/yearly/previous/farmerwise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.VillageCode}/{context.OfficerCode!.Value}/{_selectedFinancialYear!.Value}/{0}/{0}/{0}")"
+                         Color="Color.Info">
+                        @context.FarmerCount
+                    </MudLink>
+                
+                }
+                else
+                {
+                     @context.FarmerCount
+                    
+                }
+                </MudTd>
+                <MudTd DataLabel="@Lang.Text("Applications Count", "आवेदन संख्या")">@context.SchemeCount</MudTd>
             <MudTd DataLabel="@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")">@context.Area?.ToString("N2")</MudTd>
             <MudTd DataLabel="@Lang.Text("Subsidy Amount", "अनुदान राशि")">₹@context.Subsidy?.ToString("N2")</MudTd>
         </RowTemplate>
@@ -230,12 +247,28 @@
     private List<VillageWiseFarmerRegistrationDto> _reportData = new();
 
     private string _searchString = string.Empty;
-
+private bool IsRheo => _currentUser.UserType == 12;
+private bool IsAdmin => !IsRheo && _currentUser.UserId == "100";
     protected override async Task OnInitializedAsync()
     {
         _currentUser = await UserContextService.GetCurrentUserAsync();
-        await LoadDistrictsAsync();
+      
         await LoadFinancialYearsAsync();
+
+        if (IsRheo)
+    {
+        await PreselectRheoAsync();
+
+        // a link from another report brings the year: apply it, never trust the codes from the route
+        if (FinancialYear > 0)
+        {
+            _selectedFinancialYear = FinancialYear;
+            await LoadReport();
+        }
+        return;
+    }
+
+      await LoadDistrictsAsync();
 
         if (DistrictCode > 0 && SubDistrictCode > 0 && OfficerCode > 0 && FinancialYear > 0)
         {
@@ -257,31 +290,45 @@
         }
     }
 
-    private async Task LoadDistrictsAsync()
+    private async Task PreselectRheoAsync()
+{
+    if (!int.TryParse(_currentUser.DistrictCode, out var districtCode)
+        || !int.TryParse(_currentUser.SubDistrictCode, out var subDistrictCode)
+        || !int.TryParse(_currentUser.UserId, out var officerCode))
     {
-        var result = await DistrictsApiService.GetDistrictsAsync();
-        if (result.IsSuccess)
-        {
-            if (_currentUser.UserId != "100") // Admin user
-            {
-                _districts = result.Data!
-                    .Where(x => x.DistrictCensus.ToString() == _currentUser.UserId)
-                    .ToList();
-
-                _selectedDistrictCensus = _districts.FirstOrDefault()?.DistrictCensus;
-            }
-            else
-            {
-                _districts = result.Data!;
-            }
-        }
-        else
-        {
-            Snackbar.Add(
-                Lang.Text("Failed to load districts.", "जिले लोड करने में विफल।"),
-                Severity.Warning);
-        }
+        Snackbar.Add(Lang.Text("Could not read your district, block or officer code.",
+            "आपका जिला, विकासखण्ड या अधिकारी कोड प्राप्त नहीं हो सका।"), Severity.Warning);
+        return;
     }
+
+    await OnDistrictChanged(districtCode);        // loads the blocks
+    await OnSubDistrictChanged(subDistrictCode);  // loads the officers
+    _selectedOfficerCode = officerCode;           // no village list on this page
+}
+
+    private async Task LoadDistrictsAsync()
+{
+    var result = await DistrictsApiService.GetDistrictsAsync();
+    if (!result.IsSuccess || result.Data is null)
+    {
+        Snackbar.Add(Lang.Text("Failed to load districts.", "जिले लोड करने में विफल।"), Severity.Warning);
+        return;
+    }
+
+    if (IsAdmin)
+    {
+        _districts = result.Data;
+        return;
+    }
+
+    // District user: UserId is the district code
+    _districts = result.Data
+        .Where(x => x.DistrictCensus.ToString() == _currentUser.UserId)
+        .ToList();
+
+    _selectedDistrictCensus = _districts.FirstOrDefault()?.DistrictCensus;
+    await OnDistrictChanged(_selectedDistrictCensus);   // was missing: loads the blocks
+}
 
     private async Task OnDistrictChanged(int? districtId)
     {
@@ -427,19 +474,22 @@
     }
 
     private async Task Reset()
-    {
-        _selectedFinancialYear = null;
-        _selectedDistrictCensus = null;
-        _selectedSubDistrictCode = null;
-        _selectedOfficerCode = null;
-        _subdistricts.Clear();
-        _officers.Clear();
-        _reportData.Clear();
+{
+    _selectedFinancialYear = null;
+    _reportData.Clear();
 
-        Navigation.NavigateTo(
-                "/reports/yearly/previous/villagewise-farmer-registration-report",
-                replace: true);
-    }
+    if (IsRheo) return;
+
+    _selectedDistrictCensus = null;
+    _selectedSubDistrictCode = null;
+    _selectedOfficerCode = null;
+    _subdistricts.Clear();
+    _officers.Clear();
+
+    Navigation.NavigateTo(
+        "/reports/yearly/previous/villagewise-farmer-registration-report",
+        replace: true);
+}
 
     private IEnumerable<VillageWiseFarmerRegistrationDto> _filteredReportData =>
             _reportData.Where(t =>

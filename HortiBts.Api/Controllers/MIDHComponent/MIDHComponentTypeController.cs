@@ -1,11 +1,8 @@
 ﻿using HortiBts.Api.Helpers;
-using HortiBts.Api.Repositories.MIDHSchemes;
-using HortiBts.Shared.Dtos.Flag;
-using HortiBts.Shared.Dtos.Schemes;
-using Microsoft.AspNetCore.Mvc;
-using HortiBts.Shared.Dtos.MIDHSchemes;
 using HortiBts.Api.Repositories.MIDHComponents;
+using HortiBts.Shared.Dtos.Flag;
 using HortiBts.Shared.Dtos.MIDHComponents;
+using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.MIDHComponent;
 

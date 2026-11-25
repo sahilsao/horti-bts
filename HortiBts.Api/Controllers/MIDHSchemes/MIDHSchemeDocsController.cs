@@ -1,7 +1,6 @@
-﻿using HortiBts.Shared.Dtos.Schemes;
-using Microsoft.AspNetCore.Mvc;
-using HortiBts.Api.Repositories.MIDHSchemes;
+﻿using HortiBts.Api.Repositories.MIDHSchemes;
 using HortiBts.Shared.Dtos.MIDHSchemes;
+using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.MIDHSchemes;
 

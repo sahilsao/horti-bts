@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace HortiBts.Shared.Dtos.Reports.PreviousFY.BacklogYearly
+﻿namespace HortiBts.Shared.Dtos.Reports.PreviousFY.BacklogYearly
 {
     public class DistWiseFarmerRegistrationDto
     {

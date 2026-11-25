@@ -77,7 +77,8 @@
 }
 @if (_reportData.Any())
 {
-    <MudTable Items="_filteredReportData" SortLabel="Sort By" Bordered="true" CustomHeader="true" Dense="true" Hover="true" Elevation="1" Class="mt-4">
+    <MudTable Items="_filteredReportData" SortLabel="Sort By" Bordered="true" CustomHeader="true" Dense="true" Hover="true"
+              Elevation="1" Class="mt-4">
         <ToolBarContent>
             <MudText Typo="Typo.h6">
                 @Lang.Text("Distwise Farmer Comparative Registration Report (Yearly)", "जिलावार तुलनात्मक रिपोर्ट उद्यानिकी कृषक पंजीयन रिपोर्ट (वार्षिक)")
@@ -85,8 +86,7 @@
             </MudText>
             <MudSpacer />
             <MudTextField @bind-Value="_searchString" Placeholder="@Lang.Text("Search", "खोजें")"
-                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true"
-                          Class="mr-4" />
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" Class="mr-4" />
             <MudTooltip Text="@Lang.Text("Export to Excel", "एक्सेल में निर्यात करें")">
                 <MudIconButton Icon="@Icons.Custom.FileFormats.FileExcel" Color="Color.Success" OnClick="ExportToExcel" />
             </MudTooltip>
@@ -99,7 +99,8 @@
                 </MudTh>
 
                 <MudTh RowSpan="2">
-                    <MudTableSortLabel SortBy="new Func<DistWiseComparativeFarmerRegistrationDto, object>(x => Lang.Text(x.DistrictNameEn!, x.DistrictNameEn!))">
+                    <MudTableSortLabel
+                        SortBy="new Func<DistWiseComparativeFarmerRegistrationDto, object>(x => Lang.Text(x.DistrictNameEn!, x.DistrictNameEn!))">
                         @Lang.Text("District", "जिला")
                     </MudTableSortLabel>
                 </MudTh>
@@ -113,25 +114,29 @@
             <MudTHeadRow Class="report-header-row">
 
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<DistWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb4!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<DistWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb4!)">
                         @Lang.Text($"Year {y4}", $"वर्ष {y4}")
                     </MudTableSortLabel>
                 </MudTh>
 
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<DistWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb3!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<DistWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb3!)">
                         @Lang.Text($"Year {y3}", $"वर्ष {y3}")
                     </MudTableSortLabel>
                 </MudTh>
 
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<DistWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb2!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<DistWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb2!)">
                         @Lang.Text($"Year {y2}", $"वर्ष {y2}")
                     </MudTableSortLabel>
                 </MudTh>
 
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<DistWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb1!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<DistWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb1!)">
                         @Lang.Text($"Year {y1}", $"वर्ष {y1}")
                     </MudTableSortLabel>
                 </MudTh>
@@ -155,43 +160,80 @@
             <MudTd DataLabel="@Lang.Text("S.No.", "क्रमाँक")">@(_filteredReportData.ToList().IndexOf(context) + 1)</MudTd>
             <MudTd DataLabel="@Lang.Text("District", "जिला")">
                 <MudTooltip Text="@tooltipText4" Color="Color.Info" Placement="Placement.Top">
-                    <MudLink Href="@($"/reports/comparative/previous/blockwise-farmer-registration-report/{context.DistrictCode!.Value}/{_selectedFinancialYear!.Value}")"
-                             Color="Color.Info">
+                    <MudLink
+                        Href="@($"/reports/comparative/previous/blockwise-farmer-registration-report/{context.DistrictCode!.Value}/{_selectedFinancialYear!.Value}")"
+                        Color="Color.Info">
                         @Lang.Text(context.DistrictNameEn!, context.DistrictNameHi!)
                     </MudLink>
                 </MudTooltip>
             </MudTd>
             <MudTd DataLabel="@Lang.Text($"Year {y4}", $"वर्ष {y4}")">
-                <MudTooltip Text="@tooltipText4" Color="Color.Info" Disabled="@(context.TotalFarmerCountFyb4 == 0)" Placement="Placement.Top">
-                    <MudLink Href="@($"/reports/yearly/blockwise-farmer-registration-report/{context.DistrictCode!.Value}/{_selectedFinancialYear!.Value}")"
-                             Disabled="@(context.TotalFarmerCountFyb4 == 0)" Color="Color.Info">
-                        @context.TotalFarmerCountFyb4
-                    </MudLink>
-                </MudTooltip>
+                @if ((context.TotalFarmerCountFyb4 ?? 0) > 0)
+                {
+                    <MudTooltip Text="@tooltipText4" Color="Color.Info" 
+                                Placement="Placement.Top">
+                        <MudLink
+                            Href="@($"/reports/yearly/blockwise-farmer-registration-report/{context.DistrictCode!.Value}/{_selectedFinancialYear!.Value}")"
+                             Color="Color.Info">
+                            @context.TotalFarmerCountFyb4
+                        </MudLink>
+                    </MudTooltip>
+                }
+                else
+                {
+                    @(context.TotalFarmerCountFyb4 ?? 0)
+                }
             </MudTd>
             <MudTd DataLabel="@Lang.Text($"Year {y3}", $"वर्ष {y3}")">
-                <MudTooltip Text="@tooltipText3" Color="Color.Info" Disabled="@(context.TotalFarmerCountFyb3 == 0)" Placement="Placement.Top">
-                    <MudLink Href="@($"/reports/yearly/blockwise-farmer-registration-report/{context.DistrictCode!.Value}/{(_selectedFinancialYear - 1)!.Value}")"
-                             Disabled="@(context.TotalFarmerCountFyb3 == 0)" Color="Color.Info">
-                        @context.TotalFarmerCountFyb3
-                    </MudLink>
-                </MudTooltip>
+                @if ((context.TotalFarmerCountFyb3 ?? 0) > 0)
+                {
+                    <MudTooltip Text="@tooltipText3" Color="Color.Info" 
+                                Placement="Placement.Top">
+                        <MudLink
+                            Href="@($"/reports/yearly/blockwise-farmer-registration-report/{context.DistrictCode!.Value}/{(_selectedFinancialYear - 1)!.Value}")"
+                             Color="Color.Info">
+                            @context.TotalFarmerCountFyb3
+                        </MudLink>
+                    </MudTooltip>
+                }
+                else
+                {
+                    @(context.TotalFarmerCountFyb3 ?? 0)
+                }
             </MudTd>
             <MudTd DataLabel="@Lang.Text($"Year {y2}", $"वर्ष {y2}")">
-                <MudTooltip Text="@tooltipText2" Color="Color.Info" Disabled="@(context.TotalFarmerCountFyb2 == 0)" Placement="Placement.Top">
-                    <MudLink Href="@($"/reports/yearly/blockwise-farmer-registration-report/{context.DistrictCode!.Value}/{(_selectedFinancialYear - 2)!.Value}")"
-                             Disabled="@(context.TotalFarmerCountFyb2 == 0)" Color="Color.Info">
-                        @context.TotalFarmerCountFyb2
-                    </MudLink>
-                </MudTooltip>
+                @if ((context.TotalFarmerCountFyb2 ?? 0) > 0)
+                {
+                    <MudTooltip Text="@tooltipText2" Color="Color.Info" 
+                                Placement="Placement.Top">
+                        <MudLink
+                            Href="@($"/reports/yearly/blockwise-farmer-registration-report/{context.DistrictCode!.Value}/{(_selectedFinancialYear - 2)!.Value}")"
+                             Color="Color.Info">
+                            @context.TotalFarmerCountFyb2
+                        </MudLink>
+                    </MudTooltip>
+                }
+                else
+                {
+                    @(context.TotalFarmerCountFyb2 ?? 0)
+                }
             </MudTd>
             <MudTd DataLabel="@Lang.Text($"Year {y1}", $"वर्ष {y1}")">
-                <MudTooltip Text="@tooltipText1" Color="Color.Info" Disabled="@(context.TotalFarmerCountFyb1 == 0)" Placement="Placement.Top">
-                    <MudLink Href="@($"/reports/yearly/blockwise-farmer-registration-report/{context.DistrictCode!.Value}/{(_selectedFinancialYear - 3)!.Value}")"
-                             Disabled="@(context.TotalFarmerCountFyb1 == 0)" Color="Color.Info">
-                        @context.TotalFarmerCountFyb1
-                    </MudLink>
-                </MudTooltip>
+                @if ((context.TotalFarmerCountFyb1 ?? 0) > 0)
+                {
+                    <MudTooltip Text="@tooltipText1" Color="Color.Info" 
+                                Placement="Placement.Top">
+                        <MudLink
+                            Href="@($"/reports/yearly/blockwise-farmer-registration-report/{context.DistrictCode!.Value}/{(_selectedFinancialYear - 3)!.Value}")"
+                             Color="Color.Info">
+                            @context.TotalFarmerCountFyb1
+                        </MudLink>
+                    </MudTooltip>
+                }
+                else
+                {
+                    @(context.TotalFarmerCountFyb1 ?? 0)
+                }
             </MudTd>
         </RowTemplate>
         <FooterContent>
@@ -246,7 +288,8 @@
         _isLoading = true;
         try
         {
-            var result = await ComparativeFarmerRegistrationApiService.GetComparativeDistWiseFarmerRegistrationListAsync(_selectedFinancialYear!.Value);
+            var result = await
+ComparativeFarmerRegistrationApiService.GetComparativeDistWiseFarmerRegistrationListAsync(_selectedFinancialYear!.Value);
             if (result.IsSuccess && result.Data is not null)
             {
                 if (result.Data.Any())

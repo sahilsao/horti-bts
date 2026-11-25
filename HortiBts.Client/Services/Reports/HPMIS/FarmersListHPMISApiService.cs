@@ -1,4 +1,3 @@
-using System;
 using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.Reports.HPMIS;
 
@@ -31,6 +30,6 @@ public class FarmersListHPMISApiService(HttpClient http)
 public class FarmerListQueryParams
 {
     public string SearchFlag { get; set; } = string.Empty; // DIST, SUBDIST, OFFICER, VILL, FARMER
-    public int  FinancialYear { get; set; }
+    public int FinancialYear { get; set; }
     public int? Id { get; set; }
 }

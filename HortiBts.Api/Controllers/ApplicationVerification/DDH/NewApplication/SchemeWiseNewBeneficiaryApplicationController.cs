@@ -1,6 +1,4 @@
-using System;
 using HortiBts.Api.Repositories.ApplicationVerification.DDH.NewApplication;
-using HortiBts.Shared.Dtos.ApplicationVerification.DDH.NewApplication;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.ApplicationVerification.DDH

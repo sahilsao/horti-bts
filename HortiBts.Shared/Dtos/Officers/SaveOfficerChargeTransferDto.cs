@@ -1,5 +1,3 @@
-using System;
-
 namespace HortiBts.Shared.Dtos.Officers;
 
 public class SaveOfficerChargeTransferDto

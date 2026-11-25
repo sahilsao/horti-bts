@@ -1,5 +1,3 @@
-using System;
-
 namespace HortiBts.Shared.Dtos.ApplicationVerification.DDH.OldApplication;
 
 public class SchemeTypeWiseOldApplicationsListDto

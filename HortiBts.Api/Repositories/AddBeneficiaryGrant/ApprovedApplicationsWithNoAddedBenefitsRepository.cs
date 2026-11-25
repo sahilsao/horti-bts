@@ -150,7 +150,7 @@ public class ApprovedApplicationsWithNoAddedBenefitsRepository(IDbConnectionFact
     public async Task<Result<int>> SaveApplicationSchemeBenefitDataAsync(SaveApplicationSchemeBenefitDataDto dto, string createdBy, string clientIp)
     {
         using var connection = connectionFactory.CreateConnection(HortiDb.Bts);
-        connection.Open(); 
+        connection.Open();
         using var tran = connection.BeginTransaction();
 
         try

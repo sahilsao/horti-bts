@@ -12,7 +12,7 @@
 @using HortiBts.Shared.Dtos.Officers
 @using HortiBts.Shared.Dtos.Reports.PreviousFY.Comparative
 @using HortiBts.Shared.Dtos.SubDistricts
-@attribute [Authorize(Roles = "Admin")]
+@attribute [Authorize(Roles = "Admin, RHEO")]
 
 @inject DistrictsApiService DistrictsApiService
 @inject SubDistrictsApiService SubDistrictsApiService
@@ -23,6 +23,8 @@
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 @inject ExcelExportService ExcelExport
+
+@inject IUserContextService UserContextService
 
 <style>
     .report-header-row th,
@@ -47,6 +49,8 @@
     @Lang.Text("Report for Village-Wise Comparative Farmer Registration (Yearly)", "ग्राम तुलनात्मक कृषक पंजीयन रिपोर्ट (वार्षिक)")
 </MudText>
 <MudGrid Spacing="3" Class="mb-4">
+     @if (!IsRheo)
+    {
     <MudItem xs="12" sm="4">
         <MudSelect T="int?"
                    Value="_selectedDistrictCensus"
@@ -93,7 +97,7 @@
             }
         </MudSelect>
     </MudItem>
-
+}
     <MudItem xs="12" sm="4">
         <MudSelect T="int?"
                    Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
@@ -188,28 +192,28 @@
 
                 <MudTh>
                     <MudTableSortLabel
-                        SortBy="new Func<RheoWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb4!)">
+                        SortBy="new Func<VillageWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb4!)">
                         @Lang.Text($"Year {y4}", $"वर्ष {y4}")
                     </MudTableSortLabel>
                 </MudTh>
 
                 <MudTh>
                     <MudTableSortLabel
-                        SortBy="new Func<RheoWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb3!)">
+                        SortBy="new Func<VillageWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb3!)">
                         @Lang.Text($"Year {y3}", $"वर्ष {y3}")
                     </MudTableSortLabel>
                 </MudTh>
 
                 <MudTh>
                     <MudTableSortLabel
-                        SortBy="new Func<BlockWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb2!)">
+                        SortBy="new Func<VillageWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb2!)">
                         @Lang.Text($"Year {y2}", $"वर्ष {y2}")
                     </MudTableSortLabel>
                 </MudTh>
 
                 <MudTh>
                     <MudTableSortLabel
-                        SortBy="new Func<RheoWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb1!)">
+                        SortBy="new Func<VillageWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb1!)">
                         @Lang.Text($"Year {y1}", $"वर्ष {y1}")
                     </MudTableSortLabel>
                 </MudTh>
@@ -233,51 +237,79 @@
             <MudTd DataLabel="@Lang.Text("S.No.", "क्रमाँक")">@(_filteredReportData.ToList().IndexOf(context) + 1)</MudTd>
              <MudTd DataLabel="@Lang.Text("Village Name", "ग्राम का नाम")">
                 <MudTooltip Text="@tooltipText4" Color="Color.Info" Placement="Placement.Top">
-                    <MudLink Href="@($"/reports/yearly/farmerwise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.VillageCode}/{context.OfficerCode!.Value}/{_selectedFinancialYear!.Value}/{0}/{0}/{0}")"
+                    <MudLink Href="@($"/reports/yearly/previous/farmerwise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.VillageCode}/{context.OfficerCode!.Value}/{_selectedFinancialYear!.Value}/{0}/{0}/{0}")"
                              Color="Color.Info">
                         @context.VillageName
                     </MudLink>
                 </MudTooltip>
             </MudTd>
             <MudTd DataLabel="@Lang.Text($"Year {y4}", $"वर्ष {y4}")">
-                <MudTooltip Text="@tooltipText4" Color="Color.Info" Disabled="@(context.TotalFarmerCountFyb4 == 0)"
+                 @if ((context.TotalFarmerCountFyb4 ?? 0) > 0)
+        {
+                <MudTooltip Text="@tooltipText4" Color="Color.Info" 
                             Placement="Placement.Top">
                     <MudLink
-                        Href="@($"/reports/yearly/farmerwise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.VillageCode}/{context.OfficerCode!.Value}/{_selectedFinancialYear!.Value}/{0}/{0}/{0}")"
-                        Disabled="@(context.TotalFarmerCountFyb4 == 0)" Color="Color.Info">
+                        Href="@($"/reports/yearly/previous/farmerwise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.VillageCode}/{context.OfficerCode!.Value}/{_selectedFinancialYear!.Value}/{0}/{0}/{0}")"
+                         Color="Color.Info">
                         @context.TotalFarmerCountFyb4
                     </MudLink>
                 </MudTooltip>
+                   }
+                    else
+                {
+                    @(context.TotalFarmerCountFyb4 ?? 0)
+                }
             </MudTd>
             <MudTd DataLabel="@Lang.Text($"Year {y3}", $"वर्ष {y3}")">
-                <MudTooltip Text="@tooltipText3" Color="Color.Info" Disabled="@(context.TotalFarmerCountFyb3 == 0)"
+                 @if ((context.TotalFarmerCountFyb3 ?? 0) > 0)
+        {
+                <MudTooltip Text="@tooltipText3" Color="Color.Info" 
                             Placement="Placement.Top">
                     <MudLink
-                        Href="@($"/reports/yearly/farmerwise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.VillageCode}/{context.OfficerCode!.Value}/{(_selectedFinancialYear - 1)!.Value}/{0}/{0}/{0}")"
-                        Disabled="@(context.TotalFarmerCountFyb3 == 0)" Color="Color.Info">
+                        Href="@($"/reports/yearly/previous/farmerwise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.VillageCode}/{context.OfficerCode!.Value}/{(_selectedFinancialYear - 1)!.Value}/{0}/{0}/{0}")"
+                         Color="Color.Info">
                         @context.TotalFarmerCountFyb3
                     </MudLink>
                 </MudTooltip>
+                   }
+                    else
+                {
+                    @(context.TotalFarmerCountFyb3 ?? 0)
+                }
             </MudTd>
             <MudTd DataLabel="@Lang.Text($"Year {y2}", $"वर्ष {y2}")">
-                <MudTooltip Text="@tooltipText2" Color="Color.Info" Disabled="@(context.TotalFarmerCountFyb2 == 0)"
+                 @if ((context.TotalFarmerCountFyb2 ?? 0) > 0)
+        {
+                <MudTooltip Text="@tooltipText2" Color="Color.Info" 
                             Placement="Placement.Top">
                     <MudLink
-                        Href="@($"/reports/yearly/farmerwise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.VillageCode}/{context.OfficerCode!.Value}/{(_selectedFinancialYear - 2)!.Value}/{0}/{0}/{0}")"
-                        Disabled="@(context.TotalFarmerCountFyb2 == 0)" Color="Color.Info">
+                        Href="@($"/reports/yearly/previous/farmerwise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.VillageCode}/{context.OfficerCode!.Value}/{(_selectedFinancialYear - 2)!.Value}/{0}/{0}/{0}")"
+                         Color="Color.Info">
                         @context.TotalFarmerCountFyb2
                     </MudLink>
                 </MudTooltip>
+                   }
+                    else
+                {
+                    @(context.TotalFarmerCountFyb2 ?? 0)
+                }
             </MudTd>
             <MudTd DataLabel="@Lang.Text($"Year {y1}", $"वर्ष {y1}")">
-                <MudTooltip Text="@tooltipText1" Color="Color.Info" Disabled="@(context.TotalFarmerCountFyb1 == 0)"
+                 @if ((context.TotalFarmerCountFyb1 ?? 0) > 0)
+        {
+                <MudTooltip Text="@tooltipText1" Color="Color.Info" 
                             Placement="Placement.Top">
                     <MudLink
-                        Href="@($"/reports/yearly/farmerwise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.VillageCode}/{context.OfficerCode!.Value}/{(_selectedFinancialYear - 3)!.Value}/{0}/{0}/{0}")"
-                        Disabled="@(context.TotalFarmerCountFyb1 == 0)" Color="Color.Info">
+                        Href="@($"/reports/yearly/previous/farmerwise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.VillageCode}/{context.OfficerCode!.Value}/{(_selectedFinancialYear - 3)!.Value}/{0}/{0}/{0}")"
+                         Color="Color.Info">
                         @context.TotalFarmerCountFyb1
                     </MudLink>
                 </MudTooltip>
+                   }
+                    else
+                {
+                    @(context.TotalFarmerCountFyb1 ?? 0)
+                }
             </MudTd>
         </RowTemplate>
         <FooterContent>
@@ -320,12 +352,19 @@
     private List<VillageWiseComparativeFarmerRegistrationDto> _reportData = new();
 
     private string _searchString = string.Empty;
-
+private bool IsRheo => _currentUser.UserType == 12;
     protected override async Task OnInitializedAsync()
     {
-        await LoadDistrictsAsync();
+         _currentUser = await UserContextService.GetCurrentUserAsync();
+      
         await LoadFinancialYearsAsync();
 
+ if (IsRheo)
+    {
+        await PreselectRheoAsync();
+        return;   // ignore route parameters, a RHEO user is locked to their own officer
+    }
+      await LoadDistrictsAsync();
         if (DistrictCode > 0 && SubDistrictCode > 0 && OfficerCode > 0 && FinancialYear > 0)
         {
 
@@ -345,7 +384,21 @@
             await LoadReport();
         }
     }
+private async Task PreselectRheoAsync()
+{
+    if (!int.TryParse(_currentUser.DistrictCode, out var districtCode)
+        || !int.TryParse(_currentUser.SubDistrictCode, out var subDistrictCode)
+        || !int.TryParse(_currentUser.UserId, out var officerCode))
+    {
+        Snackbar.Add(Lang.Text("Could not read your district, block or officer code.",
+            "आपका जिला, विकासखण्ड या अधिकारी कोड प्राप्त नहीं हो सका।"), Severity.Warning);
+        return;
+    }
 
+    await OnDistrictChanged(districtCode);        // loads the blocks
+    await OnSubDistrictChanged(subDistrictCode);  // loads the officers
+    _selectedOfficerCode = officerCode;           // no village list on this page
+}
     private async Task LoadDistrictsAsync()
     {
         var result = await DistrictsApiService.GetDistrictsAsync();
@@ -434,15 +487,6 @@
                 Severity.Warning);
             return;
         }
-        if (_selectedSubDistrictCode is null)
-        {
-            Snackbar.Add(
-                Lang.Text(
-                    "Please select a block.",
-                    "कृपया एक ब्लॉक चुनें।"),
-                Severity.Warning);
-            return;
-        }
         if (_selectedOfficerCode is null)
         {
             Snackbar.Add(
@@ -504,19 +548,22 @@
     }
 
     private async Task Reset()
-    {
-        _selectedFinancialYear = null;
-        _selectedDistrictCensus = null;
-        _selectedSubDistrictCode = null;
-        _selectedOfficerCode = null;
-        _subdistricts.Clear();
-        _officers.Clear();
-        _reportData.Clear();
+{
+    _selectedFinancialYear = null;
+    _reportData.Clear();
 
-        Navigation.NavigateTo(
-           "/reports/comparative/previous/villagewise-farmer-registration-report",
-           replace: true);
-    }
+    if (IsRheo) return;
+
+    _selectedDistrictCensus = null;
+    _selectedSubDistrictCode = null;
+    _selectedOfficerCode = null;
+    _subdistricts.Clear();
+    _officers.Clear();
+
+    Navigation.NavigateTo(
+        "/reports/comparative/previous/villagewise-farmer-registration-report",
+        replace: true);
+}
 
     private IEnumerable<VillageWiseComparativeFarmerRegistrationDto> _filteredReportData =>
             _reportData.Where(t =>

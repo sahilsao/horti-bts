@@ -69,6 +69,6 @@ namespace HortiBts.Client.Services.Reports.CurrentFY.Applications
             {
                 return Result<List<FarmerWiseFarmerApplicationsDto>>.Failure($"Failed to fetch farmer-wise farmer applications list: {ex.Message}");
             }
-        }       
+        }
     }
 }

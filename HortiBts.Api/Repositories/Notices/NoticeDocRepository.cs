@@ -1,6 +1,6 @@
 ﻿using Dapper;
-using HortiBts.Shared.Dtos.Notices;
 using HortiBts.Api.Data;
+using HortiBts.Shared.Dtos.Notices;
 
 namespace HortiBts.Api.Repositories.Notices;
 

@@ -67,7 +67,7 @@
             </MudCardContent>
         </MudCard>
     </MudItem>
-</MudGrid>  
+</MudGrid>
 
 <!-- ===================== CURRENT YEAR ===================== -->
 <MudDivider Class="my-4" />
@@ -81,7 +81,8 @@
         <MudCard Elevation="2" Class="rounded-lg">
             <MudCardContent Class="d-flex justify-space-between align-center">
                 <div>
-                    <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@Lang.Text("Total Applications", "कुल आवेदन")</MudText>
+                    <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@Lang.Text("Total Applications", "कुल आवेदन")
+                    </MudText>
                     <MudText Typo="Typo.h4" Class="mt-1">@_currentYearDashboard.TotalApplications</MudText>
                 </div>
                 <MudIcon Icon="@Icons.Material.Filled.Description" Color="Color.Info" Size="Size.Large" />
@@ -107,109 +108,112 @@
         <MudCard Elevation="2" Class="rounded-lg">
             <MudCardContent Class="d-flex justify-space-between align-center">
                 <div>
-                    <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@Lang.Text("Total Approved Farmers (DDH)", "कुल स्वीकृत कृषक (DDH)")</MudText>
-                    <MudText Typo="Typo.h4" Class="mt-1">@_currentYearDashboard.TotalDdhApproved</MudText>
-                </div>
-                <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Size="Size.Large" />
-            </MudCardContent>
-        </MudCard>
-    </MudItem>
+                    <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@Lang.Text("Total Approved Farmers (DDH)",
+                              "कुल स्वीकृत कृषक (DDH)")</MudText>
+                        <MudText Typo="Typo.h4" Class="mt-1">@_currentYearDashboard.TotalDdhApproved</MudText>
+                    </div>
+                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Size="Size.Large" />
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
 
-    <MudItem xs="12" sm="6" md="4">
-        <MudCard Elevation="2" Class="rounded-lg">
-            <MudCardContent Class="d-flex justify-space-between align-center">
-                <div>
-                    <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@Lang.Text("Centrally Sponsored Scheme (Total Applications)", "केंद्र प्रवर्तित योजना (कुल आवेदन)")</MudText>
-                    <MudText Typo="Typo.h4" Class="mt-1">@_currentYearDashboard.TotalCentralSponsored</MudText>
-                </div>
-                <MudIcon Icon="@Icons.Material.Filled.AccountBalance" Color="Color.Primary" Size="Size.Large" />
-            </MudCardContent>
-        </MudCard>
-    </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Elevation="2" Class="rounded-lg">
+                <MudCardContent Class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@Lang.Text("Centrally Sponsored Scheme (Total Applications)", "केंद्र प्रवर्तित योजना (कुल आवेदन)")</MudText>
+                        <MudText Typo="Typo.h4" Class="mt-1">@_currentYearDashboard.TotalCentralSponsored</MudText>
+                    </div>
+                    <MudIcon Icon="@Icons.Material.Filled.AccountBalance" Color="Color.Primary" Size="Size.Large" />
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
 
-    <MudItem xs="12" sm="6" md="4">
-        <MudCard Elevation="2" Class="rounded-lg">
-            <MudCardContent Class="d-flex justify-space-between align-center">
-                <div>
-                    <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@Lang.Text("State-Sponsored Scheme (Total applications)", "राज्य पोषित योजना (कुल आवेदन)")</MudText>
-                    <MudText Typo="Typo.h4" Class="mt-1">@_currentYearDashboard.TotalStateSponsored</MudText>
-                </div>
-                <MudIcon Icon="@Icons.Material.Filled.LocationCity" Color="Color.Secondary" Size="Size.Large" />
-            </MudCardContent>
-        </MudCard>
-    </MudItem>
-</MudGrid>
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Elevation="2" Class="rounded-lg">
+                <MudCardContent Class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@Lang.Text("State-Sponsored Scheme (Total applications)", "राज्य पोषित योजना (कुल आवेदन)")</MudText>
+                        <MudText Typo="Typo.h4" Class="mt-1">@_currentYearDashboard.TotalStateSponsored</MudText>
+                    </div>
+                    <MudIcon Icon="@Icons.Material.Filled.LocationCity" Color="Color.Secondary" Size="Size.Large" />
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
 
-<!-- ===================== PREVIOUS YEAR ===================== -->
-<MudDivider Class="my-4" />
-<MudText Typo="Typo.h6" Class="mb-3 d-flex align-center gap-2">
-    <MudIcon Icon="@Icons.Material.Filled.History" Color="Color.Default" />
-    @(_finyears.Count > 0 ? _finyears[1].FinancialYear : "")
-</MudText>
+    <!-- ===================== PREVIOUS YEAR ===================== -->
+    <MudDivider Class="my-4" />
+    <MudText Typo="Typo.h6" Class="mb-3 d-flex align-center gap-2">
+        <MudIcon Icon="@Icons.Material.Filled.History" Color="Color.Default" />
+        @(_finyears.Count > 0 ? _finyears[1].FinancialYear : "")
+    </MudText>
 
-<MudGrid Spacing="3">
-    <MudItem xs="12" sm="6" md="4">
-        <MudCard Elevation="1" Class="rounded-lg" Style="opacity: 0.9;">
-            <MudCardContent Class="d-flex justify-space-between align-center">
-                <div>
-                    <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@Lang.Text("Total Applications", "कुल आवेदन")</MudText>
-                    <MudText Typo="Typo.h4" Class="mt-1">@_previousYearDashboard.TotalApplications</MudText>
-                </div>
-                <MudIcon Icon="@Icons.Material.Filled.Description" Color="Color.Info" Size="Size.Large" />
-            </MudCardContent>
-        </MudCard>
-    </MudItem>
+    <MudGrid Spacing="3">
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Elevation="1" Class="rounded-lg" Style="opacity: 0.9;">
+                <MudCardContent Class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@Lang.Text("Total Applications", "कुल आवेदन")
+                        </MudText>
+                        <MudText Typo="Typo.h4" Class="mt-1">@_previousYearDashboard.TotalApplications</MudText>
+                    </div>
+                    <MudIcon Icon="@Icons.Material.Filled.Description" Color="Color.Info" Size="Size.Large" />
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
 
-    <MudItem xs="12" sm="6" md="4">
-        <MudCard Elevation="1" Class="rounded-lg" Style="opacity: 0.9;">
-            <MudCardContent Class="d-flex justify-space-between align-center">
-                <div>
-                    <MudText Typo="Typo.subtitle2" Color="Color.Secondary">
-                        @Lang.Text("Total Approved Farmers (RHEO)", "कुल स्वीकृत कृषक (RHEO)")
-                    </MudText>
-                    <MudText Typo="Typo.h4" Class="mt-1">@_previousYearDashboard.TotalRheoApproved</MudText>
-                </div>
-                <MudIcon Icon="@Icons.Material.Filled.VerifiedUser" Color="Color.Success" Size="Size.Large" />
-            </MudCardContent>
-        </MudCard>
-    </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Elevation="1" Class="rounded-lg" Style="opacity: 0.9;">
+                <MudCardContent Class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.subtitle2" Color="Color.Secondary">
+                            @Lang.Text("Total Approved Farmers (RHEO)", "कुल स्वीकृत कृषक (RHEO)")
+                        </MudText>
+                        <MudText Typo="Typo.h4" Class="mt-1">@_previousYearDashboard.TotalRheoApproved</MudText>
+                    </div>
+                    <MudIcon Icon="@Icons.Material.Filled.VerifiedUser" Color="Color.Success" Size="Size.Large" />
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
 
-    <MudItem xs="12" sm="6" md="4">
-        <MudCard Elevation="1" Class="rounded-lg" Style="opacity: 0.9;">
-            <MudCardContent Class="d-flex justify-space-between align-center">
-                <div>
-                    <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@Lang.Text("Total Approved Farmers (DDH)", "कुल स्वीकृत कृषक (DDH)")</MudText>
-                    <MudText Typo="Typo.h4" Class="mt-1">@_previousYearDashboard.TotalDdhApproved</MudText>
-                </div>
-                <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Size="Size.Large" />
-            </MudCardContent>
-        </MudCard>
-    </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Elevation="1" Class="rounded-lg" Style="opacity: 0.9;">
+                <MudCardContent Class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@Lang.Text("Total Approved Farmers (DDH)",
+                                            "कुल स्वीकृत कृषक (DDH)")</MudText>
+                            <MudText Typo="Typo.h4" Class="mt-1">@_previousYearDashboard.TotalDdhApproved</MudText>
+                        </div>
+                        <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Size="Size.Large" />
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
 
-    <MudItem xs="12" sm="6" md="4">
-        <MudCard Elevation="1" Class="rounded-lg" Style="opacity: 0.9;">
-            <MudCardContent Class="d-flex justify-space-between align-center">
-                <div>
-                    <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@Lang.Text("Centrally Sponsored Scheme (Total Applications)", "केंद्र प्रवर्तित योजना (कुल आवेदन)")</MudText>
-                    <MudText Typo="Typo.h4" Class="mt-1">@_previousYearDashboard.TotalCentralSponsored</MudText>
-                </div>
-                <MudIcon Icon="@Icons.Material.Filled.AccountBalance" Color="Color.Primary" Size="Size.Large" />
-            </MudCardContent>
-        </MudCard>
-    </MudItem>
+            <MudItem xs="12" sm="6" md="4">
+                <MudCard Elevation="1" Class="rounded-lg" Style="opacity: 0.9;">
+                    <MudCardContent Class="d-flex justify-space-between align-center">
+                        <div>
+                            <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@Lang.Text("Centrally Sponsored Scheme (Total Applications)", "केंद्र प्रवर्तित योजना (कुल आवेदन)")</MudText>
+                            <MudText Typo="Typo.h4" Class="mt-1">@_previousYearDashboard.TotalCentralSponsored</MudText>
+                        </div>
+                        <MudIcon Icon="@Icons.Material.Filled.AccountBalance" Color="Color.Primary" Size="Size.Large" />
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
 
-    <MudItem xs="12" sm="6" md="4">
-        <MudCard Elevation="1" Class="rounded-lg" Style="opacity: 0.9;">
-            <MudCardContent Class="d-flex justify-space-between align-center">
-                <div>
-                    <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@Lang.Text("State-Sponsored Scheme (Total applications)", "राज्य पोषित योजना (कुल आवेदन)")</MudText>
-                    <MudText Typo="Typo.h4" Class="mt-1">@_previousYearDashboard.TotalStateSponsored</MudText>
-                </div>
-                <MudIcon Icon="@Icons.Material.Filled.LocationCity" Color="Color.Secondary" Size="Size.Large" />
-            </MudCardContent>
-        </MudCard>
-    </MudItem>
-</MudGrid>
+            <MudItem xs="12" sm="6" md="4">
+                <MudCard Elevation="1" Class="rounded-lg" Style="opacity: 0.9;">
+                    <MudCardContent Class="d-flex justify-space-between align-center">
+                        <div>
+                            <MudText Typo="Typo.subtitle2" Color="Color.Secondary">@Lang.Text("State-Sponsored Scheme (Total applications)", "राज्य पोषित योजना (कुल आवेदन)")</MudText>
+                            <MudText Typo="Typo.h4" Class="mt-1">@_previousYearDashboard.TotalStateSponsored</MudText>
+                        </div>
+                        <MudIcon Icon="@Icons.Material.Filled.LocationCity" Color="Color.Secondary" Size="Size.Large" />
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+        </MudGrid>
 
 @code {
     private int _totRheo;
@@ -222,7 +226,7 @@
     private AdminApplicationDashboardDto _previousYearDashboard = new();
 
     protected override async Task OnInitializedAsync()
-    {      
+    {
         await LoadFinancialYearsAsync();
 
         if (_finyears.Count < 2)

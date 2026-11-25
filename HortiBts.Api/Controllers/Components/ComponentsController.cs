@@ -36,7 +36,7 @@ namespace HortiBts.Api.Controllers.Components
         [HttpGet("components-list-by-scheme-id")]
         [EndpointSummary("Get components list by scheme id")]
         [EndpointDescription("Retrieves the list of available components by scheme id.")]
-        public async Task<ActionResult<IEnumerable<ComponentDto>>> GetComponentsListBySchemeId([FromQuery ]int schemeId)
+        public async Task<ActionResult<IEnumerable<ComponentDto>>> GetComponentsListBySchemeId([FromQuery] int schemeId)
         {
             try
             {

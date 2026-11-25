@@ -1,6 +1,5 @@
 ﻿using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.SubDistricts;
-using System.Net.Http.Json;
 
 namespace HortiBts.Client.Services.SubDistricts
 {

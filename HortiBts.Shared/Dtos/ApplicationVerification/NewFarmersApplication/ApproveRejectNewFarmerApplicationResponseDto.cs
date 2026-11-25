@@ -1,5 +1,3 @@
-using System;
-
 namespace HortiBts.Shared.Dtos.ApplicationVerification.NewFarmersApplication;
 
 public class ApproveRejectNewFarmerApplicationResponseDto

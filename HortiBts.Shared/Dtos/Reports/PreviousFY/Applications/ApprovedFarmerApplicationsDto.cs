@@ -1,5 +1,3 @@
-using System;
-
 namespace HortiBts.Shared.Dtos.Reports.PreviousFY.Applications;
 
 public class ApprovedFarmerApplicationsDto

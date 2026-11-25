@@ -1,10 +1,6 @@
-using System.Security.Claims;
 using HortiBts.Api.Helpers;
 using HortiBts.Api.Repositories.ApplicationVerification.DDH.OldApplication;
-using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.ApplicationVerification.OldFarmersApplication;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.ApplicationVerification.DDH

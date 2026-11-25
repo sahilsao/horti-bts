@@ -1,6 +1,5 @@
 ﻿using HortiBts.Api.Models.Auth;
 using HortiBts.Shared.Common;
-using System.Net.Http.Json;
 
 namespace HortiBts.Client.Services.Auth
 {

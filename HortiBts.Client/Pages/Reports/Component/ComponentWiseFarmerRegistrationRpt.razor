@@ -14,7 +14,7 @@
 @using HortiBts.Shared.Dtos.Reports.Component
 @using HortiBts.Shared.Dtos.Schemes
 @using HortiBts.Shared.Dtos.SubDistricts
-@attribute [Authorize(Roles = "Admin, District")]
+@attribute [Authorize(Roles = "Admin, District, RHEO")]
 
 @inject DistrictsApiService DistrictsApiService
 @inject SubDistrictsApiService SubDistrictsApiService
@@ -52,60 +52,62 @@
 </MudText>
 
 <MudGrid Spacing="3" Class="mb-4">
-    <MudItem xs="12" sm="4">
-        <MudSelect T="int?" Value="_selectedDistrictCensus" Label="@Lang.Text("District", "जिला")"
-                   Variant="Variant.Outlined" ValueChanged="OnDistrictChanged">
+    @if (!IsRheo)
+    {
+        <MudItem xs="12" sm="4">
+            <MudSelect T="int?" Value="_selectedDistrictCensus" Label="@Lang.Text("District", "जिला")"
+                       Variant="Variant.Outlined" ValueChanged="OnDistrictChanged">
 
-            <MudSelectItem T="int?" Value="0">
-                @Lang.Text("All", "सभी")
-            </MudSelectItem>
-
-
-            @foreach (var d in _districts)
-            {
-                <MudSelectItem T="int?" Value="@((int?)d.DistrictCensus)">
-                    @(Lang.IsHindi ? d.DistrictNameHindi : d.DistrictName)
+                <MudSelectItem T="int?" Value="0">
+                    @Lang.Text("All", "सभी")
                 </MudSelectItem>
-            }
-        </MudSelect>
-    </MudItem>
-
-    <MudItem xs="12" sm="4">
-        <MudSelect T="int?" Value="_selectedSubDistrictCode" Label="@Lang.Text("Block", "विकासखण्ड")"
-                   Variant="Variant.Outlined" ValueChanged="OnSubDistrictChanged">
-
-            <MudSelectItem T="int?" Value="0">
-                @Lang.Text("All", "सभी")
-            </MudSelectItem>
 
 
-            @foreach (var s in _subdistricts)
-            {
-                <MudSelectItem T="int?" Value="@((int?)s.SubDistrictCode)">
-                    @(Lang.IsHindi ? s.SubDistrictNameHi : s.SubDistrictName)
+                @foreach (var d in _districts)
+                {
+                    <MudSelectItem T="int?" Value="@((int?)d.DistrictCensus)">
+                        @(Lang.IsHindi ? d.DistrictNameHindi : d.DistrictName)
+                    </MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+
+        <MudItem xs="12" sm="4">
+            <MudSelect T="int?" Value="_selectedSubDistrictCode" Label="@Lang.Text("Block", "विकासखण्ड")"
+                       Variant="Variant.Outlined" ValueChanged="OnSubDistrictChanged">
+
+                <MudSelectItem T="int?" Value="0">
+                    @Lang.Text("All", "सभी")
                 </MudSelectItem>
-            }
-        </MudSelect>
-    </MudItem>
-
-    <MudItem xs="12" sm="4">
-        <MudSelect T="int?" Value="_selectedOfficerCode" Label="@Lang.Text("Officer", "अधिकारी")"
-                   Variant="Variant.Outlined" ValueChanged="OnOfficerChanged">
-
-            <MudSelectItem T="int?" Value="0">
-                @Lang.Text("All", "सभी")
-            </MudSelectItem>
 
 
-            @foreach (var o in _officers)
-            {
-                <MudSelectItem T="int?" Value="@((int?)o.OfficerCode)">
-                    @o.OfficerName
+                @foreach (var s in _subdistricts)
+                {
+                    <MudSelectItem T="int?" Value="@((int?)s.SubDistrictCode)">
+                        @(Lang.IsHindi ? s.SubDistrictNameHi : s.SubDistrictName)
+                    </MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+
+        <MudItem xs="12" sm="4">
+            <MudSelect T="int?" Value="_selectedOfficerCode" Label="@Lang.Text("Officer", "अधिकारी")"
+                       Variant="Variant.Outlined" ValueChanged="OnOfficerChanged">
+
+                <MudSelectItem T="int?" Value="0">
+                    @Lang.Text("All", "सभी")
                 </MudSelectItem>
-            }
-        </MudSelect>
-    </MudItem>
 
+
+                @foreach (var o in _officers)
+                {
+                    <MudSelectItem T="int?" Value="@((int?)o.OfficerCode)">
+                        @o.OfficerName
+                    </MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    }
     <MudItem xs="12" sm="4">
         <MudSelect T="int?" @bind-Value="_selectedVillageCode" Label="@Lang.Text("Village", "ग्राम")"
                    Variant="Variant.Outlined">
@@ -293,6 +295,11 @@
     private List<ComponentWiseRegistrationDto> _reportData = new();
 
     private string _searchString = string.Empty;
+    private bool IsRheo => _currentUser.UserType == 12;
+    private bool IsAdmin => !IsRheo && _currentUser.UserId == "100";
+
+    // District user: UserId is the district code. RHEO user: the district is in the DistrictCode claim.
+    private string OwnDistrictCode => IsRheo ? _currentUser.DistrictCode : _currentUser.UserId;
 
     protected override async Task OnInitializedAsync()
     {
@@ -301,6 +308,27 @@
         await LoadSchemeTypes();
         await LoadFinancialYearsAsync();
         
+        if (IsRheo)
+        {
+            await PreselectRheoAsync();
+            return;
+        }
+    }
+
+     private async Task PreselectRheoAsync()
+    {
+        if (!int.TryParse(_currentUser.DistrictCode, out var districtCode)
+            || !int.TryParse(_currentUser.SubDistrictCode, out var subDistrictCode)
+            || !int.TryParse(_currentUser.UserId, out var officerCode))
+        {
+            Snackbar.Add(Lang.Text("Could not read your district, block or officer code.",
+                "आपका जिला, विकासखण्ड या अधिकारी कोड प्राप्त नहीं हो सका।"), Severity.Warning);
+            return;
+        }
+
+        await OnDistrictChanged(districtCode); // loads the blocks
+        await OnSubDistrictChanged(subDistrictCode); // loads the officers
+        await OnOfficerChanged(officerCode); // loads the officer's villages
     }
 
     private async Task LoadDistrictsAsync()
@@ -524,9 +552,9 @@ Severity.Error);
                 await BacklogYearlyComponentWiseRegistrationApiService
                     .GetComponentWiseFarmerRegistrationListAsync(
                         _selectedDistrictCensus!.Value,
-                        _selectedSubDistrictCode!.Value,
-                        _selectedOfficerCode!.Value,
+                        _selectedSubDistrictCode!.Value,                        
                         _selectedVillageCode!.Value,
+                        _selectedOfficerCode!.Value,
                         _selectedFinancialYear!.Value,
                         _selectedSchemeId!.Value);
 

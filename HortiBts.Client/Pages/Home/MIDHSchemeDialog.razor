@@ -70,7 +70,8 @@
             <MudList T="string">
                 @foreach (var doc in Documents)
                 {
-                    <MudListItem T="string" IconColor="Color.Error" Icon="@Icons.Material.Filled.PictureAsPdf" OnClick="@(() => OnOpenDocument.InvokeAsync(doc.Path))">
+                    <MudListItem T="string" IconColor="Color.Error" Icon="@Icons.Material.Filled.PictureAsPdf"
+                                 OnClick="@(() => OnOpenDocument.InvokeAsync(doc.Path))">
                         @(!string.IsNullOrWhiteSpace(doc.FileName) ? doc.FileName : Lang.Text("Document", "दस्तावेज़"))
                     </MudListItem>
                 }
@@ -101,7 +102,8 @@
     {
         try
         {
-            var docs = await Http.GetFromJsonAsync<List<MIDHSchemeDocDto>>($"api/midh-schemes/{MidhScheme.MidhSchemeId}/documents?docType={DocType}");
+            var docs = await
+Http.GetFromJsonAsync<List<MIDHSchemeDocDto>>($"api/midh-schemes/{MidhScheme.MidhSchemeId}/documents?docType={DocType}");
             Documents = docs ?? new();
         }
         catch (Exception ex)

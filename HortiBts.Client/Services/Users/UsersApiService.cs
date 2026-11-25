@@ -1,6 +1,4 @@
 ﻿using HortiBts.Shared.Common;
-using HortiBts.Shared.Dtos.Dashboard.Admin;
-using HortiBts.Shared.Dtos.Districts;
 using HortiBts.Shared.Dtos.Users;
 using System.Net.Http.Json;
 

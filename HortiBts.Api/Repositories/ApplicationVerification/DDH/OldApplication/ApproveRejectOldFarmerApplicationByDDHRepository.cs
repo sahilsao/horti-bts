@@ -1,4 +1,3 @@
-using System;
 using Dapper;
 using HortiBts.Api.Data;
 using HortiBts.Shared.Common;
@@ -32,7 +31,7 @@ public class ApproveRejectOldFarmerApplicationByDDHRepository(
         await using var transaction = await connection.BeginTransactionAsync();
 
         try
-        {            
+        {
             // Update DDH approval/rejection
             const string updateSql = """
                 UPDATE app_scheme_details

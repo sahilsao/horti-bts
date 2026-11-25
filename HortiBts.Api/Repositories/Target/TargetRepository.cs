@@ -1,8 +1,6 @@
 ﻿using Dapper;
 using HortiBts.Api.Data;
-using HortiBts.Api.Repositories.Components;
 using HortiBts.Shared.Common;
-using HortiBts.Shared.Dtos.Components;
 using HortiBts.Shared.Dtos.Target;
 using MySqlConnector;
 

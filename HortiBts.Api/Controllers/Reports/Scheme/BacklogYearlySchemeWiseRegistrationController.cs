@@ -1,5 +1,4 @@
 using HortiBts.Api.Repositories.Reports.Scheme;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.Reports.Scheme

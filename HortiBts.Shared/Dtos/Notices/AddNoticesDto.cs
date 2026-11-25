@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace HortiBts.Shared.Dtos.Notices
+﻿namespace HortiBts.Shared.Dtos.Notices
 {
     public class AddNoticesDto
     {

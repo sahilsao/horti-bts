@@ -1,5 +1,3 @@
-using System;
-
 namespace HortiBts.Shared.Dtos.Reports.Scheme;
 
 public class SchemeWiseRegistrationDto

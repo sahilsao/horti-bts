@@ -44,6 +44,8 @@ namespace HortiBts.Api.Repositories.Auth
 
                 new("district_code", user.DistrictCode ?? ""),
 
+                new("subdistrict_code", user.SubDistrictCode ?? ""),
+
                 new("password_flag", user.PasswordFlag ? "1" : "0"),
             };
 
@@ -80,6 +82,8 @@ namespace HortiBts.Api.Repositories.Auth
             {
                 13 => "Admin",
                 14 => "District",
+                1 => "District",
+                12 => "RHEO",
                 3 => "RHEO",
                 _ => "User"
             };

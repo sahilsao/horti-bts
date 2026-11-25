@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace HortiBts.Shared.Dtos.Target
+﻿namespace HortiBts.Shared.Dtos.Target
 {
     public class TargetDto
     {

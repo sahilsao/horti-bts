@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Components;
-
-namespace HortiBts.Client.MultiLanguage
+﻿namespace HortiBts.Client.MultiLanguage
 {
     public class LanguageService
     {

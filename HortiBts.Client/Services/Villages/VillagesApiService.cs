@@ -1,7 +1,5 @@
 ﻿using HortiBts.Shared.Common;
-using HortiBts.Shared.Dtos.Target;
 using HortiBts.Shared.Dtos.Villages;
-using System.Net.Http.Json;
 
 namespace HortiBts.Client.Services.Villages
 {

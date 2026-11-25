@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace HortiBts.Shared.Dtos.Components
+﻿namespace HortiBts.Shared.Dtos.Components
 {
     public class ComponentDto
     {
@@ -16,6 +12,6 @@ namespace HortiBts.Shared.Dtos.Components
         public string? SchemeName { get; set; } // scheme_name
         public string? SchemeNameEn { get; set; } // scheme_name_en
         public int? SchemeTypeId { get; set; } // st_id
-        public bool ComponentFlag { get; set; } 
+        public bool ComponentFlag { get; set; }
     }
 }

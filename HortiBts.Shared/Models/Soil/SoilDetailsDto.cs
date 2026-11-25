@@ -1,5 +1,3 @@
-using System;
-
 namespace HortiBts.Shared.Models.Soil;
 
 public class SoilDetailsDto

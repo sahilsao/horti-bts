@@ -1,14 +1,9 @@
 ﻿using Dapper;
-using DocumentFormat.OpenXml.Spreadsheet;
 using HortiBts.Api.Data;
-using HortiBts.Api.Repositories.Schemes;
 using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.Components;
-using HortiBts.Shared.Dtos.Schemes;
 using MySqlConnector;
-using System.ComponentModel;
 using System.Data;
-using System.Net;
 
 namespace HortiBts.Api.Repositories.Components
 {
@@ -52,8 +47,8 @@ namespace HortiBts.Api.Repositories.Components
                 return Result<List<ComponentDto>>.Failure($"Failed to fetch components: {ex.Message}");
             }
         }
-        
- public async Task<Result<List<ComponentDto>>> GetComponentListBySchemeIdAsync(int schemeId)
+
+        public async Task<Result<List<ComponentDto>>> GetComponentListBySchemeIdAsync(int schemeId)
         {
             try
             {
@@ -75,7 +70,7 @@ namespace HortiBts.Api.Repositories.Components
                 INNER JOIN mas_scheme_horti ms ON ms.s_id=mc.s_id
                 WHERE mc.flag='Y' and mc.s_id = @SchemeId
                 """;
-                var result = await connection.QueryAsync<ComponentDto>(sql, new {SchemeId = schemeId});
+                var result = await connection.QueryAsync<ComponentDto>(sql, new { SchemeId = schemeId });
                 return Result<List<ComponentDto>>.Success(result.ToList());
             }
             catch (Exception ex)

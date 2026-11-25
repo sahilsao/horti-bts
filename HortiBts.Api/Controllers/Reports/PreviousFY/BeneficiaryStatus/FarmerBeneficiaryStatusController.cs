@@ -1,6 +1,5 @@
 using HortiBts.Api.Repositories.Reports.PreviousFY.BeneficiaryStatus;
 using HortiBts.Shared.Dtos.Reports.PreviousFY.BeneficiaryStatus;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.Reports.PreviousFY.BeneficiaryStatus

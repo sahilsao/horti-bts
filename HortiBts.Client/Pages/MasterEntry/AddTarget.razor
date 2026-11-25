@@ -19,9 +19,7 @@
 <PageTitle>@Lang.Text("Add/Update Target", "लक्ष्य जोड़ें/अपडेट करें")</PageTitle>
 
 <MudText Typo="Typo.h5" Class="mb-1 d-flex align-center gap-2">
-    <MudIcon Icon="material-symbols-outlined/target"
-             Color="Color.Primary"
-             Size="Size.Large" />
+    <MudIcon Icon="material-symbols-outlined/target" Color="Color.Primary" Size="Size.Large" />
 
     @Lang.Text("Add/Update Target", "लक्ष्य जोड़ें/अपडेट करें")
 </MudText>
@@ -37,11 +35,9 @@
         <MudGrid Spacing="3" Class="mb-4">
             <!-- User -->
             <MudItem xs="12" sm="4">
-                <MudSelect T="int?"
-                           @bind-Value="_selectedUserTypeId"
-                           Label="@Lang.Text("Select User Type", "उपयोगकर्ता प्रकार चुनें")"
-                           Variant="Variant.Outlined" FullWidth="true" Class="mb-3"
-                           Required="true">
+                <MudSelect T="int?" @bind-Value="_selectedUserTypeId"
+                           Label="@Lang.Text("Select User Type", "उपयोगकर्ता प्रकार चुनें")" Variant="Variant.Outlined"
+                           FullWidth="true" Class="mb-3" Required="true">
                     @foreach (var user in _userTypes)
                     {
                         <MudSelectItem T="int?" Value="@((int?)user.UserId)">
@@ -52,8 +48,7 @@
             </MudItem>
             <MudItem xs="12" sm="4">
                 <MudSelect T="int?" Label="@Lang.Text("Select District", "जिला चुने")"
-                           @bind-Value="_selectedDistrictCensus"
-                           Variant="Variant.Outlined" FullWidth="true" Class="mb-3"
+                           @bind-Value="_selectedDistrictCensus" Variant="Variant.Outlined" FullWidth="true" Class="mb-3"
                            Required="true">
                     @foreach (var d in _districts)
                     {
@@ -64,10 +59,8 @@
                 </MudSelect>
             </MudItem>
             <MudItem xs="12" sm="4">
-                <MudSelect T="int?"
-                           Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
-                           @bind-Value="_selectedFinancialYear"
-                           Variant="Variant.Outlined" FullWidth="true" Class="mb-3"
+                <MudSelect T="int?" Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
+                           @bind-Value="_selectedFinancialYear" Variant="Variant.Outlined" FullWidth="true" Class="mb-3"
                            Required="true">
                     @foreach (var f in _finyears)
                     {
@@ -78,24 +71,14 @@
                 </MudSelect>
             </MudItem>
             <MudItem xs="12" sm="4">
-                <MudNumericField T="int?"
-                                 @bind-Value="_Target"
-                                 @ref="_componentTargetField"
-                                 Label="@Lang.Text("Target (in numbers)", "लक्ष्य(संख्या में)")"
-                                 Variant="Variant.Outlined"
-                                 Min="0"
-                                 Step="1"
-                                 Required="true" />
+                <MudNumericField T="int?" @bind-Value="_Target" @ref="_componentTargetField"
+                                 Label="@Lang.Text("Target (in numbers)", "लक्ष्य(संख्या में)")" Variant="Variant.Outlined" Min="0"
+                                 Step="1" Required="true" />
             </MudItem>
             <MudItem xs="12" sm="4">
-                <MudNumericField T="decimal?"
-                                 @bind-Value="_TargetArea"
+                <MudNumericField T="decimal?" @bind-Value="_TargetArea"
                                  Label="@Lang.Text("Target Area (in hectares)", "लक्ष्य क्षेत्र (हेक्टर में)")"
-                                 Variant="Variant.Outlined"
-                                 Format="F2"
-                                 Step="0.01M"
-                                 Min="0"
-                                 Required="true" />
+                                 Variant="Variant.Outlined" Format="F2" Step="0.01M" Min="0" Required="true" />
             </MudItem>
         </MudGrid>
         <MudStack Row="true" Spacing="1">
@@ -122,53 +105,61 @@
 </MudForm>
 @if (_targets.Any())
 {
-    <MudTable Items="_filteredTargets"
-              SortLabel="Sort By"
-              Dense="true"
-              Hover="true"
-              Elevation="1"
-              Class="mt-4">
+    <MudTable Items="_filteredTargets" SortLabel="Sort By" Dense="true" Hover="true" Elevation="1" Class="mt-4">
         <ToolBarContent>
             <MudText Typo="Typo.h6">@Lang.Text("Targets", "लक्ष्य")</MudText>
             <MudSpacer />
             <MudTextField @bind-Value="_searchString" Placeholder="@Lang.Text("Search", "खोजें")"
-                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
-                          Immediate="true" />
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" />
         </ToolBarContent>
         <HeaderContent>
             <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<TargetDto, object>(x => x.UserTypeName!)">@Lang.Text("User Type", "यूजर का प्रकार")</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<TargetDto, object>(x => x.UserNameHi!)">@Lang.Text("User Name (Hindi)", "यूजर का नाम (हिंदी)")</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<TargetDto, object>(x => x.UserNameEn!)">@Lang.Text("User Name (English)", "यूजर का नाम (अंग्रेज़ी)")</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<TargetDto, object>(x => x.TargetCount!)">@Lang.Text("Target Count", "लक्ष्य (संख्या में)")</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<TargetDto, object>(x => x.TargetArea!)">@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<TargetDto, object>(x => x.FinancialYear!)">@Lang.Text("Financial Year", "वित्तीय वर्ष")</MudTableSortLabel></MudTh>
-            <MudTh>@Lang.Text("Edit", "संपादित करें")</MudTh>
-        </HeaderContent>
-        <RowTemplate>
-            <MudTd DataLabel="@Lang.Text("S.No.", "क्रमाँक")">@(_filteredTargets.ToList().IndexOf(context) + 1)</MudTd>
-            <MudTd DataLabel="@Lang.Text("User Type", "यूजर का प्रकार")">@context.UserTypeName</MudTd>
-            <MudTd DataLabel="@Lang.Text("User Name (Hindi)", "यूजर का नाम (हिंदी)")">@context.UserNameHi</MudTd>
-            <MudTd DataLabel="@Lang.Text("User Name (English)", "यूजर का नाम (अंग्रेज़ी)")">@context.UserNameEn</MudTd>
-            <MudTd DataLabel="@Lang.Text("Target Count (Numbers)", "लक्ष्य (संख्या में)")">@context.TargetCount</MudTd>
-            <MudTd DataLabel="@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")">@context.TargetArea.ToString("F2")</MudTd>
-            <MudTd DataLabel="@Lang.Text("Financial Year", "वित्तीय वर्ष")">@context.FinancialYear</MudTd>
-            <MudTd DataLabel="@Lang.Text("Edit", "संपादित करें")">
-                <MudStack Row="true" Spacing="1">
-                    <MudTooltip Text="@Lang.Text("Edit", "संपादित करें")">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                                       Color="Color.Primary"
-                                       Size="Size.Small"
-                                       OnClick="@(() => LoadForEdit(context))" />
-                    </MudTooltip>
-                </MudStack>
-            </MudTd>
-        </RowTemplate>
-        <PagerContent>
-            <MudTablePager PageSizeOptions="new int[] { 10, 25, 50 }" />
-        </PagerContent>
-    </MudTable>
-}
+            <MudTh>
+                <MudTableSortLabel SortBy="new Func<TargetDto, object>(x => x.UserTypeName!)">@Lang.Text("User Type", "यूजर का प्रकार")</MudTableSortLabel>
+            </MudTh>
+            <MudTh>
+                <MudTableSortLabel SortBy="new Func<TargetDto, object>(x => x.UserNameHi!)">@Lang.Text("User Name (Hindi)",
+                      "यूजर का नाम (हिंदी)")</MudTableSortLabel>
+                </MudTh>
+                <MudTh>
+                    <MudTableSortLabel SortBy="new Func<TargetDto, object>(x => x.UserNameEn!)">@Lang.Text("User Name (English)", "यूजर का नाम (अंग्रेज़ी)")</MudTableSortLabel>
+                </MudTh>
+                <MudTh>
+                    <MudTableSortLabel SortBy="new Func<TargetDto, object>(x => x.TargetCount!)">@Lang.Text("Target Count",
+                                "लक्ष्य (संख्या में)")</MudTableSortLabel>
+                    </MudTh>
+                    <MudTh>
+                        <MudTableSortLabel SortBy="new Func<TargetDto, object>(x => x.TargetArea!)">@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")</MudTableSortLabel>
+                    </MudTh>
+                    <MudTh>
+                        <MudTableSortLabel SortBy="new Func<TargetDto, object>(x => x.FinancialYear!)">@Lang.Text("Financial Year",
+                                          "वित्तीय वर्ष")</MudTableSortLabel>
+                        </MudTh>
+                        <MudTh>@Lang.Text("Edit", "संपादित करें")</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="@Lang.Text("S.No.", "क्रमाँक")">@(_filteredTargets.ToList().IndexOf(context) + 1)</MudTd>
+                        <MudTd DataLabel="@Lang.Text("User Type", "यूजर का प्रकार")">@context.UserTypeName</MudTd>
+                        <MudTd DataLabel="@Lang.Text("User Name (Hindi)", "यूजर का नाम (हिंदी)")">@context.UserNameHi</MudTd>
+                        <MudTd DataLabel="@Lang.Text("User Name (English)", "यूजर का नाम (अंग्रेज़ी)")">@context.UserNameEn</MudTd>
+                        <MudTd DataLabel="@Lang.Text("Target Count (Numbers)", "लक्ष्य (संख्या में)")">@context.TargetCount</MudTd>
+                        <MudTd DataLabel="@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")">
+                            @context.TargetArea.ToString("F2")</MudTd>
+                            <MudTd DataLabel="@Lang.Text("Financial Year", "वित्तीय वर्ष")">@context.FinancialYear</MudTd>
+                            <MudTd DataLabel="@Lang.Text("Edit", "संपादित करें")">
+                                <MudStack Row="true" Spacing="1">
+                                    <MudTooltip Text="@Lang.Text("Edit", "संपादित करें")">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary" Size="Size.Small"
+                                                       OnClick="@(() => LoadForEdit(context))" />
+                                    </MudTooltip>
+                                </MudStack>
+                            </MudTd>
+                        </RowTemplate>
+                        <PagerContent>
+                            <MudTablePager PageSizeOptions="new int[] { 10, 25, 50 }" />
+                        </PagerContent>
+                    </MudTable>
+                }
 @* ---------- Benefits Type List Result ---------- *@
 
 @code {

@@ -75,6 +75,10 @@
                                     Match="NavLinkMatch.Prefix" Ripple Icon="material-symbols-outlined/clinical_notes">
                             @Lang.Text("RHEO Wise Applications List", "आर.एच.ई.ओ. वार आवेदन सूची")
                         </MudNavLink>
+                        <MudNavLink Href="/reports/applications/current/villagewise-farmer-applications-list"
+                                    Match="NavLinkMatch.Prefix" Ripple Icon="material-symbols-outlined/cottage">
+                            @Lang.Text("Village Wise Applications List", "ग्रामवार आवेदन सूची")
+                        </MudNavLink>
                         <MudNavLink Href="/reports/applications/current/farmerwise-farmer-applications-list"
                                     Match="NavLinkMatch.Prefix" Ripple Icon="material-symbols-outlined/patient_list">
                             @Lang.Text("Farmer Wise Applications List", "किसानवार आवेदन सूची")
@@ -104,7 +108,7 @@
                             @Lang.Text("RHEO-wise Farmer Registration Report (Yearly)", "आर.एच.ई.ओ. वार कृषक पंजीयन रिपोर्ट (वार्षिक)")
                         </MudNavLink>
                         <MudNavLink Href="/reports/yearly/previous/villagewise-farmer-registration-report"
-                                    Match="NavLinkMatch.Prefix" Ripple Icon="material-symbols-outlined/clarify">
+                                    Match="NavLinkMatch.Prefix" Ripple Icon="material-symbols-outlined/lab_profile">
                             @Lang.Text("Village-wise Farmer Registration Report (Yearly)", "ग्रामवार कृषक पंजीयन रिपोर्ट (वार्षिक)")
                         </MudNavLink>
                         <MudNavLink Href="/reports/yearly/previous/farmerwise-farmer-registration-report"
@@ -128,7 +132,7 @@
                             @Lang.Text("Block-wise Farmer Registration Backlog Report (Yearly)", "विकासखंडवार कृषक पंजीयन बैकलॉग रिपोर्ट (वार्षिक)")
                         </MudNavLink>
                         <MudNavLink Href="/reports/backlog/previous/villagewise-farmer-registration-report"
-                                    Match="NavLinkMatch.Prefix" Ripple Icon="material-symbols-outlined/clarify">
+                                    Match="NavLinkMatch.Prefix" Ripple Icon="material-symbols-outlined/cottage">
                             @Lang.Text("Village-wise Farmer Registration Backlog Report (Yearly)", "ग्रामवार कृषक पंजीयन बैकलॉग रिपोर्ट (वार्षिक)")
                         </MudNavLink>
                     </MudNavGroup>
@@ -145,7 +149,7 @@
          "विकासखंडवार कृषक पंजीयन तुलनात्मक रिपोर्ट (वार्षिक)")
                         </MudNavLink>
                         <MudNavLink Href="/reports/comparative/previous/villagewise-farmer-registration-report"
-                                    Match="NavLinkMatch.Prefix" Ripple Icon="material-symbols-outlined/clarify">
+                                    Match="NavLinkMatch.Prefix" Ripple Icon="material-symbols-outlined/villagewise">
                             @Lang.Text("Village-wise Farmer Registration Backlog Comparative Report (Yearly)", "ग्रामवार कृषक पंजीयन तुलनात्मक रिपोर्ट (वार्षिक)")
                         </MudNavLink>
                     </MudNavGroup>
@@ -182,6 +186,10 @@
                                     Match="NavLinkMatch.Prefix" Ripple Icon="material-symbols-outlined/clinical_notes">
                             @Lang.Text("RHEO Wise Applications List", "आर.एच.ई.ओ. वार आवेदन सूची")
                         </MudNavLink>
+                        <MudNavLink Href="/reports/applications/previous/villagewise-farmer-applications-list"
+                                    Match="NavLinkMatch.Prefix" Ripple Icon="material-symbols-outlined/clinical_notes">
+                            @Lang.Text("Village Wise Applications List", "ग्रामवार आवेदन सूची")
+                        </MudNavLink>
                         <MudNavLink Href="/reports/applications/previous/farmerwise-farmer-applications-list"
                                     Match="NavLinkMatch.Prefix" Ripple Icon="material-symbols-outlined/patient_list">
                             @Lang.Text("Farmer Wise Applications List", "किसानवार आवेदन सूची")
@@ -192,7 +200,7 @@
                         </MudNavLink>
                     </MudNavGroup>
                 </ChildContent>
-            </MudNavGroup>            
+            </MudNavGroup>
             <MudNavGroup Title="@Lang.Text("HPMIS Report", "HPMIS रिपोर्ट")" Ripple
                          Icon="@Icons.Material.Filled.AccountTree">
                 <MudNavLink Href="/reports/hpmis/farmers-list" Match="NavLinkMatch.Prefix" Ripple
@@ -210,7 +218,7 @@
                             Ripple Icon="@Icons.Material.Filled.LineStyle">
                     @Lang.Text("Component-Wise Farmer Registration Report", "घटकवार कृषक पंजीयन रिपोर्ट")
                 </MudNavLink>
-            </MudNavGroup>            
+            </MudNavGroup>
             <MudNavGroup Title="@Lang.Text("User Report", "यूजर रिपोर्ट")" Ripple Icon="@Icons.Material.Filled.ListAlt">
                 <MudNavLink Href="/users/officer-charge-transfer" Match="NavLinkMatch.Prefix" Ripple
                             Icon="material-symbols-outlined/transfer_within_a_station">

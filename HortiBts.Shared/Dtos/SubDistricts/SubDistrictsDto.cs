@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace HortiBts.Shared.Dtos.SubDistricts
+﻿namespace HortiBts.Shared.Dtos.SubDistricts
 {
     public class SubDistrictsDto
     {

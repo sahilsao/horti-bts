@@ -48,7 +48,7 @@ public class DistrictDashboardApiService(HttpClient http)
         try
         {
             var response =
-                await http.GetAsync($"api/dashboard/district/get-application-dashboard" + 
+                await http.GetAsync($"api/dashboard/district/get-application-dashboard" +
                 $"?finYear={Uri.EscapeDataString(finYear)}&districtCode={districtCode}");
             return await ApiResultHelper.ReadResultAsync<List<DistrictApplicationDashboardDto>>(response);
         }

@@ -71,7 +71,7 @@ namespace HortiBts.Client.Services.Reports.PreviousFY.Applications
             }
         }
 
-         public async Task<Result<List<ApprovedFarmerApplicationsDto>>> GetRptOfApprovedFarmersApplicationsListAsync(int districtCode, int subDistrictCode, int villageCode, int officerCode, int schemeTypeId, int schemeId, char statusCode, int financialYear)
+        public async Task<Result<List<ApprovedFarmerApplicationsDto>>> GetRptOfApprovedFarmersApplicationsListAsync(int districtCode, int subDistrictCode, int villageCode, int officerCode, int schemeTypeId, int schemeId, char statusCode, int financialYear)
         {
             try
             {

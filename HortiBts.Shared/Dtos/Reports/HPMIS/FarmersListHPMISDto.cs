@@ -1,5 +1,3 @@
-using System;
-
 namespace HortiBts.Shared.Dtos.Reports.HPMIS;
 
 public class FarmersListHPMISDto

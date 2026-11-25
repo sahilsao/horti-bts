@@ -1,8 +1,6 @@
-﻿using HortiBts.Shared.Dtos.Schemes;
-using Microsoft.AspNetCore.Mvc;
-using HortiBts.Api.Repositories.Schemes;
-using HortiBts.Api.Repositories.Notices;
+﻿using HortiBts.Api.Repositories.Notices;
 using HortiBts.Shared.Dtos.Notices;
+using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.Notices;
 

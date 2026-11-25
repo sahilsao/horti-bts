@@ -1,6 +1,6 @@
-﻿using System.Net;
+﻿using HortiBts.Shared.Dtos.Auth;
+using System.Net;
 using System.Net.Http.Json;
-using HortiBts.Shared.Dtos.Auth;
 
 namespace HortiBts.Client.Services.Auth
 {

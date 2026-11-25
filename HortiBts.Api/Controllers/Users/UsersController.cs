@@ -1,7 +1,5 @@
 ﻿using HortiBts.Api.Helpers;
-using HortiBts.Api.Repositories.Districts;
 using HortiBts.Api.Repositories.Users;
-using HortiBts.Shared.Dtos.Users;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.Users

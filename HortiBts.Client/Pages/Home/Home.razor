@@ -13,7 +13,8 @@
 
 <PageTitle>@Lang.Text("Horticulture Beneficiary Tracking System", "हॉर्टिकल्चर बेनेफिशियरी ट्रैकिंग सिस्टम")</PageTitle>
 <!-- ============ HERO ============ -->
-<MudPaper Elevation="0" Class="rounded-lg pa-6 pa-md-10 mt-4 mb-8" Style="background: linear-gradient(135deg, var(--mud-palette-primary-darken) 0%, var(--mud-palette-primary) 100%);">
+<MudPaper Elevation="0" Class="rounded-lg pa-6 pa-md-10 mt-4 mb-8"
+          Style="background: linear-gradient(135deg, var(--mud-palette-primary-darken) 0%, var(--mud-palette-primary) 100%);">
     <MudGrid>
         <MudItem xs="12" md="12">
             <MudText Typo="Typo.overline" Style="color: var(--mud-palette-secondary); letter-spacing: 2px;">
@@ -39,7 +40,9 @@
                     @Lang.Text("Application Status", "आवेदन की स्थिति")
                 </MudButton>
             </MudStack>
-            <MudText Typo="Typo.body1" Class="mb-4" Style="color: rgba(255,255,255,0.85); max-width: 640px;">@Lang.Text("Note: Farmer-entrepreneurs can apply directly to avail benefits under horticulture schemes.", "नोट: कृषक-उद्यमी उद्यानिकी योजनाओं मे लाभ प्राप्त करने हेतु सीधे आवेदन कर सकते हैं।")</MudText>
+            <MudText Typo="Typo.body1" Class="mb-4" Style="color: rgba(255,255,255,0.85); max-width: 640px;">
+                @Lang.Text("Note: Farmer-entrepreneurs can apply directly to avail benefits under horticulture schemes.", "नोट: कृषक-उद्यमी उद्यानिकी योजनाओं मे लाभ प्राप्त करने हेतु सीधे आवेदन कर सकते हैं।")
+            </MudText>
         </MudItem>
     </MudGrid>
 </MudPaper>
@@ -57,150 +60,152 @@
 
 <!-- ============ ABOUT ============ -->
 <MudPaper id="aboutus" Elevation="0" Class="pa-4 mb-10">
-    <MudText Typo="Typo.h5" Class="mb-1" Color="Color.Primary"><b>@Lang.Text("About Chhattisgarh Horticulture", "छत्तीसगढ़ उद्यानिकी के बारे में")</b></MudText>
-    <MudText Typo="Typo.body1" Class="mb-6" Align="Align.Justify" Style="max-width: 900px;">
-        @Lang.Text(
-            "Chhattisgarh is known as the 'Rice Bowl' of central India. Alongside paddy, the state grows maize, small millets, pulses and oilseeds — and its climate is equally well suited to fruit, vegetables, spices and flowers, an opportunity the department is actively promoting given horticulture's higher returns over conventional field crops.",
-            "छत्तीसगढ़ को मध्य भारत का \"धान का कटोरा\" कहा जाता है। धान के साथ-साथ यहाँ मक्का, कोदो-कुत्की, दलहन एवं तिलहन फसलें भी उगाई जाती हैं। कृषि फसलों की तुलना में अधिक मूल्य के कारण उद्यानिकी फसलों को बढ़ावा दिया जा रहा है, जिसके लिए राज्य की जलवायु उपयुक्त है।")
-    </MudText>
-</MudPaper>
+    <MudText Typo="Typo.h5" Class="mb-1" Color="Color.Primary"><b>@Lang.Text("About Chhattisgarh Horticulture",
+                   "छत्तीसगढ़ उद्यानिकी के बारे में")</b></MudText>
+        <MudText Typo="Typo.body1" Class="mb-6" Align="Align.Justify" Style="max-width: 900px;">
+            @Lang.Text(
+                "Chhattisgarh is known as the 'Rice Bowl' of central India. Alongside paddy, the state grows maize, small millets, pulses and oilseeds — and its climate is equally well suited to fruit, vegetables, spices and flowers, an opportunity the department is actively promoting given horticulture's higher returns over conventional field crops.",
+                "छत्तीसगढ़ को मध्य भारत का \"धान का कटोरा\" कहा जाता है। धान के साथ-साथ यहाँ मक्का, कोदो-कुत्की, दलहन एवं तिलहन फसलें भी उगाई जाती हैं। कृषि फसलों की तुलना में अधिक मूल्य के कारण उद्यानिकी फसलों को बढ़ावा दिया जा रहा है, जिसके लिए राज्य की जलवायु उपयुक्त है।")
+        </MudText>
+    </MudPaper>
 
-<MudGrid>
-    <!-- ============ GUIDELINES / SCHEMES ============ -->
-    <MudItem xs="12" md="7">
-        <MudPaper id="guidelines" Elevation="0" Class="pa-4 mb-10">
-            <MudText Typo="Typo.h5" Class="mb-1" Color="Color.Primary"><b>@Lang.Text("Guidelines", "दिशा-निर्देश")</b></MudText>
-            <MudText Typo="Typo.body2" Class="mb-4" Color="Color.Default">
-                @Lang.Text("Scheme information, organized by funding source.", "योजना जानकारी, वित्तपोषण स्रोत अनुसार।")
-            </MudText>
-            <MudExpansionPanels>
-                <MudExpansionPanel Text="@Lang.Text("Centrally Sponsored Schemes", "केन्द्र प्रवर्तित योजनायेँ")"
-                                   Expanded="true">
-                    @if (_schemesLoading)
-                    {
-                        <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-2" />
-                    }
-                    else if (!CentralSchemes.Any())
-                    {
-                        <MudText Typo="Typo.body2" Color="Color.Default" Class="py-2">@Lang.Text("No schemes available right now.", "अभी कोई योजना उपलब्ध नहीं है।")</MudText>
-                    }
-                    else
-                    {
-                        @foreach (var scheme in CentralSchemes)
+    <MudGrid>
+        <!-- ============ GUIDELINES / SCHEMES ============ -->
+        <MudItem xs="12" md="7">
+            <MudPaper id="guidelines" Elevation="0" Class="pa-4 mb-10">
+                <MudText Typo="Typo.h5" Class="mb-1" Color="Color.Primary"><b>@Lang.Text("Guidelines", "दिशा-निर्देश")</b>
+                </MudText>
+                <MudText Typo="Typo.body2" Class="mb-4" Color="Color.Default">
+                    @Lang.Text("Scheme information, organized by funding source.", "योजना जानकारी, वित्तपोषण स्रोत अनुसार।")
+                </MudText>
+                <MudExpansionPanels>
+                    <MudExpansionPanel Text="@Lang.Text("Centrally Sponsored Schemes", "केन्द्र प्रवर्तित योजनायेँ")"
+                                       Expanded="true">
+                        @if (_schemesLoading)
                         {
-                            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="py-2">
-                                <MudText Typo="Typo.body2">@SchemeDisplayName(scheme)</MudText>
-                                <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Size="Size.Small" Color="Color.Primary"
-                                               OnClick="@(() => OpenSchemeDialog(scheme, "SCHEME_NEW"))" />
-                            </MudStack>
-                            <MudDivider />
+                            <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-2" />
                         }
-                    }
-                </MudExpansionPanel>
-                <MudExpansionPanel Text="@Lang.Text("State Sponsored Schemes", "राज्य पोषित योजनायेँ")">
-                    @if (_schemesLoading)
-                    {
-                        <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-2" />
-                    }
-                    else if (!StateSchemes.Any())
-                    {
-                        <MudText Typo="Typo.body2" Color="Color.Default" Class="py-2">@Lang.Text("No schemes available right now.", "अभी कोई योजना उपलब्ध नहीं है।")</MudText>
-                    }
-                    else
-                    {
-                        @foreach (var scheme in StateSchemes)
+                        else if (!CentralSchemes.Any())
                         {
-                            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="py-2">
-                                <MudText Typo="Typo.body2">@SchemeDisplayName(scheme)</MudText>
-                                <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Size="Size.Small" Color="Color.Primary"
-                                               OnClick="@(() => OpenSchemeDialog(scheme, "SCHEME"))" />
-                            </MudStack>
-                            <MudDivider />
+                            <MudText Typo="Typo.body2" Color="Color.Default" Class="py-2">@Lang.Text("No schemes available right now.", "अभी कोई योजना उपलब्ध नहीं है।")</MudText>
                         }
-                    }
-                </MudExpansionPanel>
-            </MudExpansionPanels>
-        </MudPaper>
+                        else
+                        {
+                            @foreach (var scheme in CentralSchemes)
+                            {
+                                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="py-2">
+                                    <MudText Typo="Typo.body2">@SchemeDisplayName(scheme)</MudText>
+                                    <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Size="Size.Small"
+                                                   Color="Color.Primary" OnClick="@(() => OpenSchemeDialog(scheme, "SCHEME_NEW"))" />
+                                </MudStack>
+                                <MudDivider />
+                            }
+                        }
+                    </MudExpansionPanel>
+                    <MudExpansionPanel Text="@Lang.Text("State Sponsored Schemes", "राज्य पोषित योजनायेँ")">
+                        @if (_schemesLoading)
+                        {
+                            <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-2" />
+                        }
+                        else if (!StateSchemes.Any())
+                        {
+                            <MudText Typo="Typo.body2" Color="Color.Default" Class="py-2">@Lang.Text("No schemes available right now.", "अभी कोई योजना उपलब्ध नहीं है।")</MudText>
+                        }
+                        else
+                        {
+                            @foreach (var scheme in StateSchemes)
+                            {
+                                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="py-2">
+                                    <MudText Typo="Typo.body2">@SchemeDisplayName(scheme)</MudText>
+                                    <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Size="Size.Small"
+                                                   Color="Color.Primary" OnClick="@(() => OpenSchemeDialog(scheme, "SCHEME"))" />
+                                </MudStack>
+                                <MudDivider />
+                            }
+                        }
+                    </MudExpansionPanel>
+                </MudExpansionPanels>
+            </MudPaper>
 
-        <!-- ============ OBJECTIVES ============ -->
-        <MudPaper id="vision" Elevation="0" Class="pa-4 mb-10">
-            <MudText Typo="Typo.h5" Class="mb-4" Color="Color.Primary"><b>@Lang.Text("Objectives", "उद्देश्य")</b></MudText>
-            <MudGrid>
-                @foreach (var point in VisionPoints)
+            <!-- ============ OBJECTIVES ============ -->
+            <MudPaper id="vision" Elevation="0" Class="pa-4 mb-10">
+                <MudText Typo="Typo.h5" Class="mb-4" Color="Color.Primary"><b>@Lang.Text("Objectives", "उद्देश्य")</b>
+                </MudText>
+                <MudGrid>
+                    @foreach (var point in VisionPoints)
+                    {
+                        <MudItem xs="12" sm="6">
+                            <MudStack Row="true" Spacing="2">
+                                <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Class="mt-1" />
+                                <MudText Typo="Typo.body2">@Lang.Text(point.En, point.Hi)</MudText>
+                            </MudStack>
+                        </MudItem>
+                    }
+                </MudGrid>
+            </MudPaper>
+        </MudItem>
+
+        <!-- ============ USER MANUALS ============ -->
+        <MudItem xs="12" md="5">
+            <MudPaper id="manual" Outlined="true" Class="pa-4 mb-10 rounded-lg">
+                <MudText Typo="Typo.h5" Class="mb-4" Color="Color.Primary">
+                    <b>@Lang.Text("User Manuals", "यूजर मैनुअल्स")</b>
+                </MudText>
+
+                @if (!Manuals.Any())
                 {
-                    <MudItem xs="12" sm="6">
-                        <MudStack Row="true" Spacing="2">
-                            <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Class="mt-1" />
-                            <MudText Typo="Typo.body2">@Lang.Text(point.En, point.Hi)</MudText>
-                        </MudStack>
-                    </MudItem>
+                    <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">
+                        @Lang.Text("No manuals right now.", "अभी कोई मैनुअल उपलब्ध नहीं है।")
+                    </MudAlert>
                 }
-            </MudGrid>
-        </MudPaper>
-    </MudItem>
+                else
+                {
+                    <MudList T="Manual" Dense="true" Class="pa-0">
+                        @foreach (var manual in Manuals)
+                        {
+                            <MudListItem T="Manual" Value="@manual" OnClick="@(() => GetPdf(manual.File, "manual"))"
+                                         Icon="@Icons.Material.Filled.PictureAsPdf" IconColor="Color.Error" IconSize="Size.Medium"
+                                         Text="@Lang.Text(manual.TitleEn, manual.TitleHi)" Class="rounded-lg mb-1">
+                            </MudListItem>
+                        }
+                    </MudList>
+                }
+            </MudPaper>
+            <!-- ============ IMAGE GALLERY ============ -->
+            <MudPaper id="gallery" Outlined="true" Class="pa-4 mb-10 rounded-lg">
+                <MudText Typo="Typo.h5" Class="mb-4" Color="Color.Primary">
+                    <b>@Lang.Text("Gallery", "गैलरी")</b>
+                </MudText>
 
-    <!-- ============ USER MANUALS ============ -->
-    <MudItem xs="12" md="5">
-        <MudPaper id="manual" Outlined="true" Class="pa-4 mb-10 rounded-lg">
-            <MudText Typo="Typo.h5" Class="mb-4" Color="Color.Primary">
-                <b>@Lang.Text("User Manuals", "यूजर मैनुअल्स")</b>
-            </MudText>
+                @if (GalleryImages.Any())
+                {
+                    <MudCarousel Style="height:500px; background:#f5f5f5;" TData="SchemesGalleryDto" AutoCycle="true"
+                                 ShowArrows="true" ShowBullets="true" Class="rounded-lg">
+                        @foreach (var image in GalleryImages)
+                        {
+                            <MudCarouselItem Transition="Transition.Slide">
+                                <div style="height:100%; display:flex; align-items:center; justify-content:center; cursor:pointer;"
+                                     @onclick="@(() => OpenGallery(image))">
+                                    <MudImage Src="@image.Url" ObjectFit="ObjectFit.Contain"
+                                              Style="max-height:100%; max-width:100%;" />
+                                </div>
+                            </MudCarouselItem>
+                        }
+                    </MudCarousel>
+                }
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
 
-            @if (!Manuals.Any())
-            {
-                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">
-                    @Lang.Text("No manuals right now.", "अभी कोई मैनुअल उपलब्ध नहीं है।")
-                </MudAlert>
-            }
-            else
-            {
-                <MudList T="Manual" Dense="true" Class="pa-0">
-                    @foreach (var manual in Manuals)
-                    {
-                        <MudListItem T="Manual"
-                                     Value="@manual"
-                                     OnClick="@(() => GetPdf(manual.File, "manual"))"
-                                     Icon="@Icons.Material.Filled.PictureAsPdf"
-                                     IconColor="Color.Error"
-                                     IconSize="Size.Medium"
-                                     Text="@Lang.Text(manual.TitleEn, manual.TitleHi)"
-                                     Class="rounded-lg mb-1">
-                        </MudListItem>
-                    }
-                </MudList>
-            }
-        </MudPaper>
-        <!-- ============ IMAGE GALLERY ============ -->
-        <MudPaper id="gallery" Outlined="true" Class="pa-4 mb-10 rounded-lg">
-            <MudText Typo="Typo.h5" Class="mb-4" Color="Color.Primary">
-                <b>@Lang.Text("Gallery", "गैलरी")</b>
-            </MudText>
-
-            @if (GalleryImages.Any())
-            {
-                <MudCarousel Style="height:500px; background:#f5f5f5;" TData="SchemesGalleryDto"
-                             AutoCycle="true" ShowArrows="true" ShowBullets="true"
-                             Class="rounded-lg">
-                    @foreach (var image in GalleryImages)
-                    {
-                        <MudCarouselItem Transition="Transition.Slide">
-                            <div style="height:100%; display:flex; align-items:center; justify-content:center; cursor:pointer;"
-                                 @onclick="@(() => OpenGallery(image))">
-                                <MudImage Src="@image.Url" ObjectFit="ObjectFit.Contain" Style="max-height:100%; max-width:100%;" />
-                            </div>
-                        </MudCarouselItem>
-                    }
-                </MudCarousel>
-            }
-        </MudPaper>
-    </MudItem>
-</MudGrid>
-
-<style>
-    #aboutus, #guidelines, #vision, #manual, #gallery {
-        scroll-margin-top: 96px;
-    }
-</style>
+    <style>
+        #aboutus,
+        #guidelines,
+        #vision,
+        #manual,
+        #gallery {
+            scroll-margin-top: 96px;
+        }
+    </style>
 
 @code {
     public record VisionPoint(string En, string Hi);
@@ -236,8 +241,8 @@
     protected override async Task OnInitializedAsync()
     {
         await Task.WhenAll(
-            LoadSchemes(type: 2, list => CentralSchemes = list),   // 2 = centrally sponsored
-            LoadSchemes(type: 1, list => StateSchemes = list),      // 1 = state sponsored
+            LoadSchemes(type: 2, list => CentralSchemes = list), // 2 = centrally sponsored
+            LoadSchemes(type: 1, list => StateSchemes = list), // 1 = state sponsored
             LoadSchemeGallery()
         );
     }
@@ -270,7 +275,8 @@
     }
 
     private string SchemeDisplayName(SchemeDto scheme) =>
-        Lang.Text(!string.IsNullOrWhiteSpace(scheme.SchemeNameEn!) ? scheme.SchemeNameEn! : scheme.SchemeName!, scheme.SchemeName!);
+        Lang.Text(!string.IsNullOrWhiteSpace(scheme.SchemeNameEn!) ? scheme.SchemeNameEn! : scheme.SchemeName!,
+scheme.SchemeName!);
 
     private async Task OpenSchemeDialog(SchemeDto scheme, string docType)
     {
@@ -281,7 +287,14 @@
             { x => x.OnOpenDocument, EventCallback.Factory.Create<string?>(this, path => GetPdf(path, "scheme")) },
         };
         await DialogService.ShowAsync<SchemeDialog>("", parameters,
-            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = false, CloseOnEscapeKey = true, Position = DialogPosition.Center });
+            new DialogOptions
+            {
+                MaxWidth = MaxWidth.Small,
+                FullWidth = false,
+                CloseOnEscapeKey = true,
+                Position =
+DialogPosition.Center
+            });
     }
 
     private List<VisionPoint> VisionPoints = new()
@@ -326,7 +339,7 @@
 
             await JS.InvokeVoidAsync(
                 "downloadFileFromStream",
-                downloadName,   // now just "139_CCF_000120_New.pdf"
+                downloadName, // now just "139_CCF_000120_New.pdf"
                 streamRef);
         }
         catch (Exception ex)

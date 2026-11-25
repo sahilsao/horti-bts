@@ -189,7 +189,7 @@
 
                 <MudTh>
                     <MudTableSortLabel
-                        SortBy="new Func<BlockWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb2!)">
+                        SortBy="new Func<RheoWiseComparativeFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb2!)">
                         @Lang.Text($"Year {y2}", $"वर्ष {y2}")
                     </MudTableSortLabel>
                 </MudTh>
@@ -227,44 +227,72 @@
                 </MudTooltip>
             </MudTd>
             <MudTd DataLabel="@Lang.Text($"Year {y4}", $"वर्ष {y4}")">
-                <MudTooltip Text="@tooltipText4" Color="Color.Info" Disabled="@(context.TotalFarmerCountFyb4 == 0)"
+                 @if ((context.TotalFarmerCountFyb4 ?? 0) > 0)
+        {
+                <MudTooltip Text="@tooltipText4" Color="Color.Info" 
                             Placement="Placement.Top">
                     <MudLink
-                        Href="@($"/reports/yearly/villagewise-farmer-registration-report/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.OfficerCode!.Value}/{_selectedFinancialYear!.Value}")"
-                        Disabled="@(context.TotalFarmerCountFyb4 == 0)" Color="Color.Info">
+                        Href="@($"/reports/yearly/previous/villagewise-farmer-registration-report/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.OfficerCode!.Value}/{_selectedFinancialYear!.Value}")"
+                         Color="Color.Info">
                         @context.TotalFarmerCountFyb4
                     </MudLink>
                 </MudTooltip>
+                   }
+                    else
+                {
+                    @(context.TotalFarmerCountFyb4 ?? 0)
+                }
             </MudTd>
             <MudTd DataLabel="@Lang.Text($"Year {y3}", $"वर्ष {y3}")">
-                <MudTooltip Text="@tooltipText3" Color="Color.Info" Disabled="@(context.TotalFarmerCountFyb3 == 0)"
+                 @if ((context.TotalFarmerCountFyb3 ?? 0) > 0)
+        {
+                <MudTooltip Text="@tooltipText3" Color="Color.Info" 
                             Placement="Placement.Top">
                     <MudLink
-                        Href="@($"/reports/yearly/villagewise-farmer-registration-report/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.OfficerCode!.Value}/{(_selectedFinancialYear - 1)!.Value}")"
-                        Disabled="@(context.TotalFarmerCountFyb3 == 0)" Color="Color.Info">
+                        Href="@($"/reports/yearly/previous/villagewise-farmer-registration-report/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.OfficerCode!.Value}/{(_selectedFinancialYear - 1)!.Value}")"
+                         Color="Color.Info">
                         @context.TotalFarmerCountFyb3
                     </MudLink>
                 </MudTooltip>
+                   }
+                    else
+                {
+                    @(context.TotalFarmerCountFyb3 ?? 0)
+                }
             </MudTd>
             <MudTd DataLabel="@Lang.Text($"Year {y2}", $"वर्ष {y2}")">
-                <MudTooltip Text="@tooltipText2" Color="Color.Info" Disabled="@(context.TotalFarmerCountFyb2 == 0)"
+                 @if ((context.TotalFarmerCountFyb2 ?? 0) > 0)
+        {
+                <MudTooltip Text="@tooltipText2" Color="Color.Info" 
                             Placement="Placement.Top">
                     <MudLink
-                        Href="@($"/reports/yearly/villagewise-farmer-registration-report/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.OfficerCode!.Value}/{(_selectedFinancialYear - 2)!.Value}")"
-                        Disabled="@(context.TotalFarmerCountFyb2 == 0)" Color="Color.Info">
+                        Href="@($"/reports/yearly/previous/villagewise-farmer-registration-report/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.OfficerCode!.Value}/{(_selectedFinancialYear - 2)!.Value}")"
+                         Color="Color.Info">
                         @context.TotalFarmerCountFyb2
                     </MudLink>
                 </MudTooltip>
+                   }
+                    else
+                {
+                    @(context.TotalFarmerCountFyb2 ?? 0)
+                }
             </MudTd>
             <MudTd DataLabel="@Lang.Text($"Year {y1}", $"वर्ष {y1}")">
-                <MudTooltip Text="@tooltipText1" Color="Color.Info" Disabled="@(context.TotalFarmerCountFyb1 == 0)"
+                 @if ((context.TotalFarmerCountFyb1 ?? 0) > 0)
+        {
+                <MudTooltip Text="@tooltipText1" Color="Color.Info" 
                             Placement="Placement.Top">
                     <MudLink
-                        Href="@($"/reports/yearly/villagewise-farmer-registration-report/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.OfficerCode!.Value}/{(_selectedFinancialYear - 3)!.Value}")"
-                        Disabled="@(context.TotalFarmerCountFyb1 == 0)" Color="Color.Info">
+                        Href="@($"/reports/yearly/previous/villagewise-farmer-registration-report/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.OfficerCode!.Value}/{(_selectedFinancialYear - 3)!.Value}")"
+                         Color="Color.Info">
                         @context.TotalFarmerCountFyb1
                     </MudLink>
                 </MudTooltip>
+                   }
+                    else
+                {
+                    @(context.TotalFarmerCountFyb1 ?? 0)
+                }
             </MudTd>
         </RowTemplate>
         <FooterContent>

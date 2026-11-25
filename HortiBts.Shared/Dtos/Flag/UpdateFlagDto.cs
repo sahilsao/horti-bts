@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace HortiBts.Shared.Dtos.Flag
+﻿namespace HortiBts.Shared.Dtos.Flag
 {
     public class UpdateFlagDto
     {

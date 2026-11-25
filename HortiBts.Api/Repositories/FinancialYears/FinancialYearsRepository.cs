@@ -1,7 +1,6 @@
 ﻿using Dapper;
 using HortiBts.Api.Data;
 using HortiBts.Shared.Common;
-using HortiBts.Shared.Dtos.Dashboard;
 using HortiBts.Shared.Dtos.FinancialYear;
 
 namespace HortiBts.Api.Repositories.FinancialYears

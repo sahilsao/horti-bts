@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace HortiBts.Shared.Dtos.Auth
+﻿namespace HortiBts.Shared.Dtos.Auth
 {
     public record LoginResponseDto(
         string AccessToken,
@@ -19,8 +15,9 @@ namespace HortiBts.Shared.Dtos.Auth
         string UsernameHi,
 
         string? DistrictCode,
-        int? SubDistrictCode,
 
-        bool PasswordFlag
+        bool PasswordFlag,
+
+        string? SubDistrictCode = null
     );
 }

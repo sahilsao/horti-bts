@@ -12,7 +12,7 @@
 @using HortiBts.Shared.Dtos.Officers
 @using HortiBts.Shared.Dtos.Reports.PreviousFY.Applications
 @using HortiBts.Shared.Dtos.SubDistricts
-@attribute [Authorize(Roles = "Admin")]
+@attribute [Authorize(Roles = "Admin, RHEO")]
 
 @inject DistrictsApiService DistrictsApiService
 @inject SubDistrictsApiService SubDistrictsApiService
@@ -37,7 +37,7 @@
 <PageTitle>@Lang.Text("Village-wise Farmer Applications Report", "ग्राम-वार कृषक आवेदन रिपोर्ट")</PageTitle>
 
 <MudText Typo="Typo.h5" Class="mb-1 d-flex align-center gap-2">
-    <MudIcon Icon="material-symbols-outlined/clarify" Color="Color.Primary" Size="Size.Large" />
+    <MudIcon Icon="material-symbols-outlined/cottage" Color="Color.Primary" Size="Size.Large" />
     @Lang.Text("Village-wise Farmer Applications Report", "ग्राम-वार कृषक आवेदन रिपोर्ट")
 </MudText>
 <MudText Typo="Typo.body2" Class="mud-text-secondary mb-4">

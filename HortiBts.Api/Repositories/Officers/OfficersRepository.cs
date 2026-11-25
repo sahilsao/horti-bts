@@ -2,7 +2,6 @@
 using HortiBts.Api.Data;
 using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.Officers;
-using HortiBts.Shared.Dtos.SubDistricts;
 using MySqlConnector;
 
 namespace HortiBts.Api.Repositories.Officers

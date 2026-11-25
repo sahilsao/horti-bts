@@ -329,7 +329,7 @@ namespace HortiBts.Api.Repositories.ApplicationVerification.DDH.NewApplication
                 JOIN temp_mas_farmer mf ON mf.hf_id= fa.hf_id
                 WHERE fa.application_id= @ApplicationId
                 """;
-                var result = await connection.QueryAsync<NewFarmerApplicationDetailsDto>(sql, new { ApplicationId = applicationId});
+                var result = await connection.QueryAsync<NewFarmerApplicationDetailsDto>(sql, new { ApplicationId = applicationId });
                 return Result<List<NewFarmerApplicationDetailsDto>>.Success(result.ToList());
             }
             catch (Exception ex)

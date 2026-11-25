@@ -31,7 +31,6 @@ using HortiBts.Api.Repositories.Target;
 using HortiBts.Api.Repositories.Units;
 using HortiBts.Api.Repositories.Users;
 using HortiBts.Api.Repositories.Villages;
-using HortiBts.Api.Services;
 using HortiBts.Api.Services.Soil;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;

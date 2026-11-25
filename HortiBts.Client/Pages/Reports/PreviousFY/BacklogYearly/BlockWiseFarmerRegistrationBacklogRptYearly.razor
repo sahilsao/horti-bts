@@ -93,11 +93,12 @@
         @if (firstRow != null)
         {
             <MudText Typo="Typo.body2" Class="mt-1">
-                @Lang.Text("District", "जिला"): <b>@Lang.Text(firstRow.DistrictNameEn!, firstRow.DistrictNameHi!)</b>              
+                @Lang.Text("District", "जिला"): <b>@Lang.Text(firstRow.DistrictNameEn!, firstRow.DistrictNameHi!)</b>
             </MudText>
         }
     </MudStack>
-    <MudTable Items="_filteredReportData" SortLabel="Sort By" Bordered="true" Dense="true" Hover="true" Elevation="1" Class="mt-4" CustomHeader="true">
+    <MudTable Items="_filteredReportData" SortLabel="Sort By" Bordered="true" Dense="true" Hover="true" Elevation="1"
+              Class="mt-4" CustomHeader="true">
         <ToolBarContent>
             <MudText Typo="Typo.h6">
                 @Lang.Text("Blockwise Farmer Registration Backlog Report (Yearly)", "विकासखंडवार रिपोर्ट उद्यानिकी कृषक पंजीयन बैकलॉग रिपोर्ट (वार्षिक)")
@@ -105,8 +106,7 @@
             </MudText>
             <MudSpacer />
             <MudTextField @bind-Value="_searchString" Placeholder="@Lang.Text("Search", "खोजें")"
-                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true"
-                          Class="mr-4" />
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" Class="mr-4" />
             <MudTooltip Text="@Lang.Text("Export to Excel", "एक्सेल में निर्यात करें")">
                 <MudIconButton Icon="@Icons.Custom.FileFormats.FileExcel" Color="Color.Success" OnClick="ExportToExcel" />
             </MudTooltip>
@@ -117,8 +117,9 @@
                     @Lang.Text("S.No.", "क्रमाँक")
                 </MudTh>
                 <MudTh RowSpan="2">
-                    <MudTableSortLabel SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => Lang.Text(x.SubDistrictNameEn!, x.SubDistrictNameEn!))">
-                    @Lang.Text("Block", "विकासखंड")
+                    <MudTableSortLabel
+                        SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => Lang.Text(x.SubDistrictNameEn!, x.SubDistrictNameEn!))">
+                        @Lang.Text("Block", "विकासखंड")
                     </MudTableSortLabel>
                 </MudTh>
                 @{
@@ -152,85 +153,101 @@
 
                 @* Back Year 4 *@
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb4!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb4!)">
                         @Lang.Text("Registered Farmer Count", "पंजीकृत कृषकों की सँख्या")
                     </MudTableSortLabel>
                 </MudTh>
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalApplicationCountFyb4!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalApplicationCountFyb4!)">
                         @Lang.Text("Applications Count", "आवेदन संख्या")
                     </MudTableSortLabel>
                 </MudTh>
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalAreaCoveredFyb4!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalAreaCoveredFyb4!)">
                         @Lang.Text("Area (Hectares)", "रकबा (हेक्टेयर में)")
                     </MudTableSortLabel>
                 </MudTh>
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalCashDisbursedFyb4!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalCashDisbursedFyb4!)">
                         @Lang.Text("Subsidy Amount (in rupees)", "अनुदान राशि (रुपए में)")
                     </MudTableSortLabel>
                 </MudTh>
                 @* Back Year 3 *@
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb3!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb3!)">
                         @Lang.Text("Registered Farmer Count", "पंजीकृत कृषकों की सँख्या")
                     </MudTableSortLabel>
                 </MudTh>
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalApplicationCountFyb3!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalApplicationCountFyb3!)">
                         @Lang.Text("Applications Count", "आवेदन संख्या")
                     </MudTableSortLabel>
                 </MudTh>
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalAreaCoveredFyb3!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalAreaCoveredFyb3!)">
                         @Lang.Text("Area (Hectares)", "रकबा (हेक्टेयर में)")
                     </MudTableSortLabel>
                 </MudTh>
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalCashDisbursedFyb3!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalCashDisbursedFyb3!)">
                         @Lang.Text("Subsidy Amount (in rupees)", "अनुदान राशि (रुपए में)")
                     </MudTableSortLabel>
                 </MudTh>
                 @* Back Year 2 *@
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb2!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb2!)">
                         @Lang.Text("Registered Farmer Count", "पंजीकृत कृषकों की सँख्या")
                     </MudTableSortLabel>
                 </MudTh>
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalApplicationCountFyb2!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalApplicationCountFyb2!)">
                         @Lang.Text("Applications Count", "आवेदन संख्या")
                     </MudTableSortLabel>
                 </MudTh>
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalAreaCoveredFyb2!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalAreaCoveredFyb2!)">
                         @Lang.Text("Area (Hectares)", "रकबा (हेक्टेयर में)")
                     </MudTableSortLabel>
                 </MudTh>
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalCashDisbursedFyb2!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalCashDisbursedFyb2!)">
                         @Lang.Text("Subsidy Amount (in rupees)", "अनुदान राशि (रुपए में)")
                     </MudTableSortLabel>
                 </MudTh>
                 @* Back Year 1 *@
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb1!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalFarmerCountFyb1!)">
                         @Lang.Text("Registered Farmer Count", "पंजीकृत कृषकों की सँख्या")
                     </MudTableSortLabel>
                 </MudTh>
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalApplicationCountFyb1!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalApplicationCountFyb1!)">
                         @Lang.Text("Applications Count", "आवेदन संख्या")
                     </MudTableSortLabel>
                 </MudTh>
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalAreaCoveredFyb1!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalAreaCoveredFyb1!)">
                         @Lang.Text("Area (Hectares)", "रकबा (हेक्टेयर में)")
                     </MudTableSortLabel>
                 </MudTh>
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalCashDisbursedFyb1!)">
+                    <MudTableSortLabel
+                        SortBy="new Func<BlockWiseFarmerRegistrationDto, object>(x => x.TotalCashDisbursedFyb1!)">
                         @Lang.Text("Subsidy Amount (in rupees)", "अनुदान राशि (रुपए में)")
                     </MudTableSortLabel>
                 </MudTh>
@@ -252,90 +269,135 @@
             <MudTd DataLabel="@Lang.Text("S.No.", "क्रमाँक")">@(_filteredReportData.ToList().IndexOf(context) + 1)</MudTd>
             <MudTd DataLabel="@Lang.Text("Block", "विकासखंड")">
                 <MudTooltip Text="@tooltipText4" Color="Color.Info" Placement="Placement.Top">
-                    <MudLink Href="@($"/reports/backlog/previous/rheowise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{_selectedFinancialYear!.Value}")"
-                             Color="Color.Info">
+                    <MudLink
+                        Href="@($"/reports/backlog/previous/rheowise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{_selectedFinancialYear!.Value}")"
+                        Color="Color.Info">
                         @Lang.Text(context.SubDistrictNameEn!, context.SubDistrictNameHi!)
                     </MudLink>
                 </MudTooltip>
             </MudTd>
             @* Back Year 4 *@
             <MudTd DataLabel="@Lang.Text("Farmer Count", "कृषक संख्या")">
-                <MudTooltip Text="@tooltipText4" Color="Color.Info" Placement="Placement.Top">
-                    <MudLink Href="@($"/reports/yearly/previous/rheowise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{_selectedFinancialYear!.Value}")"
-                             Color="Color.Info">
-                        @context.TotalFarmerCountFyb4
-                    </MudLink>
-                </MudTooltip>
+                @if ((context.TotalFarmerCountFyb4 ?? 0) > 0)
+                {
+                    <MudTooltip Text="@tooltipText4" Color="Color.Info" Placement="Placement.Top">
+                        <MudLink
+                            Href="@($"/reports/yearly/previous/rheowise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{_selectedFinancialYear!.Value}")"
+                            Color="Color.Info">
+                            @context.TotalFarmerCountFyb4
+                        </MudLink>
+                    </MudTooltip>
+                }
+                else
+                {
+                    @(context.TotalFarmerCountFyb4 ?? 0)
+                }
             </MudTd>
             <MudTd DataLabel="@Lang.Text("Applications Count", "आवेदन संख्या")">@context.TotalApplicationCountFyb4</MudTd>
-            <MudTd DataLabel="@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")">@context.TotalAreaCoveredFyb4?.ToString("N2")</MudTd>
-            <MudTd DataLabel="@Lang.Text("Subsidy Amount", "अनुदान राशि")">₹@context.TotalCashDisbursedFyb4?.ToString("N2")</MudTd>
-            @* Back Year 3 *@
-            <MudTd DataLabel="@Lang.Text("Farmer Count", "कृषक संख्या")">
-                <MudTooltip Text="@tooltipText3" Color="Color.Info" Placement="Placement.Top">
-                    <MudLink Href="@($"/reports/yearly/previous/rheowise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{(_selectedFinancialYear - 1)!.Value}")"
-                             Color="Color.Info">
-                        @context.TotalFarmerCountFyb3
-                    </MudLink>
-                </MudTooltip>
-            </MudTd>
-            <MudTd DataLabel="@Lang.Text("Applications Count", "आवेदन संख्या")">@context.TotalApplicationCountFyb3</MudTd>
-            <MudTd DataLabel="@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")">@context.TotalAreaCoveredFyb3?.ToString("N2")</MudTd>
-            <MudTd DataLabel="@Lang.Text("Subsidy Amount", "अनुदान राशि")">₹@context.TotalCashDisbursedFyb3?.ToString("N2")</MudTd>
-            @* Back Year 2 *@
-            <MudTd DataLabel="@Lang.Text("Farmer Count", "कृषक संख्या")">
-                <MudTooltip Text="@tooltipText2" Color="Color.Info" Placement="Placement.Top">
-                    <MudLink Href="@($"/reports/yearly/previous/rheowise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{(_selectedFinancialYear - 2)!.Value}")"
-                             Color="Color.Info">
-                        @context.TotalFarmerCountFyb2
-                    </MudLink>
-                </MudTooltip>
-            </MudTd>
-            <MudTd DataLabel="@Lang.Text("Applications Count", "आवेदन संख्या")">@context.TotalApplicationCountFyb2</MudTd>
-            <MudTd DataLabel="@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")">@context.TotalAreaCoveredFyb2?.ToString("N2")</MudTd>
-            <MudTd DataLabel="@Lang.Text("Subsidy Amount", "अनुदान राशि")">₹@context.TotalCashDisbursedFyb2?.ToString("N2")</MudTd>
-            @* Back Year 1 *@
-            <MudTd DataLabel="@Lang.Text("Farmer Count", "कृषक संख्या")">
-                <MudTooltip Text="@tooltipText1" Color="Color.Info" Placement="Placement.Top">
-                    <MudLink Href="@($"/reports/yearly/previous/rheowise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{(_selectedFinancialYear - 3)!.Value}")"
-                             Color="Color.Info">
-                        @context.TotalFarmerCountFyb1
-                    </MudLink>
-                </MudTooltip>
-            </MudTd>
-            <MudTd DataLabel="@Lang.Text("Applications Count", "आवेदन संख्या")">@context.TotalApplicationCountFyb1</MudTd>
-            <MudTd DataLabel="@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")">@context.TotalAreaCoveredFyb1?.ToString("N2")</MudTd>
-            <MudTd DataLabel="@Lang.Text("Subsidy Amount", "अनुदान राशि")">₹@context.TotalCashDisbursedFyb1?.ToString("N2")</MudTd>
-        </RowTemplate>
-        <FooterContent>
-            <MudTd></MudTd>
-            <MudTd><b>@Lang.Text("Total", "योग")</b></MudTd>
-            @* Back Year 4 *@
-            <MudTd><b>@_filteredReportData.Sum(x => x.TotalFarmerCountFyb4 ?? 0)</b></MudTd>
-            <MudTd><b>@_filteredReportData.Sum(x => x.TotalApplicationCountFyb4 ?? 0)</b></MudTd>
-            <MudTd><b>@_filteredReportData.Sum(x => x.TotalAreaCoveredFyb4 ?? 0).ToString("N2") @Lang.Text("(Hect.)", "(हेक्ट.)")</b></MudTd>
-            <MudTd><b>₹@_filteredReportData.Sum(x => x.TotalCashDisbursedFyb4 ?? 0).ToString("N2")</b></MudTd>
-            @* Back Year 3 *@
-            <MudTd><b>@_filteredReportData.Sum(x => x.TotalFarmerCountFyb3 ?? 0)</b></MudTd>
-            <MudTd><b>@_filteredReportData.Sum(x => x.TotalApplicationCountFyb3 ?? 0)</b></MudTd>
-            <MudTd><b>@_filteredReportData.Sum(x => x.TotalAreaCoveredFyb3 ?? 0).ToString("N2") @Lang.Text("(Hect.)", "(हेक्ट.)")</b></MudTd>
-            <MudTd><b>₹@_filteredReportData.Sum(x => x.TotalCashDisbursedFyb3 ?? 0).ToString("N2")</b></MudTd>
-            @* Back Year 2 *@
-            <MudTd><b>@_filteredReportData.Sum(x => x.TotalFarmerCountFyb2 ?? 0)</b></MudTd>
-            <MudTd><b>@_filteredReportData.Sum(x => x.TotalApplicationCountFyb2 ?? 0)</b></MudTd>
-            <MudTd><b>@_filteredReportData.Sum(x => x.TotalAreaCoveredFyb2 ?? 0).ToString("N2") @Lang.Text("(Hect.)", "(हेक्ट.)")</b></MudTd>
-            <MudTd><b>₹@_filteredReportData.Sum(x => x.TotalCashDisbursedFyb2 ?? 0).ToString("N2")</b></MudTd>
-            @* Back Year 1 *@
-            <MudTd><b>@_filteredReportData.Sum(x => x.TotalFarmerCountFyb1 ?? 0)</b></MudTd>
-            <MudTd><b>@_filteredReportData.Sum(x => x.TotalApplicationCountFyb1 ?? 0)</b></MudTd>
-            <MudTd><b>@_filteredReportData.Sum(x => x.TotalAreaCoveredFyb1 ?? 0).ToString("N2") @Lang.Text("(Hect.)", "(हेक्ट.)")</b></MudTd>
-            <MudTd><b>₹@_filteredReportData.Sum(x => x.TotalCashDisbursedFyb1 ?? 0).ToString("N2")</b></MudTd>
-        </FooterContent>
-        <PagerContent>
-            <MudTablePager PageSizeOptions="new int[] { 10, 25, 50 }" />
-        </PagerContent>
-    </MudTable>
-}
+            <MudTd DataLabel="@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")">
+                @context.TotalAreaCoveredFyb4?.ToString("N2")</MudTd>
+                <MudTd DataLabel="@Lang.Text("Subsidy Amount", "अनुदान राशि")">₹@context.TotalCashDisbursedFyb4?.ToString("N2")
+                </MudTd>
+                @* Back Year 3 *@
+                <MudTd DataLabel="@Lang.Text("Farmer Count", "कृषक संख्या")">
+                    @if ((context.TotalFarmerCountFyb3 ?? 0) > 0)
+                    {
+                        <MudTooltip Text="@tooltipText3" Color="Color.Info" Placement="Placement.Top">
+                            <MudLink
+                                Href="@($"/reports/yearly/previous/rheowise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{(_selectedFinancialYear - 1)!.Value}")"
+                                Color="Color.Info">
+                                @context.TotalFarmerCountFyb3
+                            </MudLink>
+                        </MudTooltip>
+                    }
+                    else
+                    {
+                        @(context.TotalFarmerCountFyb3 ?? 0)
+                    }
+                </MudTd>
+                <MudTd DataLabel="@Lang.Text("Applications Count", "आवेदन संख्या")">@context.TotalApplicationCountFyb3</MudTd>
+                <MudTd DataLabel="@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")">
+                    @context.TotalAreaCoveredFyb3?.ToString("N2")</MudTd>
+                    <MudTd DataLabel="@Lang.Text("Subsidy Amount", "अनुदान राशि")">₹@context.TotalCashDisbursedFyb3?.ToString("N2")
+                    </MudTd>
+                    @* Back Year 2 *@
+                    <MudTd DataLabel="@Lang.Text("Farmer Count", "कृषक संख्या")">
+                        @if ((context.TotalFarmerCountFyb2 ?? 0) > 0)
+                        {
+                            <MudTooltip Text="@tooltipText2" Color="Color.Info" Placement="Placement.Top">
+                                <MudLink
+                                    Href="@($"/reports/yearly/previous/rheowise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{(_selectedFinancialYear - 2)!.Value}")"
+                                    Color="Color.Info">
+                                    @context.TotalFarmerCountFyb2
+                                </MudLink>
+                            </MudTooltip>
+                        }
+                        else
+                        {
+                            @(context.TotalFarmerCountFyb2 ?? 0)
+                        }
+                    </MudTd>
+                    <MudTd DataLabel="@Lang.Text("Applications Count", "आवेदन संख्या")">@context.TotalApplicationCountFyb2</MudTd>
+                    <MudTd DataLabel="@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")">
+                        @context.TotalAreaCoveredFyb2?.ToString("N2")</MudTd>
+                        <MudTd DataLabel="@Lang.Text("Subsidy Amount", "अनुदान राशि")">₹@context.TotalCashDisbursedFyb2?.ToString("N2")
+                        </MudTd>
+                        @* Back Year 1 *@
+                        <MudTd DataLabel="@Lang.Text("Farmer Count", "कृषक संख्या")">
+                            @if ((context.TotalFarmerCountFyb1 ?? 0) > 0)
+                            {
+                                <MudTooltip Text="@tooltipText1" Color="Color.Info" Placement="Placement.Top">
+                                    <MudLink
+                                        Href="@($"/reports/yearly/previous/rheowise-farmer-registration-report/{3}/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{(_selectedFinancialYear - 3)!.Value}")"
+                                        Color="Color.Info">
+                                        @context.TotalFarmerCountFyb1
+                                    </MudLink>
+                                </MudTooltip>
+                            }
+                            else
+                            {
+                                @(context.TotalFarmerCountFyb1 ?? 0)
+                            }
+                        </MudTd>
+                        <MudTd DataLabel="@Lang.Text("Applications Count", "आवेदन संख्या")">@context.TotalApplicationCountFyb1</MudTd>
+                        <MudTd DataLabel="@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")">
+                            @context.TotalAreaCoveredFyb1?.ToString("N2")</MudTd>
+                            <MudTd DataLabel="@Lang.Text("Subsidy Amount", "अनुदान राशि")">₹@context.TotalCashDisbursedFyb1?.ToString("N2")
+                            </MudTd>
+                        </RowTemplate>
+                        <FooterContent>
+                            <MudTd></MudTd>
+                            <MudTd><b>@Lang.Text("Total", "योग")</b></MudTd>
+                            @* Back Year 4 *@
+                            <MudTd><b>@_filteredReportData.Sum(x => x.TotalFarmerCountFyb4 ?? 0)</b></MudTd>
+                            <MudTd><b>@_filteredReportData.Sum(x => x.TotalApplicationCountFyb4 ?? 0)</b></MudTd>
+                            <MudTd><b>@_filteredReportData.Sum(x => x.TotalAreaCoveredFyb4 ?? 0).ToString("N2") @Lang.Text("(Hect.)",
+                                  "(हेक्ट.)")</b></MudTd>
+                                <MudTd><b>₹@_filteredReportData.Sum(x => x.TotalCashDisbursedFyb4 ?? 0).ToString("N2")</b></MudTd>
+                                @* Back Year 3 *@
+                                <MudTd><b>@_filteredReportData.Sum(x => x.TotalFarmerCountFyb3 ?? 0)</b></MudTd>
+                                <MudTd><b>@_filteredReportData.Sum(x => x.TotalApplicationCountFyb3 ?? 0)</b></MudTd>
+                                <MudTd><b>@_filteredReportData.Sum(x => x.TotalAreaCoveredFyb3 ?? 0).ToString("N2") @Lang.Text("(Hect.)",
+                                                  "(हेक्ट.)")</b></MudTd>
+                                    <MudTd><b>₹@_filteredReportData.Sum(x => x.TotalCashDisbursedFyb3 ?? 0).ToString("N2")</b></MudTd>
+                                    @* Back Year 2 *@
+                                    <MudTd><b>@_filteredReportData.Sum(x => x.TotalFarmerCountFyb2 ?? 0)</b></MudTd>
+                                    <MudTd><b>@_filteredReportData.Sum(x => x.TotalApplicationCountFyb2 ?? 0)</b></MudTd>
+                                    <MudTd><b>@_filteredReportData.Sum(x => x.TotalAreaCoveredFyb2 ?? 0).ToString("N2") @Lang.Text("(Hect.)",
+                                                  "(हेक्ट.)")</b></MudTd>
+                                        <MudTd><b>₹@_filteredReportData.Sum(x => x.TotalCashDisbursedFyb2 ?? 0).ToString("N2")</b></MudTd>
+                                        @* Back Year 1 *@
+                                        <MudTd><b>@_filteredReportData.Sum(x => x.TotalFarmerCountFyb1 ?? 0)</b></MudTd>
+                                        <MudTd><b>@_filteredReportData.Sum(x => x.TotalApplicationCountFyb1 ?? 0)</b></MudTd>
+                                        <MudTd><b>@_filteredReportData.Sum(x => x.TotalAreaCoveredFyb1 ?? 0).ToString("N2") @Lang.Text("(Hect.)",
+                                                 "(हेक्ट.)")</b></MudTd>
+                                            <MudTd><b>₹@_filteredReportData.Sum(x => x.TotalCashDisbursedFyb1 ?? 0).ToString("N2")</b></MudTd>
+                                        </FooterContent>
+                                        <PagerContent>
+                                            <MudTablePager PageSizeOptions="new int[] { 10, 25, 50 }" />
+                                        </PagerContent>
+                                    </MudTable>
+                                }
 
 @code {
 
@@ -377,7 +439,7 @@
         if (result.IsSuccess)
         {
             if (_currentUser.UserId != "100") // Admin user
-            {                
+            {
                 _districts = result.Data!
                     .Where(x => x.DistrictCensus.ToString() == _currentUser.UserId)
                     .ToList();
@@ -431,7 +493,8 @@
         _isLoading = true;
         try
         {
-            var result = await BacklogYearlyFarmerRegistrationApiService.GetBlockWiseFarmerRegistrationListAsync(_selectedDistrictCensus!.Value,
+            var result = await
+BacklogYearlyFarmerRegistrationApiService.GetBlockWiseFarmerRegistrationListAsync(_selectedDistrictCensus!.Value,
     _selectedFinancialYear!.Value);
             if (result.IsSuccess && result.Data is not null)
             {

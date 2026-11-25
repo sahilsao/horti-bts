@@ -48,7 +48,7 @@ public class AdminDashboardApiService(HttpClient http)
         try
         {
             var response =
-                await http.GetAsync($"api/dashboard/admin/get-application-dashboard" + 
+                await http.GetAsync($"api/dashboard/admin/get-application-dashboard" +
                 $"?finYear={Uri.EscapeDataString(finYear)}");
             return await ApiResultHelper.ReadResultAsync<List<AdminApplicationDashboardDto>>(response);
         }

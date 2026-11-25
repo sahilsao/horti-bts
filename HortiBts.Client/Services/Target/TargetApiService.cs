@@ -1,5 +1,4 @@
 ﻿using HortiBts.Shared.Common;
-using HortiBts.Shared.Dtos.Components;
 using HortiBts.Shared.Dtos.Target;
 using System.Net.Http.Json;
 
@@ -18,7 +17,7 @@ namespace HortiBts.Client.Services.Target
             {
                 return Result<List<TargetDto>>.Failure($"Failed to fetch targets: {ex.Message}");
             }
-        }               
+        }
 
         public async Task<Result<int>> SaveTargetAsync(AddTargetDto Dto)
         {

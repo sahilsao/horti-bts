@@ -297,48 +297,76 @@
             </MudTd>
             @* Back Year 4 *@
             <MudTd DataLabel="@Lang.Text("Farmer Count", "कृषक संख्या")">
+                 @if ((context.TotalFarmerCountFyb4 ?? 0) > 0)
+        {
                 <MudTooltip Text="@tooltipText4" Color="Color.Info" Placement="Placement.Top">
                     <MudLink Href="@($"/reports/yearly/previous/villagewise-farmer-registration-report/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.OfficerCode!.Value}/{_selectedFinancialYear!.Value}")"
                              Color="Color.Info">
                         @context.TotalFarmerCountFyb4
                     </MudLink>
                 </MudTooltip>
+                   }
+                    else
+                {
+                    @(context.TotalFarmerCountFyb4 ?? 0)
+                }
             </MudTd>
             <MudTd DataLabel="@Lang.Text("Applications Count", "आवेदन संख्या")">@context.TotalApplicationCountFyb4</MudTd>
             <MudTd DataLabel="@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")">@context.TotalAreaCoveredFyb4?.ToString("N2")</MudTd>
             <MudTd DataLabel="@Lang.Text("Subsidy Amount", "अनुदान राशि")">₹@context.TotalCashDisbursedFyb4?.ToString("N2")</MudTd>
             @* Back Year 3 *@
             <MudTd DataLabel="@Lang.Text("Farmer Count", "कृषक संख्या")">
+                 @if ((context.TotalFarmerCountFyb3 ?? 0) > 0)
+        {
                 <MudTooltip Text="@tooltipText3" Color="Color.Info" Placement="Placement.Top">
                     <MudLink Href="@($"/reports/yearly/previous/villagewise-farmer-registration-report/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.OfficerCode!.Value}/{(_selectedFinancialYear - 1)!.Value}")"
                              Color="Color.Info">
                         @context.TotalFarmerCountFyb3
                     </MudLink>
                 </MudTooltip>
+                   }
+                    else
+                {
+                    @(context.TotalFarmerCountFyb3 ?? 0)
+                }
             </MudTd>
             <MudTd DataLabel="@Lang.Text("Applications Count", "आवेदन संख्या")">@context.TotalApplicationCountFyb3</MudTd>
             <MudTd DataLabel="@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")">@context.TotalAreaCoveredFyb3?.ToString("N2")</MudTd>
             <MudTd DataLabel="@Lang.Text("Subsidy Amount", "अनुदान राशि")">₹@context.TotalCashDisbursedFyb3?.ToString("N2")</MudTd>
             @* Back Year 2 *@
             <MudTd DataLabel="@Lang.Text("Farmer Count", "कृषक संख्या")">
+                 @if ((context.TotalFarmerCountFyb2 ?? 0) > 0)
+        {
                 <MudTooltip Text="@tooltipText2" Color="Color.Info" Placement="Placement.Top">
                     <MudLink Href="@($"/reports/yearly/previous/villagewise-farmer-registration-report/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.OfficerCode!.Value}/{(_selectedFinancialYear - 2)!.Value}")"
                              Color="Color.Info">
                         @context.TotalFarmerCountFyb2
                     </MudLink>
                 </MudTooltip>
+                   }
+                    else
+                {
+                    @(context.TotalFarmerCountFyb2 ?? 0)
+                }
             </MudTd>
             <MudTd DataLabel="@Lang.Text("Applications Count", "आवेदन संख्या")">@context.TotalApplicationCountFyb2</MudTd>
             <MudTd DataLabel="@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")">@context.TotalAreaCoveredFyb2?.ToString("N2")</MudTd>
             <MudTd DataLabel="@Lang.Text("Subsidy Amount", "अनुदान राशि")">₹@context.TotalCashDisbursedFyb2?.ToString("N2")</MudTd>
             @* Back Year 1 *@
             <MudTd DataLabel="@Lang.Text("Farmer Count", "कृषक संख्या")">
+                 @if ((context.TotalFarmerCountFyb1 ?? 0) > 0)
+        {
                 <MudTooltip Text="@tooltipText1" Color="Color.Info" Placement="Placement.Top">
                     <MudLink Href="@($"/reports/yearly/previous/villagewise-farmer-registration-report/{context.DistrictCode!.Value}/{context.SubDistrictCode!.Value}/{context.OfficerCode!.Value}/{(_selectedFinancialYear - 3)!.Value}")"
                              Color="Color.Info">
                         @context.TotalFarmerCountFyb1
                     </MudLink>
                 </MudTooltip>
+                   }
+                    else
+                {
+                    @(context.TotalFarmerCountFyb1 ?? 0)
+                }
             </MudTd>
             <MudTd DataLabel="@Lang.Text("Applications Count", "आवेदन संख्या")">@context.TotalApplicationCountFyb1</MudTd>
             <MudTd DataLabel="@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")">@context.TotalAreaCoveredFyb1?.ToString("N2")</MudTd>

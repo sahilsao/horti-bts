@@ -16,18 +16,16 @@
     @Lang.Text("Add Benefit", "लाभ जोड़ें")
 </MudText>
 <MudText Typo="Typo.body2" Class="mud-text-secondary mb-4">
-    @Lang.Text("Fill in the field below and save it to add a new option to the benefits provided under the schemes.", "योजनाओ में दिए जाने वाले लाभ में नया विकल्प जोड़ने हेतु निचे दिए गये फील्ड को भरकर सुरक्षित करें।")
+    @Lang.Text("Fill in the field below and save it to add a new option to the benefits provided under the schemes.",
+    "योजनाओ में दिए जाने वाले लाभ में नया विकल्प जोड़ने हेतु निचे दिए गये फील्ड को भरकर सुरक्षित करें।")
 </MudText>
 
 <MudForm @ref="Form" Model="@this">
     <div @ref="_formTopRef">
         <MudGrid Spacing="3" Class="mb-4">
             <MudItem xs="12" sm="4">
-                <MudSelect T="int?"
-                           @bind-Value="_selectedBenefitTypeId"
-                           Label="@Lang.Text("Benefit Type", "लाभ का प्रकार")"
-                           Variant="Variant.Outlined"
-                           Required="true"
+                <MudSelect T="int?" @bind-Value="_selectedBenefitTypeId"
+                           Label="@Lang.Text("Benefit Type", "लाभ का प्रकार")" Variant="Variant.Outlined" Required="true"
                            Validation="@(new Func<int?, string?>(ValidateBenefitType))">
                     @foreach (var bt in _benefitsTypes)
                     {
@@ -40,20 +38,14 @@
 
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_BenefitNameEn" @ref="_benefitNameEnField"
-                              Label="@Lang.Text("Benefit Name (English)", "लाभ का नाम (अंग्रेज़ी)")"
-                              Variant="Variant.Outlined"
-                              Required="true"
-                              Validation="@(new Func<string, string?>(ValidateEnglishOnly))"
-                              Immediate="true" />
+                              Label="@Lang.Text("Benefit Name (English)", "लाभ का नाम (अंग्रेज़ी)")" Variant="Variant.Outlined"
+                              Required="true" Validation="@(new Func<string, string?>(ValidateEnglishOnly))" Immediate="true" />
             </MudItem>
 
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_BenefitNameHi"
-                              Label="@Lang.Text("Benefit Name (Hindi)", "लाभ का नाम (हिंदी)")"
-                              Variant="Variant.Outlined"
-                              Required="true"
-                              Validation="@(new Func<string, string?>(ValidateHindiOnly))"
-                              Immediate="true" />
+                              Label="@Lang.Text("Benefit Name (Hindi)", "लाभ का नाम (हिंदी)")" Variant="Variant.Outlined"
+                              Required="true" Validation="@(new Func<string, string?>(ValidateHindiOnly))" Immediate="true" />
             </MudItem>
         </MudGrid>
     </div>
@@ -81,45 +73,44 @@
 
 @if (_benefits.Any())
 {
-    <MudTable Items="_filteredBenefits"
-              SortLabel="Sort By"
-              Dense="true"
-              Hover="true"
-              Elevation="1"
-              Class="mt-4">
+    <MudTable Items="_filteredBenefits" SortLabel="Sort By" Dense="true" Hover="true" Elevation="1" Class="mt-4">
         <ToolBarContent>
             <MudText Typo="Typo.h6">@Lang.Text("Benefits", "लाभ सूची")</MudText>
             <MudSpacer />
             <MudTextField @bind-Value="_searchString" Placeholder="@Lang.Text("Search", "खोजें")"
-                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
-                          Immediate="true" />
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" />
         </ToolBarContent>
         <HeaderContent>
             <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<BenefitsListDto, object>(x => x.BenefitTypeNameEn!)">@Lang.Text("Benefit Type (English)", "लाभ का प्रकार (अंग्रेज़ी)")</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<BenefitsListDto, object>(x => x.BenefitTypeNameHi!)">@Lang.Text("Benefit Type (Hindi)", "लाभ का प्रकार (हिंदी)")</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<BenefitsListDto, object>(x => x.BenefitNameEn!)">@Lang.Text("Benefit Name (English)", "लाभ का नाम (अंग्रेज़ी)")</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<BenefitsListDto, object>(x => x.BenefitNameHi!)">@Lang.Text("Benefit Name (Hindi)", "लाभ का नाम (हिंदी)")</MudTableSortLabel></MudTh>
+            <MudTh>
+                <MudTableSortLabel SortBy="new Func<BenefitsListDto, object>(x => x.BenefitTypeNameEn!)">@Lang.Text("Benefit Type (English)", "लाभ का प्रकार (अंग्रेज़ी)")</MudTableSortLabel>
+            </MudTh>
+            <MudTh>
+                <MudTableSortLabel SortBy="new Func<BenefitsListDto, object>(x => x.BenefitTypeNameHi!)">@Lang.Text("Benefit Type (Hindi)", "लाभ का प्रकार (हिंदी)")</MudTableSortLabel>
+            </MudTh>
+            <MudTh>
+                <MudTableSortLabel SortBy="new Func<BenefitsListDto, object>(x => x.BenefitNameEn!)">@Lang.Text("Benefit Name (English)", "लाभ का नाम (अंग्रेज़ी)")</MudTableSortLabel>
+            </MudTh>
+            <MudTh>
+                <MudTableSortLabel SortBy="new Func<BenefitsListDto, object>(x => x.BenefitNameHi!)">@Lang.Text("Benefit Name (Hindi)", "लाभ का नाम (हिंदी)")</MudTableSortLabel>
+            </MudTh>
             <MudTh>@Lang.Text("Active Status", "एक्टिव स्टेटस")</MudTh>
             <MudTh>@Lang.Text("Edit", "संपादित करें")</MudTh>
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="@Lang.Text("S.No.", "क्रमाँक")">@(_filteredBenefits.ToList().IndexOf(context) + 1)</MudTd>
-            <MudTd DataLabel="@Lang.Text("Benefit Type (English)", "लाभ का प्रकार (अंग्रेज़ी)")">@context.BenefitTypeNameEn</MudTd>
-            <MudTd DataLabel="@Lang.Text("Benefit Type (Hindi)", "लाभ का प्रकार (हिंदी)")">@context.BenefitTypeNameHi</MudTd>
+            <MudTd DataLabel="@Lang.Text("Benefit Type (English)", "लाभ का प्रकार (अंग्रेज़ी)")">@context.BenefitTypeNameEn
+            </MudTd>
+            <MudTd DataLabel="@Lang.Text("Benefit Type (Hindi)", "लाभ का प्रकार (हिंदी)")">@context.BenefitTypeNameHi
+            </MudTd>
             <MudTd DataLabel="@Lang.Text("Benefit Name (English)", "लाभ का नाम (अंग्रेज़ी)")">@context.BenefitNameEn</MudTd>
             <MudTd DataLabel="@Lang.Text("Benefit Name (Hindi)", "लाभ का नाम (हिंदी)")">@context.BenefitNameHi</MudTd>
             <MudTd DataLabel="@Lang.Text("Active Status", "एक्टिव स्टेटस")">
-                <MudSwitch T="bool"
-                           Value="@context.BenefitFlag"
-                           ValueChanged="@(newValue => ToggleFlag(context, newValue))"
-                           Color="Color.Success"
-                           Disabled="@_togglingIds.Contains(context.BenefitId)" />
+                <MudSwitch T="bool" Value="@context.BenefitFlag" ValueChanged="@(newValue => ToggleFlag(context, newValue))"
+                           Color="Color.Success" Disabled="@_togglingIds.Contains(context.BenefitId)" />
             </MudTd>
             <MudTd DataLabel="@Lang.Text("Edit", "संपादित करें")">
-                <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                               Color="Color.Primary"
-                               Size="Size.Small"
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary" Size="Size.Small"
                                OnClick="@(() => LoadForEdit(context))" />
             </MudTd>
         </RowTemplate>

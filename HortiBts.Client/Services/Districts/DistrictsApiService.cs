@@ -1,7 +1,5 @@
 ﻿using HortiBts.Shared.Common;
-using HortiBts.Shared.Dtos.Dashboard.Admin;
 using HortiBts.Shared.Dtos.Districts;
-using System.Net.Http.Json;
 
 namespace HortiBts.Client.Services.Districts
 {

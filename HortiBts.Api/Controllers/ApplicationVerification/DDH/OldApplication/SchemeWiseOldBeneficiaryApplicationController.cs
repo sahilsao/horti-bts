@@ -1,4 +1,3 @@
-using System;
 using HortiBts.Api.Repositories.ApplicationVerification.DDH.OldApplication;
 using Microsoft.AspNetCore.Mvc;
 

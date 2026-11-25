@@ -16,7 +16,7 @@
 @using HortiBts.Shared.Dtos.Reports.PreviousFY.Yearly
 @using HortiBts.Shared.Dtos.Schemes
 @using HortiBts.Shared.Dtos.SubDistricts
-@attribute [Authorize(Roles = "Admin, District")]
+@attribute [Authorize(Roles = "Admin, District, RHEO")]
 
 @inject DistrictsApiService DistrictsApiService
 @inject SubDistrictsApiService SubDistrictsApiService
@@ -53,6 +53,8 @@
 </MudText>
 
 <MudGrid Spacing="3" Class="mb-4">
+     @if (!IsRheo)
+    {
     <MudItem xs="12" sm="4">
         <MudSelect T="int?"
                    Value="_selectedDistrictCensus"
@@ -115,7 +117,7 @@
             }
         </MudSelect>
     </MudItem>
-
+}
     <MudItem xs="12" sm="4">
         <MudSelect T="int?"
                    @bind-Value="_selectedVillageCode"
@@ -425,13 +427,36 @@
     private List<FarmerWiseFarmerRegistrationDto> _reportData = new();
 
     private string _searchString = string.Empty;
-
+private bool IsRheo => _currentUser.UserType == 12;
+private bool IsAdmin => !IsRheo && _currentUser.UserId == "100";
     protected override async Task OnInitializedAsync()
     {
         _currentUser = await UserContextService.GetCurrentUserAsync();
         await LoadDistrictsAsync();
         await LoadFinancialYearsAsync();
         await LoadSchemeTypes();
+
+        if (IsRheo)
+    {
+        await PreselectRheoAsync();
+
+        // a link from a village report brings the village, year and scheme values: apply them,
+        // but never trust DistrictCode / SubDistrictCode / OfficerCode from the route
+        if (FinancialYear > 0)
+        {
+            _selectedVillageCode = VillageCode;
+            _selectedFinancialYear = FinancialYear;
+
+            _selectedSchemeTypeId = SchemeTypeId;
+            await OnSchemeTypeChanged(_selectedSchemeTypeId);
+            _selectedSchemeId = SchemeId;
+            await OnSchemeChanged(_selectedSchemeId);
+            _selectedComponentId = ComponentId;
+
+            await LoadReport();
+        }
+        return;
+    }
 
         if (DistrictCode > 0 && SubDistrictCode > 0 && OfficerCode > 0 && FinancialYear > 0)
         {
@@ -461,32 +486,47 @@
         }
     }
 
-    private async Task LoadDistrictsAsync()
+    private async Task PreselectRheoAsync()
+{
+    if (!int.TryParse(_currentUser.DistrictCode, out var districtCode)
+        || !int.TryParse(_currentUser.SubDistrictCode, out var subDistrictCode)
+        || !int.TryParse(_currentUser.UserId, out var officerCode))
     {
-        var result = await DistrictsApiService.GetDistrictsAsync();
-        if (result.IsSuccess)
-        {
-            if (_currentUser.UserId != "100") // Admin user
-            {                
-                _districts = result.Data!
-                    .Where(x => x.DistrictCensus.ToString() == _currentUser.UserId)
-                    .ToList();
-
-                _selectedDistrictCensus = _districts.FirstOrDefault()?.DistrictCensus;
-                await OnDistrictChanged(_selectedDistrictCensus);   
-            }
-            else
-            {
-                _districts = result.Data!;
-            }
-        }
-        else
-        {
-            Snackbar.Add(
-                Lang.Text("Failed to load districts.", "जिले लोड करने में विफल।"),
-                Severity.Warning);
-        }
+        Snackbar.Add(Lang.Text("Could not read your district, block or officer code.",
+            "आपका जिला, विकासखण्ड या अधिकारी कोड प्राप्त नहीं हो सका।"), Severity.Warning);
+        return;
     }
+
+    await OnDistrictChanged(districtCode);        // loads the blocks
+    await OnSubDistrictChanged(subDistrictCode);  // loads the officers
+    await OnOfficerChanged(officerCode);          // loads the officer's villages for the Village select
+}
+
+    private async Task LoadDistrictsAsync()
+{
+    if (IsRheo) return;   // PreselectRheoAsync sets district, block and officer
+
+    var result = await DistrictsApiService.GetDistrictsAsync();
+    if (!result.IsSuccess || result.Data is null)
+    {
+        Snackbar.Add(Lang.Text("Failed to load districts.", "जिले लोड करने में विफल।"), Severity.Warning);
+        return;
+    }
+
+    if (IsAdmin)
+    {
+        _districts = result.Data;
+        return;
+    }
+
+    // District user: UserId is the district code
+    _districts = result.Data
+        .Where(x => x.DistrictCensus.ToString() == _currentUser.UserId)
+        .ToList();
+
+    _selectedDistrictCensus = _districts.FirstOrDefault()?.DistrictCensus;
+    await OnDistrictChanged(_selectedDistrictCensus);
+}
 
     private async Task OnDistrictChanged(int? districtId)
     {
@@ -755,22 +795,30 @@
     }
 
     private async Task Reset()
+{
+    _selectedFinancialYear = null;
+    _selectedVillageCode = null;
+    _selectedSchemeTypeId = null;
+    _selectedSchemeId = null;
+    _selectedComponentId = null;
+    _schemes.Clear();
+    _components.Clear();
+    _reportData.Clear();
+
+    if (!IsRheo)
     {
-        _selectedFinancialYear = null;
         _selectedDistrictCensus = null;
         _selectedSubDistrictCode = null;
         _selectedOfficerCode = null;
-        _selectedVillageCode = null;
         _subdistricts.Clear();
         _officers.Clear();
         _villages.Clear();
-        _reportData.Clear();
-
-        Navigation.NavigateTo(
-                "/reports/yearly/previous/farmerwise-farmer-registration-report",
-                replace: true);
     }
 
+    Navigation.NavigateTo(
+        "/reports/yearly/previous/farmerwise-farmer-registration-report",
+        replace: true);
+}
     private IEnumerable<FarmerWiseFarmerRegistrationDto> _filteredReportData =>
             _reportData.Where(t =>
                 string.IsNullOrWhiteSpace(_searchString)

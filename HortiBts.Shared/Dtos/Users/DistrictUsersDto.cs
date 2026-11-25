@@ -1,6 +1,3 @@
-using System;
-using System.ComponentModel.DataAnnotations;
-
 namespace HortiBts.Shared.Dtos.Users;
 
 public class DistrictUsersDto

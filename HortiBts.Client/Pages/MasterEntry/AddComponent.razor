@@ -23,9 +23,7 @@
 <PageTitle>@Lang.Text("Add Component", "घटक जोड़ें")</PageTitle>
 
 <MudText Typo="Typo.h5" Class="mb-1 d-flex align-center gap-2">
-    <MudIcon Icon="@Icons.Material.Filled.BookmarkAdd"
-             Color="Color.Primary"
-             Size="Size.Large" />
+    <MudIcon Icon="@Icons.Material.Filled.BookmarkAdd" Color="Color.Primary" Size="Size.Large" />
 
     @Lang.Text("Add Component", "घटक जोड़ें")
 </MudText>
@@ -41,16 +39,11 @@
         <MudGrid Spacing="3" Class="mb-4">
             <!-- Scheme Type -->
             <MudItem xs="12" sm="4">
-                <MudSelect T="int?"
-                           Value="_selectedSchemeTypeId"
-                           ValueChanged="OnSchemeTypeChanged"
-                           Label="@Lang.Text("Scheme Type", "योजना का प्रकार")"
-                           Variant="Variant.Outlined"
-                           Required="true">
+                <MudSelect T="int?" Value="_selectedSchemeTypeId" ValueChanged="OnSchemeTypeChanged"
+                           Label="@Lang.Text("Scheme Type", "योजना का प्रकार")" Variant="Variant.Outlined" Required="true">
                     @foreach (var st in _schemesTypes)
                     {
-                        <MudSelectItem T="int?"
-                                       Value="@((int?)st.SchemeId)">
+                        <MudSelectItem T="int?" Value="@((int?)st.SchemeId)">
                             @(Lang.IsHindi
                                 ? st.SchemeTypeName
                                 : st.SchemeTypeNameEn)
@@ -61,16 +54,11 @@
 
             <!-- Scheme -->
             <MudItem xs="12" sm="5">
-                <MudSelect T="int?"
-                           @bind-Value="_selectedSchemeId"
-                           Label="@Lang.Text("Scheme", "योजना")"
-                           Variant="Variant.Outlined"
-                           Required="true"
-                           Disabled="@(!_schemes.Any())">
+                <MudSelect T="int?" @bind-Value="_selectedSchemeId" Label="@Lang.Text("Scheme", "योजना")"
+                           Variant="Variant.Outlined" Required="true" Disabled="@(!_schemes.Any())">
                     @foreach (var scheme in _schemes)
                     {
-                        <MudSelectItem T="int?"
-                                       Value="@((int?)scheme.SchemeId)">
+                        <MudSelectItem T="int?" Value="@((int?)scheme.SchemeId)">
                             @scheme.SchemeName
 
                             @if (!string.IsNullOrWhiteSpace(scheme.SchemeNameEn))
@@ -83,10 +71,8 @@
             </MudItem>
 
             <MudItem xs="12" sm="3">
-                <MudSelect T="int?"
-                           @bind-Value="_selectedComponentUnitId"
-                           Label="@Lang.Text("Component Unit Id", "घटक का यूनिट ID")"
-                           Variant="Variant.Outlined"
+                <MudSelect T="int?" @bind-Value="_selectedComponentUnitId"
+                           Label="@Lang.Text("Component Unit Id", "घटक का यूनिट ID")" Variant="Variant.Outlined"
                            Required="true">
                     @foreach (var unit in _units)
                     {
@@ -99,8 +85,7 @@
 
             <MudItem xs="12" sm="6">
                 <MudTextField @bind-Value="_ComponentNameEn" @ref="_componentNameEnField"
-                              Label="@Lang.Text("Component Name (English)", "घटक का नाम (अंग्रेज़ी)")"
-                              Variant="Variant.Outlined"
+                              Label="@Lang.Text("Component Name (English)", "घटक का नाम (अंग्रेज़ी)")" Variant="Variant.Outlined"
                               Required="true"
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishHindiWithSpecialCharsName(value, Lang.Text)))"
                               Immediate="true" />
@@ -108,8 +93,7 @@
 
             <MudItem xs="12" sm="6">
                 <MudTextField @bind-Value="_ComponentNameHi"
-                              Label="@Lang.Text("Component Name (Hindi)", "घटक का नाम (हिंदी)")"
-                              Variant="Variant.Outlined"
+                              Label="@Lang.Text("Component Name (Hindi)", "घटक का नाम (हिंदी)")" Variant="Variant.Outlined"
                               Required="true"
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishHindiWithSpecialCharsName(value, Lang.Text)))"
                               Immediate="true" />
@@ -120,9 +104,7 @@
             <MudItem xs="12" sm="6">
                 <MudTextField @bind-Value="_ComponentDescriptionEn"
                               Label="@Lang.Text("Component Description (English)", "घटक का विवरण (अंग्रेज़ी)")"
-                              Variant="Variant.Outlined"
-                              Lines="3"
-                              Required="true"
+                              Variant="Variant.Outlined" Lines="3" Required="true"
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishDescription(value, Lang.Text)))"
                               Immediate="true" />
             </MudItem>
@@ -130,9 +112,7 @@
             <MudItem xs="12" sm="6">
                 <MudTextField @bind-Value="_ComponentDescriptionHi"
                               Label="@Lang.Text("Component Description (Hindi)", "घटक का विवरण (हिंदी)")"
-                              Variant="Variant.Outlined"
-                              Lines="3"
-                              Required="true"
+                              Variant="Variant.Outlined" Lines="3" Required="true"
                               Validation="@(new Func<string, string?>(value => FieldValidators.HindiDescription(value, Lang.Text)))"
                               Immediate="true" />
             </MudItem>
@@ -161,65 +141,68 @@
 </MudForm>
 @if (_components.Any())
 {
-    <MudTable Items="_filteredComponents"
-              SortLabel="Sort By"
-              Dense="true"
-              Hover="true"
-              Elevation="1"
-              Class="mt-4">
+    <MudTable Items="_filteredComponents" SortLabel="Sort By" Dense="true" Hover="true" Elevation="1" Class="mt-4">
         <ToolBarContent>
             <MudText Typo="Typo.h6">@Lang.Text("Components", "घटक")</MudText>
             <MudSpacer />
             <MudTextField @bind-Value="_searchString" Placeholder="@Lang.Text("Search", "खोजें")"
-                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
-                          Immediate="true" />
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" />
         </ToolBarContent>
         <HeaderContent>
             <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<ComponentDto, object>(x => x.ComponentName!)">@Lang.Text("Component Name (English)", "घटक का नाम (अंग्रेज़ी)")</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<ComponentDto, object>(x => x.ComponentNameHi!)">@Lang.Text("Component Name (Hindi)", "घटक का नाम (हिंदी)")</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<ComponentDto, object>(x => x.ComponentDescriptionEn!)">@Lang.Text("Component Description (English)", "घटक का विवरण (अंग्रेज़ी)")</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<ComponentDto, object>(x => x.ComponentDescriptionHi!)">@Lang.Text("Component Description (Hindi)", "घटक का विवरण (हिंदी)")</MudTableSortLabel></MudTh>
-            <MudTh>@Lang.Text("Active Status", "एक्टिव स्टेटस")</MudTh>
-            <MudTh>@Lang.Text("Edit", "संपादित करें")</MudTh>
-        </HeaderContent>
-        <RowTemplate>
-            <MudTd DataLabel="@Lang.Text("S.No.", "क्रमाँक")">@(_filteredComponents.ToList().IndexOf(context) + 1)</MudTd>
-            <MudTd DataLabel="@Lang.Text("Component Name (English)", "घटक का नाम (अंग्रेज़ी)")">@context.ComponentName</MudTd>
-            <MudTd DataLabel="@Lang.Text("Component Name (Hindi)", "घटक का नाम (हिंदी)")">@context.ComponentNameHi</MudTd>
-            <MudTd DataLabel="@Lang.Text("Component Description (English)", "घटक का विवरण (अंग्रेज़ी)")">@context.ComponentDescriptionEn</MudTd>
-            <MudTd DataLabel="@Lang.Text("Component Description (Hindi)", "घटक का विवरण (हिंदी)")">@context.ComponentDescriptionHi</MudTd>
-            <MudTd DataLabel="@Lang.Text("Active Status", "एक्टिव स्टेटस")">
-                <MudSwitch T="bool"
-                           Value="@context.ComponentFlag"
-                           ValueChanged="@(newValue => ToggleFlag(context, newValue))"
-                           Color="Color.Success"
-                           Disabled="@_togglingIds.Contains(context.ComponentId)" />
-            </MudTd>
-            <MudTd DataLabel="@Lang.Text("Edit", "संपादित करें")">
-                <MudStack Row="true" Spacing="1">
+            <MudTh>
+                <MudTableSortLabel SortBy="new Func<ComponentDto, object>(x => x.ComponentName!)">@Lang.Text("Component Name (English)", "घटक का नाम (अंग्रेज़ी)")</MudTableSortLabel>
+            </MudTh>
+            <MudTh>
+                <MudTableSortLabel SortBy="new Func<ComponentDto, object>(x => x.ComponentNameHi!)">@Lang.Text("Component Name (Hindi)", "घटक का नाम (हिंदी)")</MudTableSortLabel>
+            </MudTh>
+            <MudTh>
+                <MudTableSortLabel SortBy="new Func<ComponentDto, object>(x => x.ComponentDescriptionEn!)">
+                    @Lang.Text("Component Description (English)", "घटक का विवरण (अंग्रेज़ी)")</MudTableSortLabel>
+                </MudTh>
+                <MudTh>
+                    <MudTableSortLabel SortBy="new Func<ComponentDto, object>(x => x.ComponentDescriptionHi!)">
+                        @Lang.Text("Component Description (Hindi)", "घटक का विवरण (हिंदी)")</MudTableSortLabel>
+                    </MudTh>
+                    <MudTh>@Lang.Text("Active Status", "एक्टिव स्टेटस")</MudTh>
+                    <MudTh>@Lang.Text("Edit", "संपादित करें")</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="@Lang.Text("S.No.", "क्रमाँक")">@(_filteredComponents.ToList().IndexOf(context) + 1)</MudTd>
+                    <MudTd DataLabel="@Lang.Text("Component Name (English)", "घटक का नाम (अंग्रेज़ी)")">@context.ComponentName
+                    </MudTd>
+                    <MudTd DataLabel="@Lang.Text("Component Name (Hindi)", "घटक का नाम (हिंदी)")">@context.ComponentNameHi</MudTd>
+                    <MudTd DataLabel="@Lang.Text("Component Description (English)", "घटक का विवरण (अंग्रेज़ी)")">
+                        @context.ComponentDescriptionEn</MudTd>
+                        <MudTd DataLabel="@Lang.Text("Component Description (Hindi)", "घटक का विवरण (हिंदी)")">
+                            @context.ComponentDescriptionHi</MudTd>
+                            <MudTd DataLabel="@Lang.Text("Active Status", "एक्टिव स्टेटस")">
+                                <MudSwitch T="bool" Value="@context.ComponentFlag"
+                                           ValueChanged="@(newValue => ToggleFlag(context, newValue))" Color="Color.Success"
+                                           Disabled="@_togglingIds.Contains(context.ComponentId)" />
+                            </MudTd>
+                            <MudTd DataLabel="@Lang.Text("Edit", "संपादित करें")">
+                                <MudStack Row="true" Spacing="1">
 
-                    @* <MudTooltip Text="@Lang.Text("View", "देखें")">
+                                    @* <MudTooltip Text="@Lang.Text("View", "देखें")">
                         <MudIconButton Icon="@Icons.Material.Filled.Visibility"
                                        Color="Color.Info"
                                        Size="Size.Small"
                                        OnClick="@(() => OpenSchemeDialog(context))" />
                     </MudTooltip> *@
                    
-                    <MudTooltip Text="@Lang.Text("Edit", "संपादित करें")">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
-                                       Color="Color.Primary"
-                                       Size="Size.Small"
-                                       OnClick="@(() => LoadForEdit(context))" />
-                    </MudTooltip>
-                </MudStack>
-            </MudTd>
-        </RowTemplate>
-        <PagerContent>
-            <MudTablePager PageSizeOptions="new int[] { 10, 25, 50 }" />
-        </PagerContent>
-    </MudTable>
-}
+                                    <MudTooltip Text="@Lang.Text("Edit", "संपादित करें")">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary" Size="Size.Small"
+                                                       OnClick="@(() => LoadForEdit(context))" />
+                                    </MudTooltip>
+                                </MudStack>
+                            </MudTd>
+                        </RowTemplate>
+                        <PagerContent>
+                            <MudTablePager PageSizeOptions="new int[] { 10, 25, 50 }" />
+                        </PagerContent>
+                    </MudTable>
+                }
 @* ---------- Benefits Type List Result ---------- *@
 
 @code {
