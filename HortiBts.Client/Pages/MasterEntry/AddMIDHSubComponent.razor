@@ -489,8 +489,8 @@
         await OnMidhComponentTypeChanged(component.MidhComponentTypeId);
 
         StateHasChanged();
-        await Task.Delay(1); // yields control back to the renderer; Task.Yield() can also work but Delay(1) is more reliable in
-        Blazor Server
+        await Task.Delay(1); 
+        // yields control back to the renderer; Task.Yield() can also work but Delay(1) is more reliable in Blazor Server
 
         // 6. NOW select existing Component
         _selectedMidhComponentId = component.ComponentId;
