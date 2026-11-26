@@ -7,17 +7,17 @@ namespace HortiBts.Api.Repositories.Dashboard.Admin;
 
 public interface IAdminDashboardRepository
 {
-    Task<Result<List<AdminDashboardCountDto>>> GetTotRHEOCount();
+    Task<Result<List<AdminDashboardCountDto>>> GetTotRHEOCountAsync();
 
-    Task<Result<List<AdminDashboardCountDto>>> GetTotRegFarmersCount();
+    Task<Result<List<AdminDashboardCountDto>>> GetTotRegFarmersCountAsync();
 
-    Task<Result<List<AdminDashboardCountDto>>> GetTotRegBacklogFarmersCount(string finYear);
+    Task<Result<List<AdminDashboardCountDto>>> GetTotRegBacklogFarmersCountAsync(string finYear);
 
-    Task<Result<List<AdminApplicationDashboardDto>>> GetApplicationDashboard(string finYear);
+    Task<Result<List<AdminApplicationDashboardDto>>> GetApplicationDashboardAsync(string finYear);
 }
 public class AdminDashboardRepository(IDbConnectionFactory dbFactory) : IAdminDashboardRepository
 {
-    public async Task<Result<List<AdminDashboardCountDto>>> GetTotRHEOCount()
+    public async Task<Result<List<AdminDashboardCountDto>>> GetTotRHEOCountAsync()
     {
         try
         {
@@ -47,7 +47,7 @@ public class AdminDashboardRepository(IDbConnectionFactory dbFactory) : IAdminDa
         }
     }
 
-    public async Task<Result<List<AdminDashboardCountDto>>> GetTotRegFarmersCount()
+    public async Task<Result<List<AdminDashboardCountDto>>> GetTotRegFarmersCountAsync()
     {
         try
         {
@@ -82,7 +82,7 @@ public class AdminDashboardRepository(IDbConnectionFactory dbFactory) : IAdminDa
         }
     }
 
-    public async Task<Result<List<AdminDashboardCountDto>>> GetTotRegBacklogFarmersCount(
+    public async Task<Result<List<AdminDashboardCountDto>>> GetTotRegBacklogFarmersCountAsync(
     string finYear)
     {
         try
@@ -121,7 +121,7 @@ public class AdminDashboardRepository(IDbConnectionFactory dbFactory) : IAdminDa
         }
     }
 
-    public async Task<Result<List<AdminApplicationDashboardDto>>> GetApplicationDashboard(string finYear)
+    public async Task<Result<List<AdminApplicationDashboardDto>>> GetApplicationDashboardAsync(string finYear)
     {
         try
         {

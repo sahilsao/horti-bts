@@ -14,7 +14,7 @@ namespace HortiBts.Api.Controllers.Dashboard.District
         {
             try
             {
-                var result = await dashboardRepository.GetTotRHEOCount(districtCode);
+                var result = await dashboardRepository.GetTotRHEOCountAsync(districtCode);
 
                 if (!result.IsSuccess)
                     return Problem(detail: result.Error, statusCode: 500);
@@ -35,7 +35,7 @@ namespace HortiBts.Api.Controllers.Dashboard.District
         {
             try
             {
-                var result = await dashboardRepository.GetTotRegFarmersCount(districtCode);
+                var result = await dashboardRepository.GetTotRegFarmersCountAsync(districtCode);
 
                 if (!result.IsSuccess)
                     return Problem(detail: result.Error, statusCode: 500);
@@ -59,7 +59,7 @@ namespace HortiBts.Api.Controllers.Dashboard.District
                 if (string.IsNullOrWhiteSpace(finYear))
                     return Problem(detail: "finYear query parameter is required.", statusCode: 400);
 
-                var result = await dashboardRepository.GetTotRegBacklogFarmersCount(finYear, districtCode);
+                var result = await dashboardRepository.GetTotRegBacklogFarmersCountAsync(finYear, districtCode);
 
                 if (!result.IsSuccess)
                     return Problem(detail: result.Error, statusCode: 500);
@@ -85,7 +85,7 @@ namespace HortiBts.Api.Controllers.Dashboard.District
                     return Problem(detail: "finYear query parameter is required.", statusCode: 400);
                 }
 
-                var result = await dashboardRepository.GetApplicationDashboard(finYear, districtCode);
+                var result = await dashboardRepository.GetApplicationDashboardAsync(finYear, districtCode);
 
                 if (!result.IsSuccess)
                 {

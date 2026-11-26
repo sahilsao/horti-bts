@@ -1,4 +1,5 @@
-﻿using HortiBts.Client.MultiLanguage;
+﻿
+using HortiBts.Client.MultiLanguage;
 using Microsoft.AspNetCore.Components.Authorization;
 using System.Security.Claims;
 
@@ -21,13 +22,29 @@ namespace HortiBts.Client.Services.Auth
         string DistrictCode = "",
         string SubDistrictCode = "");
 
-    public class UserContextService(
-        AuthenticationStateProvider authStateProvider,
-        LanguageService lang) : IUserContextService
+    public class UserContextService : IUserContextService, IDisposable
     {
+        private readonly AuthenticationStateProvider authStateProvider;
+        private readonly LanguageService lang;
+        private Task<AuthenticationState> authenticationStateTask;
+
+        public UserContextService(AuthenticationStateProvider authStateProvider, LanguageService lang)
+        {
+            this.authStateProvider = authStateProvider;
+            this.lang = lang;
+
+            authenticationStateTask = authStateProvider.GetAuthenticationStateAsync();
+
+            authStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
+        }
+        private void OnAuthenticationStateChanged(Task<AuthenticationState> task)
+        {
+            authenticationStateTask = task;
+        }
+
         public async Task<CurrentUserInfo> GetCurrentUserAsync()
         {
-            var authState = await authStateProvider.GetAuthenticationStateAsync();
+            var authState = await authenticationStateTask;
             var user = authState.User;
 
             var userId = user.Identity?.Name ?? "";
@@ -56,22 +73,14 @@ namespace HortiBts.Client.Services.Auth
         {
             return currentUser.UserType switch
             {
-                13 => lang.Text(
-                    "Director",
-                    "संचालक"),
-
-                14 => lang.Text(
-                    "DDH",
-                    "उप संचालक उद्यान"),
-
+                13 => lang.Text("Director", "संचालक"),
+                14 => lang.Text("DDH", "उप संचालक उद्यान"),
                 15 => lang.Text(
                     $"SHDO - {currentUser.UserId}",
                     $"एसएचडीओ - {currentUser.UserId}"),
-
                 12 => lang.Text(
                     $"RHEO - {currentUser.UserId}",
                     $"आरएचईओ - {currentUser.UserId}"),
-
                 _ => string.Empty
             };
         }
@@ -82,8 +91,17 @@ namespace HortiBts.Client.Services.Auth
                 currentUser.UsernameEn,
                 currentUser.UsernameHi);
         }
-        public string GetRheoUserDistrictCode(CurrentUserInfo currentUser) => currentUser.DistrictCode;
-        public string GetRheoUserSubDistrictCode(CurrentUserInfo currentUser) => currentUser.SubDistrictCode;
 
+        public string GetRheoUserDistrictCode(CurrentUserInfo currentUser)
+            => currentUser.DistrictCode;
+
+        public string GetRheoUserSubDistrictCode(CurrentUserInfo currentUser)
+            => currentUser.SubDistrictCode;
+
+        public void Dispose()
+        {
+            authStateProvider.AuthenticationStateChanged -=
+                OnAuthenticationStateChanged;
+        }
     }
 }

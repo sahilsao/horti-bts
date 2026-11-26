@@ -367,9 +367,15 @@
         if (Form is not null)
             await Form.ResetValidationAsync();
 
-        await JS.InvokeVoidAsync(
-            "scrollAndFocus",
-            _formTopRef);
+        try
+        {
+            await JS.InvokeVoidAsync("scrollAndFocus", _formTopRef);
+        }
+        catch (Exception ex) when (
+            ex is JSException or InvalidOperationException)
+        {
+            // Scrolling is optional; continue with field focus.
+        }
 
         await _midhComponentTypeNameEnField.FocusAsync();
     }

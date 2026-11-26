@@ -489,7 +489,7 @@
         await OnMidhComponentTypeChanged(component.MidhComponentTypeId);
 
         StateHasChanged();
-        await Task.Delay(1); 
+        await Task.Delay(1);
         // yields control back to the renderer; Task.Yield() can also work but Delay(1) is more reliable in Blazor Server
 
         // 6. NOW select existing Component
@@ -508,9 +508,15 @@
         if (Form is not null)
             await Form.ResetValidationAsync();
 
-        await JS.InvokeVoidAsync(
-            "scrollAndFocus",
-            _formTopRef);
+        try
+        {
+            await JS.InvokeVoidAsync("scrollAndFocus", _formTopRef);
+        }
+        catch (Exception ex) when (
+            ex is JSException or InvalidOperationException)
+        {
+            // Scrolling is optional; continue with field focus.
+        }
 
         await _midhSubComponentNameEnField.FocusAsync();
     }

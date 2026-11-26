@@ -1,8 +1,712 @@
-﻿@page "/rheo/dashboard"
+﻿
+@page "/rheo/dashboard"
+
+@using HortiBts.Client.Services.Auth
+@using HortiBts.Client.Services.Dashboard.RHEO
+@using HortiBts.Client.Services.FinancialYears
+@using HortiBts.Shared.Dtos.Dashboard.RHEO
+@using HortiBts.Shared.Dtos.FinancialYear
+@using ApexCharts
+
 @attribute [Authorize(Roles = "RHEO")]
 
-<h3>RHEODashboard</h3>
+@inject FinancialYearsApiService FinancialYearsApiService
+@inject RHEODashboardApiService DashboardService
+@inject ISnackbar Snackbar
+@inject IUserContextService UserContextService
+
+<PageTitle>@Lang.Text("RHEO Dashboard", "आर.ई.एच.ओ डैशबोर्ड")</PageTitle>
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4" Wrap="Wrap.Wrap">
+
+    <MudText Typo="Typo.h5" Class="d-flex align-center gap-2">
+        <MudIcon Icon="@Icons.Material.Filled.Badge"
+                 Color="Color.Primary"
+                 Size="Size.Large" />
+
+        @Lang.Text("RHEO - Horticulture Farmer Dashboard",
+                   "आर.ई.एच.ओ - उद्यानिकी कृषक डैशबोर्ड")
+    </MudText>
+
+    <MudSpacer />
+
+    <MudSelect T="int?"
+               Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
+               @bind-Value="_selectedFinancialYear"
+               Variant="Variant.Outlined"
+               FitContent="true"
+               Required="true">
+
+        @foreach (var f in _finyears)
+        {
+            <MudSelectItem T="int?" Value="@((int?)f.Id)">
+                @f.FinancialYear
+            </MudSelectItem>
+        }
+    </MudSelect>
+
+    <MudButton Variant="Variant.Filled"
+               Color="Color.Primary"
+               StartIcon="@Icons.Material.Filled.Refresh"
+               Disabled="_isLoading"
+               OnClick="Refresh">
+
+        @Lang.Text("Refresh", "रिफ्रेश")
+    </MudButton>
+
+</MudStack>
+
+@if (_isLoading)
+{
+    <MudProgressLinear Indeterminate="true"
+                       Color="Color.Primary"
+                       Class="mb-3" />
+}
+
+@* Quick Links *@
+
+<MudPaper Elevation="1"
+          Outlined="true"
+          Class="pa-4 rounded-lg mb-4">
+
+    <MudText Typo="Typo.h6" Class="mb-3 d-flex align-center gap-2">
+        <MudIcon Icon="@Icons.Material.Filled.Dashboard"
+                 Color="Color.Primary" />
+
+        @Lang.Text("Quick Links", "त्वरित लिंक")
+    </MudText>
+
+    <MudDivider Class="mb-3" />
+
+    <MudStack Row="true"
+              Spacing="2"
+              AlignItems="AlignItems.Center"
+              Wrap="Wrap.Wrap">
+
+        <MudChip T="string"
+                 Href="/public/application-form"
+                 Size="Size.Large"
+                 Icon="@Icons.Material.Filled.PersonAdd"
+                 Color="Color.Tertiary"
+                 Variant="Variant.Filled">
+            @Lang.Text("New Registration", "नया पंजीयन")
+        </MudChip>
+
+        <MudChip T="string"
+                 Href="/rheo/backlog-entry"
+                 Size="Size.Large"
+                 Icon="@Icons.Material.Filled.PersonAdd"
+                 Color="Color.Primary"
+                 Variant="Variant.Filled">
+            @Lang.Text("Backlog Registration", "बैकलॉग पंजीयन")
+        </MudChip>
+
+        <MudChip T="string"
+                 Href="/hortireport/farmer-wise-new-application-report"
+                 Size="Size.Large"
+                 Icon="@Icons.Material.Filled.ListAlt"
+                 Color="Color.Secondary"
+                 Variant="Variant.Filled">
+            @Lang.Text("Farmer Applications", "कृषक आवेदन")
+        </MudChip>
+
+        <MudChip T="string"
+                 Href="/rheo/farmer-application-list"
+                 Size="Size.Large"
+                 Icon="@Icons.Material.Filled.CheckCircle"
+                 Color="Color.Success"
+                 Variant="Variant.Filled">
+            @Lang.Text("Verify Application", "आवेदन सत्यापन")
+        </MudChip>
+
+    </MudStack>
+</MudPaper>
+
+@* Application Summary *@
+
+<MudGrid Spacing="3" Class="mb-4">
+
+    <MudItem xs="6" sm="6" md="3">
+        <MudCard Outlined="true" Class="rounded-lg">
+            <MudCardContent Class="pa-4">
+                <MudStack Row="true" AlignItems="AlignItems.Center">
+                    <MudStack Spacing="1">
+                        <MudText Typo="Typo.h4" Color="Color.Tertiary">
+                            @_applicationRegistrationStatus.Total
+                        </MudText>
+
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            @Lang.Text("Total Applications", "कुल आवेदन")
+                        </MudText>
+                    </MudStack>
+
+                    <MudSpacer />
+
+                    <MudIcon Icon="@Icons.Material.Filled.Description"
+                             Color="Color.Tertiary"
+                             Size="Size.Large" />
+                </MudStack>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="6" sm="6" md="3">
+        <MudCard Outlined="true" Class="rounded-lg">
+            <MudCardContent Class="pa-4">
+                <MudStack Row="true" AlignItems="AlignItems.Center">
+                    <MudStack Spacing="1">
+                        <MudText Typo="Typo.h4" Color="Color.Success">
+                            @_applicationRegistrationStatus.Approved
+                        </MudText>
+
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            @Lang.Text("Approved", "स्वीकृत")
+                        </MudText>
+                    </MudStack>
+
+                    <MudSpacer />
+
+                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle"
+                             Color="Color.Success"
+                             Size="Size.Large" />
+                </MudStack>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="6" sm="6" md="3">
+        <MudCard Outlined="true" Class="rounded-lg">
+            <MudCardContent Class="pa-4">
+                <MudStack Row="true" AlignItems="AlignItems.Center">
+                    <MudStack Spacing="1">
+                        <MudText Typo="Typo.h4" Color="Color.Warning">
+                            @_applicationRegistrationStatus.Pending
+                        </MudText>
+
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            @Lang.Text("Pending", "लंबित")
+                        </MudText>
+                    </MudStack>
+
+                    <MudSpacer />
+
+                    <MudIcon Icon="@Icons.Material.Filled.PendingActions"
+                             Color="Color.Warning"
+                             Size="Size.Large" />
+                </MudStack>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="6" sm="6" md="3">
+        <MudCard Outlined="true" Class="rounded-lg">
+            <MudCardContent Class="pa-4">
+                <MudStack Row="true" AlignItems="AlignItems.Center">
+                    <MudStack Spacing="1">
+                        <MudText Typo="Typo.h4" Color="Color.Error">
+                            @_applicationRegistrationStatus.Rejected
+                        </MudText>
+
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            @Lang.Text("Rejected", "निरस्त")
+                        </MudText>
+                    </MudStack>
+
+                    <MudSpacer />
+
+                    <MudIcon Icon="@Icons.Material.Filled.Cancel"
+                             Color="Color.Error"
+                             Size="Size.Large" />
+                </MudStack>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+</MudGrid>
+
+@* Monthly Registration Trend *@
+
+<MudGrid Spacing="3" Class="mb-4">
+
+    <MudItem xs="12">
+        <MudCard Outlined="true" Class="rounded-lg">
+
+            <MudCardHeader>
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6">
+                        @Lang.Text("Application Registration Trend",
+                                   "आवेदन पंजीयन रुझान")
+                    </MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+
+            <MudCardContent Class="pa-4">
+
+                @if (_applicationRegistrationTrend.Count > 0)
+                {
+                    <ApexChart TItem="ApplicationRegistrationTrendDto"
+                               @key="_chartRenderKey"
+                               Options="_trendApexOptions"
+                               Height="300">
+
+                        <ApexPointSeries TItem="ApplicationRegistrationTrendDto"
+                                         Items="_applicationRegistrationTrend"
+                                         Name="@Lang.Text("Registrations", "पंजीयन")"
+                                         SeriesType="SeriesType.Line"
+                                         XValue="x => x.Month"
+                                         YValue="x => x.Count" />
+
+                    </ApexChart>
+                }
+                else
+                {
+                    <MudText Color="Color.Secondary" Align="Align.Center">
+                        @Lang.Text("No registration data available.",
+                                   "पंजीयन का कोई डेटा उपलब्ध नहीं है।")
+                    </MudText>
+                }
+
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+</MudGrid>
+
+@* Application Status and Category *@
+
+<MudGrid Spacing="3" Class="mb-4">
+
+    <MudItem xs="12" md="6">
+        <MudCard Outlined="true" Class="rounded-lg h-100">
+
+            <MudCardHeader>
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6">
+                        @Lang.Text("Application Status", "आवेदन स्थिति")
+                    </MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+
+            <MudCardContent Class="pa-4">
+
+                @if (_statusChartData.Any(x => x.Value > 0))
+                {
+                    <ApexChart TItem="DashboardChartPoint"
+                               @key="_chartRenderKey"
+                               Options="_statusApexOptions"
+                               Height="300">
+
+                        <ApexPointSeries TItem="DashboardChartPoint"
+                                         Items="_statusChartData"
+                                         Name="@Lang.Text("Applications", "आवेदन")"
+                                         SeriesType="SeriesType.Donut"
+                                         XValue="x => x.Label"
+                                         YAggregate="x => x.Sum(y => y.Value)"
+                                         OrderByDescending="x => x.Y"
+                                         ShowDataLabels />
+
+                    </ApexChart>
+                }
+                else
+                {
+                    <MudText Color="Color.Secondary" Align="Align.Center">
+                        @Lang.Text("No application status data available.",
+                                   "आवेदन स्थिति का कोई डेटा उपलब्ध नहीं है।")
+                    </MudText>
+                }
+
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" md="6">
+        <MudCard Outlined="true" Class="rounded-lg h-100">
+
+            <MudCardHeader>
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6">
+                        @Lang.Text("Application by Category", "श्रेणीवार आवेदन")
+                    </MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+
+            <MudCardContent Class="pa-4">
+
+                @if (_applicationCategories.Count > 0)
+                {
+                    <ApexChart TItem="ApplicationCategoryDto"
+                               @key="_chartRenderKey"
+                               Options="_categoryApexOptions"
+                               Height="300">
+
+                        <ApexPointSeries TItem="ApplicationCategoryDto"
+                                         Items="_applicationCategories"
+                                         Name="@Lang.Text("Applications", "आवेदन")"
+                                         SeriesType="SeriesType.Donut"
+                                         XValue="x => x.Category"
+                                         YAggregate="x => x.Sum(y => y.Count)"
+                                         OrderByDescending="x => x.Y"
+                                         ShowDataLabels />
+
+                    </ApexChart>
+                }
+                else
+                {
+                    <MudText Color="Color.Secondary" Align="Align.Center">
+                        @Lang.Text("No category data available.",
+                                   "श्रेणी का कोई डेटा उपलब्ध नहीं है।")
+                    </MudText>
+                }
+
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+</MudGrid>
+
+@* Applications by Scheme *@
+
+<MudGrid Spacing="3">
+
+    <MudItem xs="12" md="6">
+
+        <MudCard Outlined="true" Class="rounded-lg">
+
+            <MudCardHeader>
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6">
+                        @Lang.Text("Applications by Scheme", "योजनावार आवेदन")
+                    </MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+
+            <MudCardContent Class="pa-4">
+
+                @if (_applicationSchemes.Count > 0)
+                {
+                    <ApexChart TItem="ApplicationSchemeDto"
+                               @key="_chartRenderKey"
+                               Options="_schemeApexOptions"
+                               Height="350">
+
+                        <ApexPointSeries TItem="ApplicationSchemeDto"
+                                         Items="_applicationSchemes"
+                                         Name="@Lang.Text("Applications", "आवेदन")"
+                                         SeriesType="SeriesType.Bar"
+                                         XValue="x => x.SchemeName"
+                                         YValue="x => x.Count"
+                                         OrderByDescending="x => x.Y"
+                                         ShowDataLabels />
+
+                    </ApexChart>
+                }
+                else
+                {
+                    <MudText Color="Color.Secondary" Align="Align.Center">
+                        @Lang.Text("No scheme data available.",
+                                   "योजना का कोई डेटा उपलब्ध नहीं है।")
+                    </MudText>
+                }
+
+            </MudCardContent>
+        </MudCard>
+
+    </MudItem>
+
+</MudGrid>
 
 @code {
 
+    private List<FinancialYearDto> _finyears = [];
+    private int? _selectedFinancialYear;
+
+    private CurrentUserInfo _currentUser = new("", "", "", 0);
+
+    private bool _isLoading;
+    private int _chartRenderKey;
+
+    // API data
+
+    private List<ApplicationRegistrationTrendDto> _applicationRegistrationTrend = [];
+
+    private ApplicationStatusDto _applicationRegistrationStatus = new();
+
+    private List<ApplicationCategoryDto> _applicationCategories = [];
+
+    private List<ApplicationSchemeDto> _applicationSchemes = [];
+
+    // Status chart data
+
+    private List<DashboardChartPoint> _statusChartData = [];
+
+    private sealed class DashboardChartPoint
+    {
+        public string Label { get; set; } = string.Empty;
+        public double Value { get; set; }
+    }
+
+    // ApexCharts options
+
+    private ApexChartOptions<ApplicationRegistrationTrendDto> _trendApexOptions = new()
+    {
+        Chart = new Chart
+        {
+            Toolbar = new Toolbar
+            {
+                Show = false
+            }
+        },
+        Stroke = new Stroke
+        {
+            Curve = Curve.Smooth,
+            Width = 3
+        },
+        Markers = new Markers
+        {
+            Size = 5
+        },
+        DataLabels = new DataLabels
+        {
+            Enabled = false
+        }
+    };
+
+    private ApexChartOptions<DashboardChartPoint> _statusApexOptions = new()
+    {
+        Chart = new Chart
+        {
+            Toolbar = new Toolbar
+            {
+                Show = false
+            }
+        },
+        DataLabels = new DataLabels
+        {
+            Enabled = true
+        },
+        Legend = new Legend
+        {
+            Show = true
+        }
+    };
+
+    private ApexChartOptions<ApplicationCategoryDto> _categoryApexOptions = new()
+    {
+        Chart = new Chart
+        {
+            Toolbar = new Toolbar
+            {
+                Show = false
+            }
+        },
+        DataLabels = new DataLabels
+        {
+            Enabled = true
+        },
+        Legend = new Legend
+        {
+            Show = true
+        }
+    };
+
+    private ApexChartOptions<ApplicationSchemeDto> _schemeApexOptions = new()
+    {
+        Chart = new Chart
+        {
+            Toolbar = new Toolbar
+            {
+                Show = false
+            }
+        },
+        PlotOptions = new PlotOptions
+        {
+            Bar = new PlotOptionsBar
+            {
+                Horizontal = true
+            }
+        },
+        DataLabels = new DataLabels
+        {
+            Enabled = true
+        },
+        Legend = new Legend
+        {
+            Show = false
+        }
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        _currentUser = await UserContextService.GetCurrentUserAsync();
+
+        await LoadFinancialYearsAsync();
+
+        await LoadDashboardAsync();
+    }
+
+    private async Task LoadFinancialYearsAsync()
+    {
+        var result = await FinancialYearsApiService.GetFinancialYearsForReportAsync();
+
+        if (result.IsSuccess && result.Data is not null)
+        {
+            _finyears = result.Data;
+
+            _selectedFinancialYear = _finyears.FirstOrDefault()?.Id;
+        }
+        else
+        {
+            Snackbar.Add(
+                Lang.Text("Failed to load financial years.",
+                          "वित्त वर्ष लोड करने में विफल।"),
+                Severity.Warning);
+        }
+    }
+
+    private async Task Refresh()
+    {
+        await LoadDashboardAsync();
+    }
+
+    private async Task LoadDashboardAsync()
+    {
+        if (!_selectedFinancialYear.HasValue || _isLoading)
+            return;
+
+        _isLoading = true;
+
+        // Clear old chart data before loading the selected year.
+
+        _applicationRegistrationTrend = [];
+        _applicationRegistrationStatus = new();
+        _statusChartData = [];
+        _applicationCategories = [];
+        _applicationSchemes = [];
+
+        try
+        {
+            await LoadApplicationRegistrationTrendAsync();
+
+            await LoadApplicationRegistrationStatusAsync();
+
+            await LoadApplicationCategoryCountAsync();
+
+            await LoadApplicationSchemeCountAsync();
+
+            // Re-render charts with the newly loaded data.
+
+            _chartRenderKey++;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private int? GetOfficerCode()
+    {
+        return int.TryParse(_currentUser.UserId, out var officerCode)
+            ? officerCode
+            : null;
+    }
+
+    private async Task LoadApplicationRegistrationTrendAsync()
+    {
+        var result = await DashboardService.GetApplicationRegistrationTrendAsync(
+            financialYear: _selectedFinancialYear!.Value,
+            officerCode: GetOfficerCode());
+
+        if (result.IsSuccess && result.Data is not null)
+        {
+            _applicationRegistrationTrend = result.Data;
+        }
+        else
+        {
+            Snackbar.Add(
+                Lang.Text("Failed to load application trend.",
+                          "आवेदन रुझान लोड करने में विफल।"),
+                Severity.Warning);
+        }
+    }
+
+    private async Task LoadApplicationRegistrationStatusAsync()
+    {
+        var result = await DashboardService.GetApplicationRegistrationStatusAsync(
+            financialYear: _selectedFinancialYear!.Value,
+            officerCode: GetOfficerCode());
+
+        if (result.IsSuccess && result.Data is not null)
+        {
+            _applicationRegistrationStatus =
+                result.Data.FirstOrDefault() ?? new();
+
+            _statusChartData =
+            [
+                new DashboardChartPoint
+                {
+                    Label = Lang.Text("Approved", "स्वीकृत"),
+                    Value = _applicationRegistrationStatus.Approved
+                },
+                new DashboardChartPoint
+                {
+                    Label = Lang.Text("Pending", "लंबित"),
+                    Value = _applicationRegistrationStatus.Pending
+                },
+                new DashboardChartPoint
+                {
+                    Label = Lang.Text("Rejected", "निरस्त"),
+                    Value = _applicationRegistrationStatus.Rejected
+                }
+            ];
+        }
+        else
+        {
+            Snackbar.Add(
+                Lang.Text("Failed to load application status.",
+                          "आवेदन स्थिति लोड करने में विफल।"),
+                Severity.Warning);
+        }
+    }
+
+    private async Task LoadApplicationCategoryCountAsync()
+    {
+        var result = await DashboardService.GetApplicationCategoryCountAsync(
+            financialYear: _selectedFinancialYear!.Value,
+            officerCode: GetOfficerCode());
+
+        if (result.IsSuccess && result.Data is not null)
+        {
+            _applicationCategories = result.Data
+                .OrderByDescending(x => x.Count)
+                .ToList();
+        }
+        else
+        {
+            Snackbar.Add(
+                Lang.Text("Failed to load application categories.",
+                          "श्रेणीवार आवेदन लोड करने में विफल।"),
+                Severity.Warning);
+        }
+    }
+
+    private async Task LoadApplicationSchemeCountAsync()
+    {
+        var result = await DashboardService.GetApplicationSchemeCountAsync(
+            financialYear: _selectedFinancialYear!.Value,
+            officerCode: GetOfficerCode());
+
+        if (result.IsSuccess && result.Data is not null)
+        {
+            _applicationSchemes = result.Data
+                .OrderByDescending(x => x.Count)
+                .ToList();
+        }
+        else
+        {
+            Snackbar.Add(
+                Lang.Text("Failed to load application schemes.",
+                          "योजनावार आवेदन लोड करने में विफल।"),
+                Severity.Warning);
+        }
+    }
 }

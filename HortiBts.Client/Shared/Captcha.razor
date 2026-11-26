@@ -42,7 +42,6 @@
             .Select(s => s[_random.Next(s.Length)]).ToArray());
 
         await CaptchaTextChanged.InvokeAsync(CaptchaText);
-        StateHasChanged();
     }
 
     private string GenerateCaptchaSvg()

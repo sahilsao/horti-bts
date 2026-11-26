@@ -13,51 +13,74 @@ namespace HortiBts.Client.Services.Auth
 
         public override async Task<AuthenticationState> GetAuthenticationStateAsync()
         {
-            var token = await js.InvokeAsync<string?>("localStorage.getItem", AccessTokenKey);
-            var identity = new ClaimsIdentity();
+            try
+            {
+                var token = await js.InvokeAsync<string?>("localStorage.getItem", AccessTokenKey);
 
-            if (!string.IsNullOrWhiteSpace(token) && !IsExpired(token))
-                identity = new ClaimsIdentity(ParseClaimsFromJwt(token), "jwt");
-            else if (!string.IsNullOrWhiteSpace(token))
-                await js.InvokeVoidAsync("localStorage.removeItem", AccessTokenKey);
+                var identity = new ClaimsIdentity();
 
-            return new AuthenticationState(new ClaimsPrincipal(identity));
+                if (!string.IsNullOrWhiteSpace(token) && !IsExpired(token))
+                {
+                    identity = new ClaimsIdentity(ParseClaimsFromJwt(token), "jwt");
+                }
+                else if (!string.IsNullOrWhiteSpace(token))
+                {
+                    await js.InvokeVoidAsync("localStorage.removeItem", AccessTokenKey);
+                }
+
+                return new AuthenticationState(new ClaimsPrincipal(identity));
+            }
+            catch (Exception ex) when (ex is JSException or InvalidOperationException)
+            {
+                // JS interop unavailable or failed.
+                return new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()));
+            }
         }
 
         public async Task MarkUserAsAuthenticated(string accessToken, string refreshToken)
         {
-            await js.InvokeVoidAsync("localStorage.setItem", AccessTokenKey, accessToken);
-            await js.InvokeVoidAsync("localStorage.setItem", RefreshTokenKey, refreshToken);
-            var identity = new ClaimsIdentity(ParseClaimsFromJwt(accessToken), "jwt");
-            NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(new ClaimsPrincipal(identity))));
+            await SaveTokensAndNotifyAsync(accessToken, refreshToken);
         }
 
         public async Task UpdateTokensAsync(string accessToken, string refreshToken)
         {
-            await js.InvokeVoidAsync("localStorage.setItem", AccessTokenKey, accessToken);
-            await js.InvokeVoidAsync("localStorage.setItem", RefreshTokenKey, refreshToken);
+            await SaveTokensAndNotifyAsync(accessToken, refreshToken);
+        }
+
+        private async Task SaveTokensAndNotifyAsync(string accessToken, string refreshToken)
+        {
+            await SetLocalStorageAsync(AccessTokenKey, accessToken);
+            await SetLocalStorageAsync(RefreshTokenKey, refreshToken);
+
             var identity = new ClaimsIdentity(ParseClaimsFromJwt(accessToken), "jwt");
+
             NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(new ClaimsPrincipal(identity))));
         }
 
         public async Task MarkUserAsLoggedOut()
         {
-            await js.InvokeVoidAsync("localStorage.removeItem", AccessTokenKey);
-            await js.InvokeVoidAsync("localStorage.removeItem", RefreshTokenKey);
+            await RemoveLocalStorageAsync(AccessTokenKey);
+            await RemoveLocalStorageAsync(RefreshTokenKey);
+
             var identity = new ClaimsIdentity();
+
             NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(new ClaimsPrincipal(identity))));
         }
 
         public async Task<string?> GetTokenAsync()
         {
-            var token = await js.InvokeAsync<string?>("localStorage.getItem", AccessTokenKey);
+            var token = await GetLocalStorageAsync(AccessTokenKey);
+
             return string.IsNullOrWhiteSpace(token) || IsExpired(token) ? null : token;
         }
 
         public async Task<string?> GetRefreshTokenAsync()
         {
-            var token = await js.InvokeAsync<string?>("localStorage.getItem", RefreshTokenKey);
-            return string.IsNullOrWhiteSpace(token) ? null : token;
+            var token = await GetLocalStorageAsync(RefreshTokenKey);
+
+            return string.IsNullOrWhiteSpace(token)
+                ? null
+                : token;
         }
 
         private static bool IsExpired(string jwt)
@@ -94,6 +117,48 @@ namespace HortiBts.Client.Services.Auth
                 case 3: base64 += "="; break;
             }
             return Convert.FromBase64String(base64);
+        }
+
+        private async Task SetLocalStorageAsync(string key, string value)
+        {
+            try
+            {
+                await js.InvokeVoidAsync("localStorage.setItem", key, value);
+            }
+            catch (Exception ex) when (
+                ex is JSException or InvalidOperationException)
+            {
+                throw new InvalidOperationException(
+                    $"Unable to save authentication data: {key}", ex);
+            }
+        }
+
+        private async Task RemoveLocalStorageAsync(string key)
+        {
+            try
+            {
+                await js.InvokeVoidAsync("localStorage.removeItem", key);
+            }
+            catch (Exception ex) when (
+                ex is JSException or InvalidOperationException)
+            {
+                throw new InvalidOperationException(
+                    $"Unable to remove authentication data: {key}", ex);
+            }
+        }
+
+        private async Task<string?> GetLocalStorageAsync(string key)
+        {
+            try
+            {
+                return await js.InvokeAsync<string?>(
+                    "localStorage.getItem", key);
+            }
+            catch (Exception ex) when (
+                ex is JSException or InvalidOperationException)
+            {
+                return null;
+            }
         }
     }
 }

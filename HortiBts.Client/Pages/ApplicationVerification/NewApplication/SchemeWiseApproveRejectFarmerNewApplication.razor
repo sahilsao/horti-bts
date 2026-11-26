@@ -282,7 +282,7 @@ else
                     <MudTd DataLabel="@Lang.Text("Crop", "फसल")">@g.SubCropName</MudTd>
                     <MudTd DataLabel="@Lang.Text("Khasra Number", "खसरा क्रमांक")">@g.Khasra_No</MudTd>
                     <MudTd DataLabel="@Lang.Text("Area", "रकबा")">@(decimal.TryParse(g.SubCropArea, out var value) ?
-                                                                                                                                                                                                            value.ToString("N2") : "0.00")</MudTd>
+                                                                                                                                                                                                                                    value.ToString("N2") : "0.00")</MudTd>
                         <MudTd DataLabel="@Lang.Text("Village", "ग्राम")">@g.VillageName</MudTd>
                         <MudTd DataLabel="@Lang.Text("Year", "वर्ष")">@g.CropYear</MudTd>
                     </RowTemplate>
@@ -292,7 +292,7 @@ else
                         <MudTd></MudTd>
                         <MudTd><b>@Lang.Text("Total", "योग")</b></MudTd>
                         <MudTd><b>@(_farmerGirdawariDetails.Sum(x => decimal.TryParse(x.SubCropArea, out var value) ? value :
-                                                                                                                                                                                                                                                0m).ToString("N2"))</b>
+                                                                                                                                                                                                                                                                            0m).ToString("N2"))</b>
                         </MudTd>
                         <MudTd></MudTd>
                         <MudTd></MudTd>
@@ -730,6 +730,13 @@ _finyears.FirstOrDefault()!.Id);
 
     private async Task CloseAsync()
     {
-        await JS.InvokeVoidAsync("history.back");
+        try
+        {
+            await JS.InvokeVoidAsync("history.back");
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException)
+        {
+            // Handle JS interop failure.
+        }
     }
 }

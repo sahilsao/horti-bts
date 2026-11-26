@@ -655,8 +655,15 @@ else
         } *@
     }
 
-    private async Task CloseAsync()
+   private async Task CloseAsync()
     {
-        await JS.InvokeVoidAsync("history.back");
+        try
+        {
+            await JS.InvokeVoidAsync("history.back");
+        }
+        catch (Exception ex) when ( ex is JSException or InvalidOperationException)
+        {
+            // Handle JS interop failure.
+        }
     }
 }

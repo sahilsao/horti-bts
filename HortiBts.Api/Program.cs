@@ -8,6 +8,7 @@ using HortiBts.Api.Repositories.Benefits;
 using HortiBts.Api.Repositories.Components;
 using HortiBts.Api.Repositories.Dashboard.Admin;
 using HortiBts.Api.Repositories.Dashboard.District;
+using HortiBts.Api.Repositories.Dashboard.RHEO;
 using HortiBts.Api.Repositories.Districts;
 using HortiBts.Api.Repositories.Farmers;
 using HortiBts.Api.Repositories.FinancialYears;
@@ -75,6 +76,7 @@ builder.Services.AddScoped<IUsersRepository, UsersRepository>();
 // Dashboard Related
 builder.Services.AddScoped<IAdminDashboardRepository, AdminDashboardRepository>();
 builder.Services.AddScoped<IDistrictDashboardRepository, DistrictDashboardRepository>();
+builder.Services.AddScoped<IRHEODashboardRepository, RHEODashboardRepository>();
 
 // Master Entry Related
 builder.Services.AddScoped<ISchemeRepository, SchemeRepository>();

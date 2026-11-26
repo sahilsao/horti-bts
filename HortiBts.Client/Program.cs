@@ -1,3 +1,4 @@
+using ApexCharts;
 using HortiBts.Client;
 using HortiBts.Client.MultiLanguage;
 using HortiBts.Client.Services.AddBeneficiaryGrant;
@@ -9,6 +10,7 @@ using HortiBts.Client.Services.Common;
 using HortiBts.Client.Services.Components;
 using HortiBts.Client.Services.Dashboard.Admin;
 using HortiBts.Client.Services.Dashboard.District;
+using HortiBts.Client.Services.Dashboard.RHEO;
 using HortiBts.Client.Services.Districts;
 using HortiBts.Client.Services.Farmers;
 using HortiBts.Client.Services.FinancialYears;
@@ -47,6 +49,8 @@ builder.Services.AddMudServices(config =>
 {
     config.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.BottomRight;
 });
+builder.Services.AddApexCharts();
+
 // ── Auth
 
 builder.Services.AddScoped<TokenAuthenticationStateProvider>();
@@ -88,6 +92,7 @@ builder.Services.AddScoped<UsersApiService>();
 // Dashboard Related
 builder.Services.AddScoped<AdminDashboardApiService>();
 builder.Services.AddScoped<DistrictDashboardApiService>();
+builder.Services.AddScoped<RHEODashboardApiService>();
 
 // Master Entry Related
 builder.Services.AddScoped<NoticesApiService>();

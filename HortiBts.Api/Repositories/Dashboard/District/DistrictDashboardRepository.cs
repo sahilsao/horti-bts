@@ -7,17 +7,17 @@ namespace HortiBts.Api.Repositories.Dashboard.District;
 
 public interface IDistrictDashboardRepository
 {
-    Task<Result<List<DistrictDashboardCountDto>>> GetTotRHEOCount(int districtCode);
+    Task<Result<List<DistrictDashboardCountDto>>> GetTotRHEOCountAsync(int districtCode);
 
-    Task<Result<List<DistrictDashboardCountDto>>> GetTotRegFarmersCount(int districtCode);
+    Task<Result<List<DistrictDashboardCountDto>>> GetTotRegFarmersCountAsync(int districtCode);
 
-    Task<Result<List<DistrictDashboardCountDto>>> GetTotRegBacklogFarmersCount(string finYear, int districtCode);
+    Task<Result<List<DistrictDashboardCountDto>>> GetTotRegBacklogFarmersCountAsync(string finYear, int districtCode);
 
-    Task<Result<List<DistrictApplicationDashboardDto>>> GetApplicationDashboard(string finYear, int districtCode);
+    Task<Result<List<DistrictApplicationDashboardDto>>> GetApplicationDashboardAsync(string finYear, int districtCode);
 }
 public class DistrictDashboardRepository(IDbConnectionFactory dbFactory) : IDistrictDashboardRepository
 {
-    public async Task<Result<List<DistrictDashboardCountDto>>> GetTotRHEOCount(int districtCode)
+    public async Task<Result<List<DistrictDashboardCountDto>>> GetTotRHEOCountAsync(int districtCode)
     {
         try
         {
@@ -47,7 +47,7 @@ public class DistrictDashboardRepository(IDbConnectionFactory dbFactory) : IDist
         }
     }
 
-    public async Task<Result<List<DistrictDashboardCountDto>>> GetTotRegFarmersCount(int districtCode)
+    public async Task<Result<List<DistrictDashboardCountDto>>> GetTotRegFarmersCountAsync(int districtCode)
     {
         try
         {
@@ -82,7 +82,7 @@ public class DistrictDashboardRepository(IDbConnectionFactory dbFactory) : IDist
         }
     }
 
-    public async Task<Result<List<DistrictDashboardCountDto>>> GetTotRegBacklogFarmersCount(
+    public async Task<Result<List<DistrictDashboardCountDto>>> GetTotRegBacklogFarmersCountAsync(
     string finYear, int districtCode)
     {
         try
@@ -121,7 +121,7 @@ public class DistrictDashboardRepository(IDbConnectionFactory dbFactory) : IDist
         }
     }
 
-    public async Task<Result<List<DistrictApplicationDashboardDto>>> GetApplicationDashboard(string finYear, int districtCode)
+    public async Task<Result<List<DistrictApplicationDashboardDto>>> GetApplicationDashboardAsync(string finYear, int districtCode)
     {
         try
         {

@@ -42,6 +42,16 @@
     </MudPaper>
 </MudContainer>
 
-@code {
-    private async Task GoBack() => await JS.InvokeVoidAsync("history.back");
+@code {   
+    private async Task GoBack()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("history.back");
+        }
+        catch (Exception ex) when ( ex is JSException or InvalidOperationException)
+        {
+            // Handle JS interop failure.
+        }
+    }
 }

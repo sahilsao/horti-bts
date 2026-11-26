@@ -29,8 +29,16 @@ namespace HortiBts.Client.Services.Common
 
         public async Task SetAsync<T>(string key, T value)
         {
-            var json = JsonSerializer.Serialize(value);
-            await _js.InvokeVoidAsync("localStorage.setItem", key, json);
+            try
+            {
+                var json = JsonSerializer.Serialize(value);
+
+                await _js.InvokeVoidAsync("localStorage.setItem", key, json);
+            }
+            catch (Exception ex) when (ex is JSException or InvalidOperationException)
+            {
+                throw new InvalidOperationException($"Unable to save localStorage item: {key}", ex);
+            }
         }
     }
 }

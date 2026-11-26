@@ -119,21 +119,21 @@
             </MudTh>
             <MudTh>
                 <MudTableSortLabel SortBy="new Func<TargetDto, object>(x => x.UserNameHi!)">@Lang.Text("User Name (Hindi)",
-                      "यूजर का नाम (हिंदी)")</MudTableSortLabel>
+                                          "यूजर का नाम (हिंदी)")</MudTableSortLabel>
                 </MudTh>
                 <MudTh>
                     <MudTableSortLabel SortBy="new Func<TargetDto, object>(x => x.UserNameEn!)">@Lang.Text("User Name (English)", "यूजर का नाम (अंग्रेज़ी)")</MudTableSortLabel>
                 </MudTh>
                 <MudTh>
                     <MudTableSortLabel SortBy="new Func<TargetDto, object>(x => x.TargetCount!)">@Lang.Text("Target Count",
-                                "लक्ष्य (संख्या में)")</MudTableSortLabel>
+                                                        "लक्ष्य (संख्या में)")</MudTableSortLabel>
                     </MudTh>
                     <MudTh>
                         <MudTableSortLabel SortBy="new Func<TargetDto, object>(x => x.TargetArea!)">@Lang.Text("Target Area (Hectares)", "लक्षित रकबा (हेक्टेयर में)")</MudTableSortLabel>
                     </MudTh>
                     <MudTh>
                         <MudTableSortLabel SortBy="new Func<TargetDto, object>(x => x.FinancialYear!)">@Lang.Text("Financial Year",
-                                          "वित्तीय वर्ष")</MudTableSortLabel>
+                                                                      "वित्तीय वर्ष")</MudTableSortLabel>
                         </MudTh>
                         <MudTh>@Lang.Text("Edit", "संपादित करें")</MudTh>
                     </HeaderContent>
@@ -315,7 +315,16 @@
         if (Form is not null)
             await Form.ResetValidationAsync();
 
-        await JS.InvokeVoidAsync("scrollAndFocus", _formTopRef);
+        try
+        {
+            await JS.InvokeVoidAsync("scrollAndFocus", _formTopRef);
+        }
+        catch (Exception ex) when (
+            ex is JSException or InvalidOperationException)
+        {
+            // Scrolling is optional; continue with field focus.
+        }
+
         await _componentTargetField.FocusAsync();
     }
 
