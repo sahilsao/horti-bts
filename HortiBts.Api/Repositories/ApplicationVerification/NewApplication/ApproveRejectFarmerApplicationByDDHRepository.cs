@@ -6,7 +6,7 @@ namespace HortiBts.Api.Repositories.ApplicationVerification.NewApplication;
 
 public interface IApproveRejectFarmerApplicationByDDHRepository
 {
-    Task<Result<int>> ApproveRejectFarmerApplicationAsync(
+    Task<Result<int>> ApproveRejectFarmerApplicationByDDHAsync(
         int applicationId,
         int status,
         string remark,
@@ -18,7 +18,7 @@ public class ApproveRejectFarmerApplicationByDDHRepository(
     IDbConnectionFactory dbFactory)
     : IApproveRejectFarmerApplicationByDDHRepository
 {
-    public async Task<Result<int>> ApproveRejectFarmerApplicationAsync(
+    public async Task<Result<int>> ApproveRejectFarmerApplicationByDDHAsync(
         int applicationId,
         int status,
         string remark,

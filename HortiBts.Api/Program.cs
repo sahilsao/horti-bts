@@ -120,6 +120,7 @@ builder.Services.AddScoped<IFarmersDetailsByApplicationIdRepository, FarmersDeta
 builder.Services.AddScoped<IFarmersDetailsRepository, FarmersDetailsRepository>();
 
 builder.Services.AddScoped<IApproveRejectFarmerApplicationByDDHRepository, ApproveRejectFarmerApplicationByDDHRepository>();
+builder.Services.AddScoped<IApproveRejectFarmerApplicationByRHEORepository, ApproveRejectFarmerApplicationByRHEORepository>();
 
 builder.Services.AddScoped<IApprovedApplicationsWithNoAddedBenefitsRepository, ApprovedApplicationsWithNoAddedBenefitsRepository>();
 

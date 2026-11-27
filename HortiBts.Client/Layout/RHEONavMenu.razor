@@ -26,12 +26,20 @@
                                  Icon="material-symbols-outlined/order_approve">
                         @if (_finyears.FirstOrDefault() is { } financialYear)
                         {
-                            <MudNavLink Href="@($"/reports/applications/current/farmerwise-farmer-applications-list")"
+                            <MudNavLink Href="@($"/reports/applications/current/farmerwise-farmer-applications-list/false")"
                                         Match="NavLinkMatch.Prefix" Ripple="true" Icon="material-symbols-outlined/domain">
 
                                 @Lang.Text(
                                     "Farmer Wise Applications List",
                                     "किसानवार आवेदन सूची")
+
+                            </MudNavLink>
+                             <MudNavLink Href="@($"/reports/applications/current/farmerwise-farmer-applications-list/true")"
+                                        Match="NavLinkMatch.Prefix" Ripple="true" Icon="material-symbols-outlined/domain_verification">
+
+                                @Lang.Text(
+                                    "Farmer Wise Applications Verification",
+                                    "किसानवार आवेदन सत्यापन")
 
                             </MudNavLink>
                         }

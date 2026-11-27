@@ -1,5 +1,5 @@
 ﻿@page "/reports/applications/current/farmerwise-farmer-applications-list"
-
+@page "/reports/applications/current/farmerwise-farmer-applications-list/{IsApproval:bool}"
 @page "/reports/applications/current/farmerwise-farmer-applications-list/{DistrictCode:int}/{SubDistrictCode:int}/{VillageCode:int}/{OfficerCode:int}/{FinancialYear:int}"
 
 @using HortiBts.Client.Services.Auth
@@ -266,11 +266,11 @@
 									</MudButton>
 								</MudStack>
 							</MudTooltip>
-                        }
-                    }
-                    else if(!IsAdmin && !IsRheo)
-                    {
-                        @if(context.Status == 1 && context.DDHApprovalStatus == 0)
+						}
+					}
+					else if(!IsAdmin && !IsRheo)
+					{
+						@if(context.Status == 1 && context.DDHApprovalStatus == 0)
 						{
 							<MudTooltip Text="@Lang.Text("Approve/Reject the farmer", "स्वीकृत/निरस्त करें")">
 								<MudStack Spacing="1">
@@ -291,9 +291,9 @@
 									</MudButton>
 								</MudStack>
 							</MudTooltip>
-                        }
-                    }
-                </MudTd>
+						}
+					}
+				</MudTd>
 			</AuthorizeView>
 		</RowTemplate>
 		<FooterContent>
@@ -363,6 +363,8 @@
 	[Parameter]
 	public int FinancialYear { get; set; }
 
+	[Parameter]
+	public bool IsApproval { get; set; }
 	private CurrentUserInfo _currentUser = new("", "", "", 0);
 	private bool _isLoading = false;
 	private List<FarmerWiseFarmerApplicationsDto> _reportData = new();
@@ -608,15 +610,14 @@
 			{
 				if (result.Data.Any())
 				{
-					if (result.Data.Any())
-					{
-						_reportData = result.Data;
-					}
-					else
-					{
-						_reportData = [];
-						Snackbar.Add(Lang.Text("No data found.", "कोई डेटा नहीं मिला।"), Severity.Info);
-					}
+					_reportData = IsApproval
+					? result.Data.Where(x =>
+					x.Status == 1 &&
+					(IsRheo
+					? x.RHEOApprovalStatus == 0
+					: !IsAdmin && x.DDHApprovalStatus == 0))
+					.ToList()
+					: result.Data;
 				}
 				else
 				{

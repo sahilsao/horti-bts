@@ -581,7 +581,7 @@ else
             // 1 for approval, 2 for rejection
             var result =
             await ApproveRejectFarmerApplicationByDDHApiService.
-            ApproveRejectFarmerApplicationAsync(_searchApplicationId, 1, _remarks);
+            ApproveRejectFarmerApplicationByDDHAsync(_searchApplicationId, 1, _remarks);
 
             if (result.IsSuccess)
             {
@@ -641,7 +641,7 @@ else
         {
             var result =
            await ApproveRejectFarmerApplicationByDDHApiService.
-           ApproveRejectFarmerApplicationAsync(_searchApplicationId, 2, _remarks);
+           ApproveRejectFarmerApplicationByDDHAsync(_searchApplicationId, 2, _remarks);
 
             if (result.IsSuccess)
             {

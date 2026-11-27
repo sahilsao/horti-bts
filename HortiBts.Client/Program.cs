@@ -148,6 +148,7 @@ builder.Services.AddScoped<FarmersDetailsByApplicationIdApiService>();
 builder.Services.AddScoped<FarmersDetailsApiService>();
 
 builder.Services.AddScoped<ApproveRejectFarmerApplicationByDDHApiService>();
+builder.Services.AddScoped<ApproveRejectFarmerApplicationByRHEOApiService>();
 builder.Services.AddScoped<ApprovedApplicationsWithNoAddedBenefitsApiService>();
 
 builder.Logging.AddFilter("Microsoft.AspNetCore.Authorization.DefaultAuthorizationService", LogLevel.Warning);

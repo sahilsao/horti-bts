@@ -1,7 +1,9 @@
 ﻿@page "/district/approve-reject-farmer-new-application/{ApplicationId:int}"
+
 @page "/rheo/approve-reject-farmer-new-application/{ApplicationId:int}"
-@attribute [Authorize(Roles = "District, RHEO")]
+
 @using HortiBts.Client.Services.ApplicationVerification.NewApplication
+@using HortiBts.Client.Services.Auth
 @using HortiBts.Client.Services.Farmers
 @using HortiBts.Client.Services.FinancialYears
 @using HortiBts.Client.Services.Soil
@@ -9,16 +11,18 @@
 @using HortiBts.Shared.Dtos.FinancialYear
 @using HortiBts.Shared.Models.Soil
 @using Microsoft.AspNetCore.Components.Web
-
-@inject FarmersDetailsByApplicationIdApiService FarmersDetailsByApplicationIdApiService
-@inject SoilDetailsApiService SoilDetailsApiService
-@inject FinancialYearsApiService FinancialYearApiService
-
 @inject ApproveRejectFarmerApplicationByDDHApiService ApproveRejectFarmerApplicationByDDHApiService
-@inject ISnackbar Snackbar
+
+@inject ApproveRejectFarmerApplicationByRHEOApiService ApproveRejectFarmerApplicationByRHEOApiService
+@inject FarmersDetailsByApplicationIdApiService FarmersDetailsByApplicationIdApiService
+@inject FinancialYearsApiService FinancialYearApiService
 @inject IDialogService DialogService
 @inject IJSRuntime JS
+@inject ISnackbar Snackbar
+@inject IUserContextService UserContextService
 @inject NavigationManager NavigationManager
+@inject SoilDetailsApiService SoilDetailsApiService
+@attribute [Authorize(Roles = "District, RHEO")]
 
 <PageTitle>@Lang.Text("Application Verification", "आवेदन सत्यापन")</PageTitle>
 
@@ -26,6 +30,7 @@
     <MudIcon Icon="@Icons.Material.Filled.Person" Color="Color.Primary" Size="Size.Large" />
     @Lang.Text("Application Verification", "आवेदन सत्यापन")
 </MudText>
+
 <MudText Typo="Typo.body2" Class="mud-text-secondary mb-4">
     @Lang.Text("Verification of applications on the Horticulture Farmers Portal to avail benefits under Central or State Government horticulture schemes.", "उद्यानिकी कृषक पोर्टल पर केन्द्रीय अथवा राज्य सरकार की उद्यानिकी योजना से लाभ प्राप्त करने हेतु आवेदन पत्र का सत्यापन।")
 </MudText>
@@ -42,45 +47,48 @@
 <ul class="mb-4 ps-4">
     <li>
         @Lang.Text(
-            "Verify the application only after ensuring the accuracy of the farmer's personal details, bank details, land details, Girdawari records, scheme details, and crop information.",
-            "आवेदन का सत्यापन कृषक का व्यक्तिगत विवरण, बैंक विवरण, भूमि विवरण, गिरदावरी विवरण, योजना विवरण तथा फसल विवरण की जानकारी सुनिश्चित होने पर ही करें।")
+        "Verify the application only after ensuring the accuracy of the farmer's personal details, bank details, land details, Girdawari records, scheme details, and crop information.",
+        "आवेदन का सत्यापन कृषक का व्यक्तिगत विवरण, बैंक विवरण, भूमि विवरण, गिरदावरी विवरण, योजना विवरण तथा फसल विवरण की जानकारी सुनिश्चित होने पर ही करें।")
     </li>
     <li>
         @Lang.Text(
-            "Verify personal and bank details solely on the basis of the physical documents provided by the applicant.",
-            "व्यक्तिगत एवं बैंक विवरण आवेदक द्वारा दिये गए भौतिक दस्तावेज़ के आधार पर ही करें।")
+        "Verify personal and bank details solely on the basis of the physical documents provided by the applicant.",
+        "व्यक्तिगत एवं बैंक विवरण आवेदक द्वारा दिये गए भौतिक दस्तावेज़ के आधार पर ही करें।")
     </li>
     <li>
         @Lang.Text(
-            "Since land details are sourced from the Bhuiyan portal, ensure that the applicant's name matches the landowner's name.",
-            "भूमि विवरण भुईया पोर्टल से लिया गया है अतः आवेदक तथा भूस्वामी के नाम का मिलान अवश्य करें।")
+        "Since land details are sourced from the Bhuiyan portal, ensure that the applicant's name matches the landowner's name.",
+        "भूमि विवरण भुईया पोर्टल से लिया गया है अतः आवेदक तथा भूस्वामी के नाम का मिलान अवश्य करें।")
     </li>
     <li>
         @Lang.Text(
-            "Verify Girdawari records in accordance with the rules of the specific scheme and component for which the application has been submitted.",
-            "आवेदन किए गए योजना तथा घटक के नियमों के आधार पर गिरदावरी विवरण सुनिश्चित करें।")
+        "Verify Girdawari records in accordance with the rules of the specific scheme and component for which the application has been submitted.",
+        "आवेदन किए गए योजना तथा घटक के नियमों के आधार पर गिरदावरी विवरण सुनिश्चित करें।")
     </li>
     <li>
         @Lang.Text(
-            "Verify crop information in accordance with the rules of the specific scheme and component, wherever applicable.",
-            "आवेदन किए गए योजना तथा घटक के नियमों के आधार पर फसल विवरण सुनिश्चित करें यदि लागू हो तो।")
+        "Verify crop information in accordance with the rules of the specific scheme and component, wherever applicable.",
+        "आवेदन किए गए योजना तथा घटक के नियमों के आधार पर फसल विवरण सुनिश्चित करें यदि लागू हो तो।")
     </li>
 </ul>
 
 <MudDivider />
+
 @if (_isLoading)
 {
+
     <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="my-7" />
+
 }
 else
 {
     @* ---------- Basic Details Result ---------- *@
     @if (_farmerBasicDetails.Any())
     {
-        
+
         <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Basic Details", "आधारभूत जानकारी")</strong>
         </MudText>
-            
+
         <MudTable Items="_farmerBasicDetails" Hover="true" Dense="true" Bordered="true" Striped="true">
             <HeaderContent>
                 <MudTh>@Lang.Text("UFID", "यु.एफ.आईडी")</MudTh>
@@ -107,23 +115,25 @@ else
                 <MudTd DataLabel="@Lang.Text("Subcaste", "विशेष जनजाति")">@Or(b.SubcasteName)</MudTd>
             </RowTemplate>
         </MudTable>
-       
+
     }
 
     else
     {
+
         <MudAlert Severity="Severity.Info" Class="mt-6">
             @Lang.Text("No Personal Details Available.", "कोई व्यक्तिगत विवरण उपलब्ध नहीं है।")
         </MudAlert>
+
     }
 
     @* ---------- Basic Address Result ---------- *@
     @if (_farmerAddressDetails.Any())
     {
-        
+
         <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Address Details", "पता विवरण")</strong>
         </MudText>
-            
+
         <MudTable Items="_farmerAddressDetails" Hover="true" Dense="true" Bordered="true" Striped="true">
             <HeaderContent>
                 <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
@@ -140,22 +150,24 @@ else
                 <MudTd DataLabel="@Lang.Text("Address", "पता")">@FormatAddress(a)</MudTd>
             </RowTemplate>
         </MudTable>
-       
+
     }
 
     else
     {
+
         <MudAlert Severity="Severity.Info" Class="mt-6">
             @Lang.Text("No Address Details Available.", "कोई पता विवरण उपलब्ध नहीं है।")
         </MudAlert>
+
     }
 
     @* ---------- Bank Details Result ---------- *@
     @if (_farmerBankDetails.Any())
     {
-        
+
         <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Bank Details", "बैंक विवरण")</strong></MudText>
-            
+
         <MudTable Items="_farmerBankDetails" Hover="true" Dense="true" Bordered="true" Striped="true">
             <HeaderContent>
                 <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
@@ -176,26 +188,27 @@ else
                 <MudTd DataLabel="@Lang.Text("State", "राज्य")">@StateLabel(bnk.BankStateName)</MudTd>
             </RowTemplate>
         </MudTable>
-       
+
     }
 
     else
     {
+
         <MudAlert Severity="Severity.Info" Class="mt-6">
             @Lang.Text("No Bank Details Available.", "कोई बैंक विवरण उपलब्ध नहीं है।")
         </MudAlert>
+
     }
- 
 
     @if (_farmerLandDetails.Any())
     {
         @* ---------- Land Details Result ---------- *@
-        
+
         <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Land Details", "भूमि विवरण")</strong>
             @Lang.Text("(The table below displays details only of the Khasra numbers used in the scheme and crop particulars.)",
-"(नीचे तालिका में केवल योजना एवं फसल विवरण में प्रयुक्त किये गए खसरे का विवरण दिखाया जा रहा है।)")
+            "(नीचे तालिका में केवल योजना एवं फसल विवरण में प्रयुक्त किये गए खसरे का विवरण दिखाया जा रहा है।)")
         </MudText>
-            
+
         <MudTable Items="_farmerLandDetails" Hover="true" Dense="true" Bordered="true" Striped="true">
             <HeaderContent>
                 <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
@@ -239,10 +252,11 @@ else
                     <MudTd></MudTd>
                 </FooterContent>
             </MudTable>
-           
+
         }
 
-    else
+
+        else
         {
             <MudAlert Severity="Severity.Info" Class="mt-6">
                 @Lang.Text("No Land Details Available.", "कोई भूमि विवरण उपलब्ध नहीं है।")
@@ -252,10 +266,10 @@ else
         @if (_farmerGirdawariDetails.Any())
         {
             @* ---------- Girdawari Details Result ---------- *@
-            
+
             <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Girdawari Details", "गिरदावरी विवरण")</strong>
             </MudText>
-                
+
             <MudTable Items="@_farmerGirdawariDetails" Hover="true" Dense="true" Bordered="true" Striped="true">
                 <HeaderContent>
                     <MudTh>@Lang.Text("S.No.", "क्रमांक")</MudTh>
@@ -275,14 +289,15 @@ else
                         {
                             "1" => Lang.Text("Rabi", "रबी"),
                             "2" => Lang.Text("Kharif", "खरीफ"),
-                            "3" => Lang.Text("Jaid", "जायद"),
+                            "3" =>
+            Lang.Text("Jaid", "जायद"),
                             _ => "-"
                         })
                     </MudTd>
                     <MudTd DataLabel="@Lang.Text("Crop", "फसल")">@g.SubCropName</MudTd>
                     <MudTd DataLabel="@Lang.Text("Khasra Number", "खसरा क्रमांक")">@g.Khasra_No</MudTd>
                     <MudTd DataLabel="@Lang.Text("Area", "रकबा")">@(decimal.TryParse(g.SubCropArea, out var value) ?
-                                                                                                                                                                                                                                    value.ToString("N2") : "0.00")</MudTd>
+                                                            value.ToString("N2") : "0.00")</MudTd>
                         <MudTd DataLabel="@Lang.Text("Village", "ग्राम")">@g.VillageName</MudTd>
                         <MudTd DataLabel="@Lang.Text("Year", "वर्ष")">@g.CropYear</MudTd>
                     </RowTemplate>
@@ -292,7 +307,7 @@ else
                         <MudTd></MudTd>
                         <MudTd><b>@Lang.Text("Total", "योग")</b></MudTd>
                         <MudTd><b>@(_farmerGirdawariDetails.Sum(x => decimal.TryParse(x.SubCropArea, out var value) ? value :
-                                                                                                                                                                                                                                                                            0m).ToString("N2"))</b>
+                                                                        0m).ToString("N2"))</b>
                         </MudTd>
                         <MudTd></MudTd>
                         <MudTd></MudTd>
@@ -303,6 +318,7 @@ else
                 </MudTable>
             }
 
+
         else
             {
                 <MudAlert Severity="Severity.Info" Class="mt-6">
@@ -310,13 +326,12 @@ else
                 </MudAlert>
             }
 
-
             @if (_farmerSchemeDetails.Any())
             {
                 @* ---------- Scheme Details Result ---------- *@
-            
+
                 <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Scheme and Component Details", "योजना एवं घटक विवरण")</strong></MudText>
-           
+
                 <MudTable Items="@_farmerSchemeDetails" Hover="true" Dense="true" Bordered="true" Striped="true">
                     <HeaderContent>
                         <MudTh>@Lang.Text("S.No.", "क्रमांक")</MudTh>
@@ -358,7 +373,7 @@ else
                         <MudTablePager PageSizeOptions="new[] { 5, 10, 25, 50 }" />
                     </PagerContent>
                 </MudTable>
-           
+
             }
 
             else
@@ -371,10 +386,9 @@ else
             @if (_farmerCropDetails.Any())
             {
                 @* ---------- Crop Details Result ---------- *@
-            
+
                 <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Crop Details", "फसल विवरण")</strong></MudText>
-                
-            
+
                 <MudTable Items="_farmerCropDetails" Hover="true" Dense="true" Bordered="true" Striped="true">
                     <HeaderContent>
                         <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
@@ -410,7 +424,7 @@ else
                         <MudTd></MudTd>
                     </FooterContent>
                 </MudTable>
-           
+
             }
 
             else
@@ -442,7 +456,7 @@ else
 
             </MudStack>
         }
-    
+
 @code {
     private int _searchApplicationId { get; set; }
     private List<FinancialYearDto> _finyears = [];
@@ -455,7 +469,8 @@ else
     private List<NewFarmerApplicationCropDetailsDto> _farmerCropDetails = new();
     private bool _isLoading = true;
     private string _remarks = string.Empty;
-
+    private CurrentUserInfo _currentUser = new("", "", "", 0);
+    private bool IsRheo => _currentUser.UserType == 12;
 
     [Parameter]
     public int ApplicationId { get; set; }
@@ -464,6 +479,7 @@ else
     {
         try
         {
+            _currentUser = await UserContextService.GetCurrentUserAsync();
             await LoadFinancialYearsAsync();
 
             if (ApplicationId > 0)
@@ -476,8 +492,8 @@ else
         catch
         {
             Snackbar.Add(
-                Lang.Text("Failed to load application details.", "आवेदन विवरण लोड करने में विफल।"),
-                Severity.Error);
+            Lang.Text("Failed to load application details.", "आवेदन विवरण लोड करने में विफल।"),
+            Severity.Error);
         }
 
         _isLoading = false; // reached only when no search ran or something failed
@@ -520,8 +536,7 @@ else
 
             var resultLandDetails =
             await FarmersDetailsByApplicationIdApiService.GetFarmersLandDetailsByApplicationIdAsync(_searchApplicationId,
-_finyears.FirstOrDefault()!.Id);
-
+            _finyears.FirstOrDefault()!.Id);
 
             if (resultBasicDetails.IsSuccess && resultBasicDetails.Data is not null && resultBasicDetails.Data.Any())
             {
@@ -547,23 +562,23 @@ _finyears.FirstOrDefault()!.Id);
             if (_farmerLandDetails.Any())
             {
                 var girdawariParams = _farmerLandDetails
-                    .Where(x => !string.IsNullOrWhiteSpace(x.KhasraNo))
-                    .Select(x => new GirdawariSearchParam
-                    {
-                        Village_Code = x.VillageCode!.Value,
-                        Khasra_No = x.KhasraNo!,
-                        Financial_Year = _finyears.FirstOrDefault()?.Id ?? 0
-                    })
-                    .DistinctBy(x => new { x.Village_Code, x.Khasra_No })
-                    .ToList();
+                .Where(x => !string.IsNullOrWhiteSpace(x.KhasraNo))
+                .Select(x => new GirdawariSearchParam
+                {
+                    Village_Code = x.VillageCode!.Value,
+                    Khasra_No = x.KhasraNo!,
+                    Financial_Year = _finyears.FirstOrDefault()?.Id ?? 0
+                })
+                .DistinctBy(x => new { x.Village_Code, x.Khasra_No })
+                .ToList();
 
                 if (girdawariParams.Count > 0)
                 {
                     var resultGirdawariDetails =
-                        await SoilDetailsApiService.GetSoilDetailsBulkAsync(girdawariParams);
+                    await SoilDetailsApiService.GetSoilDetailsBulkAsync(girdawariParams);
 
                     if (resultGirdawariDetails.IsSuccess &&
-                        resultGirdawariDetails.Data is not null)
+                    resultGirdawariDetails.Data is not null)
                     {
                         _farmerGirdawariDetails = resultGirdawariDetails.Data;
                     }
@@ -572,8 +587,8 @@ _finyears.FirstOrDefault()!.Id);
 
             var resultSchemeDetails =
             await
-FarmersDetailsByApplicationIdApiService.GetFarmersSchemeDetailsByApplicationIdAsync(_searchApplicationId,
-_finyears.FirstOrDefault()!.Id);
+            FarmersDetailsByApplicationIdApiService.GetFarmersSchemeDetailsByApplicationIdAsync(_searchApplicationId,
+            _finyears.FirstOrDefault()!.Id);
             {
                 if (resultSchemeDetails.IsSuccess && resultSchemeDetails.Data is not null && resultSchemeDetails.Data.Any())
                 {
@@ -583,7 +598,7 @@ _finyears.FirstOrDefault()!.Id);
 
             var resultCropDetails =
             await FarmersDetailsByApplicationIdApiService.GetFarmersCropDetailsByApplicationIdAsync(_searchApplicationId,
-_finyears.FirstOrDefault()!.Id);
+            _finyears.FirstOrDefault()!.Id);
             {
                 if (resultCropDetails.IsSuccess && resultCropDetails.Data is not null && resultCropDetails.Data.Any())
                 {
@@ -642,24 +657,31 @@ _finyears.FirstOrDefault()!.Id);
         }
 
         bool? confirmed = await DialogService.ShowMessageBoxAsync(
-            Lang.Text("Confirm Approval", "स्वीकृति की पुष्टि करें"),
-            Lang.Text(
-                "Are you sure you want to approve this application?",
-                "क्या आप इस आवेदन को स्वीकृत करना चाहते हैं?"),
-            yesText: Lang.Text("Approve", "स्वीकृत करें"),
-            cancelText: Lang.Text("Cancel", "रद्द करें"));
+        Lang.Text("Confirm Approval", "स्वीकृति की पुष्टि करें"),
+        Lang.Text(
+        "Are you sure you want to approve this application?",
+        "क्या आप इस आवेदन को स्वीकृत करना चाहते हैं?"),
+        yesText: Lang.Text("Approve", "स्वीकृत करें"),
+        cancelText: Lang.Text("Cancel", "रद्द करें"));
 
         if (confirmed == true)
         {
+
             // 1 for approval, 2 for rejection
-            var result =
+            var result = IsRheo
+            ? await ApproveRejectFarmerApplicationByRHEOApiService.
+            ApproveRejectFarmerApplicationByRHEOAsync(_searchApplicationId, 1, _remarks)
+            :
             await ApproveRejectFarmerApplicationByDDHApiService.
-            ApproveRejectFarmerApplicationAsync(_searchApplicationId, 1, _remarks);
+            ApproveRejectFarmerApplicationByDDHAsync(_searchApplicationId, 1, _remarks);
 
             if (result.IsSuccess)
             {
                 Snackbar.Add(Lang.Text("Application approved successfully.", "आवेदन सफलतापूर्वक स्वीकृत किया गया।"), Severity.Success);
-                await HandleApprovalSuccessAsync();
+                if (!IsRheo)
+                {
+                    await HandleApprovalSuccessAsync();
+                }
             }
             else
             {
@@ -671,21 +693,30 @@ _finyears.FirstOrDefault()!.Id);
     private async Task HandleApprovalSuccessAsync()
     {
         var confirmed = await DialogService.ShowMessageBoxAsync(
-            Lang.Text(
-                "Approval Successful",
-                "स्वीकृति सफल"),
+        Lang.Text(
+        "Approval Successful",
+        "स्वीकृति सफल"),
 
-            Lang.Text(
-                "Application has been approved. Do you want to enter the cash/material benefit details?",
-                "आवेदन स्वीकृत कर लिया गया है। क्या आप अनुदान में दी जाने वाली नगद/सामग्री की एंट्री करना चाहते हैं?"),
+        Lang.Text(
+        "Application has been approved. Do you want to enter the cash/material benefit details?",
+        "आवेदन स्वीकृत कर लिया गया है। क्या आप अनुदान में दी जाने वाली नगद/सामग्री की एंट्री करना चाहते हैं?"),
 
-            yesText: Lang.Text("Yes", "हाँ"),
+        yesText: Lang.Text("Yes", "हाँ"),
 
-            cancelText: Lang.Text("No", "नहीं"));
+        cancelText: Lang.Text("No", "नहीं"));
 
         if (confirmed == true)
         {
-           
+            if (!IsRheo)
+            {
+                var financialYear = _finyears.FirstOrDefault()?.Id;
+
+                if (financialYear is not null)
+                {
+                    NavigationManager.NavigateTo(
+                        $"/district/add-farmer-benefit-details/{_searchApplicationId}/{financialYear}");
+                }
+            }
         }
         else
         {
@@ -703,18 +734,20 @@ _finyears.FirstOrDefault()!.Id);
 
         // 1 for approval, 2 for rejection
         bool? confirmed = await DialogService.ShowMessageBoxAsync(
-            Lang.Text("Confirm Rejection", "अस्वीकृति की पुष्टि करें"),
-            Lang.Text(
-                "Are you sure you want to reject this application?",
-                "क्या आप इस आवेदन को अस्वीकृत करना चाहते हैं?"),
-            yesText: Lang.Text("Reject", "अस्वीकृत करें"),
-            cancelText: Lang.Text("Cancel", "रद्द करें"));
+        Lang.Text("Confirm Rejection", "अस्वीकृति की पुष्टि करें"),
+        Lang.Text(
+        "Are you sure you want to reject this application?",
+        "क्या आप इस आवेदन को अस्वीकृत करना चाहते हैं?"),
+        yesText: Lang.Text("Reject", "अस्वीकृत करें"),
+        cancelText: Lang.Text("Cancel", "रद्द करें"));
 
         if (confirmed == true)
         {
-            var result =
-           await ApproveRejectFarmerApplicationByDDHApiService.
-           ApproveRejectFarmerApplicationAsync(_searchApplicationId, 2, _remarks);
+            var result = IsRheo
+            ? await ApproveRejectFarmerApplicationByRHEOApiService.
+            ApproveRejectFarmerApplicationByRHEOAsync(_searchApplicationId, 2, _remarks)
+            : await ApproveRejectFarmerApplicationByDDHApiService.
+            ApproveRejectFarmerApplicationByDDHAsync(_searchApplicationId, 2, _remarks);
 
             if (result.IsSuccess)
             {

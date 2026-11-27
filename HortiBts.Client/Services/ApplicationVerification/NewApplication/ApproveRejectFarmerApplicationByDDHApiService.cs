@@ -6,7 +6,7 @@ namespace HortiBts.Client.Services.ApplicationVerification.NewApplication;
 
 public class ApproveRejectFarmerApplicationByDDHApiService(HttpClient http)
 {
-    public async Task<Result<int>> ApproveRejectFarmerApplicationAsync(int applicationId, int status, string remark)
+    public async Task<Result<int>> ApproveRejectFarmerApplicationByDDHAsync(int applicationId, int status, string remark)
     {
         try
         {

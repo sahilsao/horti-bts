@@ -12,14 +12,14 @@ namespace HortiBts.Api.Controllers.ApplicationVerification
         [EndpointSummary("Approve or reject a farmer application by DDH`")]
         [EndpointDescription("approves or rejects a farmer application by DDH based on the provided application ID, remark, status, IP address, and user ID.")]
 
-        public async Task<IActionResult> ApproveReject([FromBody] ApproveRejectNewFarmerApplicationRequestDto request)
+        public async Task<IActionResult> ApproveRejectByDDH([FromBody] ApproveRejectNewFarmerApplicationRequestDto request)
         {
             try
             {
                 var userId = User.Identity?.Name ?? "0";
                 var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-                var result = await repository.ApproveRejectFarmerApplicationAsync(
+                var result = await repository.ApproveRejectFarmerApplicationByDDHAsync(
                     request.ApplicationId,
                     request.Status,
                     request.Remark,
