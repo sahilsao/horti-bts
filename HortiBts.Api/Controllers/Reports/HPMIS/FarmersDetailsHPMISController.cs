@@ -8,7 +8,7 @@ namespace HortiBts.Api.Controllers.Farmers
     [ApiController]
     public class FarmersDetailsHPMISController(IFarmersDetailsHPMISRepository farmersDetailsHPMISRepository, ILogger<FarmersDetailsHPMISController> logger) : ControllerBase
     {
-        [HttpGet("get-basic-details")]
+        [HttpGet("basic-details")]
         [EndpointSummary("Get farmer basic details")]
         [EndpointDescription("Retrieves the basic details of a farmer using their Application ID.")]
         public async Task<IActionResult> GetFarmersBasicDetails([FromQuery] string applicationId)
@@ -29,7 +29,7 @@ namespace HortiBts.Api.Controllers.Farmers
             }
         }
 
-        [HttpGet("get-application-details")]
+        [HttpGet("application-details")]
         [EndpointSummary("Get farmer application details")]
         [EndpointDescription("Retrieves the application details of a farmer using their Unique Application ID.")]
         public async Task<IActionResult> GetFarmersApplicationDetails([FromQuery] string applicationId)
@@ -51,7 +51,7 @@ namespace HortiBts.Api.Controllers.Farmers
         }
 
 
-        [HttpGet("get-land-details")]
+        [HttpGet("land-details")]
         [EndpointSummary("Get farmer land details")]
         [EndpointDescription("Retrieves the land details of a farmer using their Unique Application ID.")]
         public async Task<IActionResult> GetFarmersLandDetails([FromQuery] string applicationId)
@@ -72,7 +72,7 @@ namespace HortiBts.Api.Controllers.Farmers
             }
         }
 
-        [HttpGet("get-crop-details")]
+        [HttpGet("crop-details")]
         [EndpointSummary("Get farmer crop details")]
         [EndpointDescription("Retrieves the crop details of a farmer using their Unique Application ID.")]
         public async Task<IActionResult> GetFarmersCropDetails([FromQuery] string applicationId)
@@ -93,7 +93,7 @@ namespace HortiBts.Api.Controllers.Farmers
             }
         }
 
-        [HttpGet("get-market-linkage-details")]
+        [HttpGet("market-linkage-details")]
         [EndpointSummary("Get farmer market linkage details")]
         [EndpointDescription("Retrieves the market linkage details of a farmer using their Unique Application ID.")]
         public async Task<IActionResult> GetFarmersMarketLinkageDetails([FromQuery] string applicationId)
@@ -114,7 +114,7 @@ namespace HortiBts.Api.Controllers.Farmers
             }
         }
 
-        [HttpGet("get-scheme-details")]
+        [HttpGet("scheme-details")]
         [EndpointSummary("Get farmer scheme details")]
         [EndpointDescription("Retrieves the scheme details of a farmer using their Unique Application ID.")]
         public async Task<IActionResult> GetFarmersSchemeDetails([FromQuery] string applicationId)

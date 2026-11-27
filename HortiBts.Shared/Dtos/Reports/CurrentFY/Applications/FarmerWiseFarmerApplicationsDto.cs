@@ -42,4 +42,7 @@ public class FarmerWiseFarmerApplicationsDto
     public string? TotalLandKhasra { get; set; }
 
     public decimal? TotalLandArea { get; set; }
+    public int? Status { get; set; }
+    public int? RHEOApprovalStatus { get; set; }
+    public int? DDHApprovalStatus { get; set; }
 }

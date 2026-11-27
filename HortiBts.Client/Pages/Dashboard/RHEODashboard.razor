@@ -1,5 +1,4 @@
-﻿
-@page "/rheo/dashboard"
+﻿@page "/rheo/dashboard"
 
 @using HortiBts.Client.Services.Auth
 @using HortiBts.Client.Services.Dashboard.RHEO
@@ -7,6 +6,15 @@
 @using HortiBts.Shared.Dtos.Dashboard.RHEO
 @using HortiBts.Shared.Dtos.FinancialYear
 @using ApexCharts
+@using Chart = ApexCharts.Chart
+@using Toolbar = ApexCharts.Toolbar
+@using Stroke = ApexCharts.Stroke
+@using Markers = ApexCharts.Markers
+@using DataLabels = ApexCharts.DataLabels
+@using Legend = ApexCharts.Legend
+@using PlotOptions = ApexCharts.PlotOptions
+@using PlotOptionsBar = ApexCharts.PlotOptionsBar
+@using Curve = ApexCharts.Curve
 
 @attribute [Authorize(Roles = "RHEO")]
 
@@ -20,9 +28,7 @@
 <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4" Wrap="Wrap.Wrap">
 
     <MudText Typo="Typo.h5" Class="d-flex align-center gap-2">
-        <MudIcon Icon="@Icons.Material.Filled.Badge"
-                 Color="Color.Primary"
-                 Size="Size.Large" />
+        <MudIcon Icon="@Icons.Material.Filled.Badge" Color="MudBlazor.Color.Primary" Size="MudBlazor.Size.Large" />
 
         @Lang.Text("RHEO - Horticulture Farmer Dashboard",
                    "आर.ई.एच.ओ - उद्यानिकी कृषक डैशबोर्ड")
@@ -30,12 +36,8 @@
 
     <MudSpacer />
 
-    <MudSelect T="int?"
-               Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
-               @bind-Value="_selectedFinancialYear"
-               Variant="Variant.Outlined"
-               FitContent="true"
-               Required="true">
+    <MudSelect T="int?" Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
+               @bind-Value="_selectedFinancialYear" Variant="Variant.Outlined" FitContent="true" Required="true">
 
         @foreach (var f in _finyears)
         {
@@ -45,11 +47,8 @@
         }
     </MudSelect>
 
-    <MudButton Variant="Variant.Filled"
-               Color="Color.Primary"
-               StartIcon="@Icons.Material.Filled.Refresh"
-               Disabled="_isLoading"
-               OnClick="Refresh">
+    <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Primary" StartIcon="@Icons.Material.Filled.Refresh"
+               Disabled="_isLoading" OnClick="Refresh">
 
         @Lang.Text("Refresh", "रिफ्रेश")
     </MudButton>
@@ -58,64 +57,40 @@
 
 @if (_isLoading)
 {
-    <MudProgressLinear Indeterminate="true"
-                       Color="Color.Primary"
-                       Class="mb-3" />
+    <MudProgressLinear Indeterminate="true" Color="MudBlazor.Color.Primary" Class="mb-3" />
 }
 
 @* Quick Links *@
 
-<MudPaper Elevation="1"
-          Outlined="true"
-          Class="pa-4 rounded-lg mb-4">
+<MudPaper Elevation="1" Outlined="true" Class="pa-4 rounded-lg mb-4">
 
     <MudText Typo="Typo.h6" Class="mb-3 d-flex align-center gap-2">
-        <MudIcon Icon="@Icons.Material.Filled.Dashboard"
-                 Color="Color.Primary" />
+        <MudIcon Icon="@Icons.Material.Filled.Dashboard" Color="MudBlazor.Color.Primary" />
 
         @Lang.Text("Quick Links", "त्वरित लिंक")
     </MudText>
 
     <MudDivider Class="mb-3" />
 
-    <MudStack Row="true"
-              Spacing="2"
-              AlignItems="AlignItems.Center"
-              Wrap="Wrap.Wrap">
+    <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
 
-        <MudChip T="string"
-                 Href="/public/application-form"
-                 Size="Size.Large"
-                 Icon="@Icons.Material.Filled.PersonAdd"
-                 Color="Color.Tertiary"
-                 Variant="Variant.Filled">
+        <MudChip T="string" Href="/public/application-form" Size="MudBlazor.Size.Large"
+                 Icon="@Icons.Material.Filled.PersonAdd" Color="MudBlazor.Color.Tertiary" Variant="Variant.Filled">
             @Lang.Text("New Registration", "नया पंजीयन")
         </MudChip>
 
-        <MudChip T="string"
-                 Href="/rheo/backlog-entry"
-                 Size="Size.Large"
-                 Icon="@Icons.Material.Filled.PersonAdd"
-                 Color="Color.Primary"
-                 Variant="Variant.Filled">
+        <MudChip T="string" Href="/rheo/backlog-entry" Size="MudBlazor.Size.Large"
+                 Icon="@Icons.Material.Filled.PersonAdd" Color="MudBlazor.Color.Primary" Variant="Variant.Filled">
             @Lang.Text("Backlog Registration", "बैकलॉग पंजीयन")
         </MudChip>
 
-        <MudChip T="string"
-                 Href="/hortireport/farmer-wise-new-application-report"
-                 Size="Size.Large"
-                 Icon="@Icons.Material.Filled.ListAlt"
-                 Color="Color.Secondary"
-                 Variant="Variant.Filled">
+        <MudChip T="string" Href="/reports/applications/current/farmerwise-farmer-applications-list" Size="MudBlazor.Size.Large"
+                 Icon="@Icons.Material.Filled.ListAlt" Color="MudBlazor.Color.Secondary" Variant="Variant.Filled">
             @Lang.Text("Farmer Applications", "कृषक आवेदन")
         </MudChip>
 
-        <MudChip T="string"
-                 Href="/rheo/farmer-application-list"
-                 Size="Size.Large"
-                 Icon="@Icons.Material.Filled.CheckCircle"
-                 Color="Color.Success"
-                 Variant="Variant.Filled">
+        <MudChip T="string" Href="/rheo/farmer-application-list" Size="MudBlazor.Size.Large"
+                 Icon="@Icons.Material.Filled.CheckCircle" Color="MudBlazor.Color.Success" Variant="Variant.Filled">
             @Lang.Text("Verify Application", "आवेदन सत्यापन")
         </MudChip>
 
@@ -131,20 +106,19 @@
             <MudCardContent Class="pa-4">
                 <MudStack Row="true" AlignItems="AlignItems.Center">
                     <MudStack Spacing="1">
-                        <MudText Typo="Typo.h4" Color="Color.Tertiary">
+                        <MudText Typo="Typo.h4" Color="MudBlazor.Color.Tertiary">
                             @_applicationRegistrationStatus.Total
                         </MudText>
 
-                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                        <MudText Typo="Typo.body2" Color="MudBlazor.Color.Secondary">
                             @Lang.Text("Total Applications", "कुल आवेदन")
                         </MudText>
                     </MudStack>
 
                     <MudSpacer />
 
-                    <MudIcon Icon="@Icons.Material.Filled.Description"
-                             Color="Color.Tertiary"
-                             Size="Size.Large" />
+                    <MudIcon Icon="@Icons.Material.Filled.Description" Color="MudBlazor.Color.Tertiary"
+                             Size="MudBlazor.Size.Large" />
                 </MudStack>
             </MudCardContent>
         </MudCard>
@@ -155,20 +129,19 @@
             <MudCardContent Class="pa-4">
                 <MudStack Row="true" AlignItems="AlignItems.Center">
                     <MudStack Spacing="1">
-                        <MudText Typo="Typo.h4" Color="Color.Success">
+                        <MudText Typo="Typo.h4" Color="MudBlazor.Color.Success">
                             @_applicationRegistrationStatus.Approved
                         </MudText>
 
-                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                        <MudText Typo="Typo.body2" Color="MudBlazor.Color.Secondary">
                             @Lang.Text("Approved", "स्वीकृत")
                         </MudText>
                     </MudStack>
 
                     <MudSpacer />
 
-                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle"
-                             Color="Color.Success"
-                             Size="Size.Large" />
+                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="MudBlazor.Color.Success"
+                             Size="MudBlazor.Size.Large" />
                 </MudStack>
             </MudCardContent>
         </MudCard>
@@ -179,20 +152,19 @@
             <MudCardContent Class="pa-4">
                 <MudStack Row="true" AlignItems="AlignItems.Center">
                     <MudStack Spacing="1">
-                        <MudText Typo="Typo.h4" Color="Color.Warning">
+                        <MudText Typo="Typo.h4" Color="MudBlazor.Color.Warning">
                             @_applicationRegistrationStatus.Pending
                         </MudText>
 
-                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                        <MudText Typo="Typo.body2" Color="MudBlazor.Color.Secondary">
                             @Lang.Text("Pending", "लंबित")
                         </MudText>
                     </MudStack>
 
                     <MudSpacer />
 
-                    <MudIcon Icon="@Icons.Material.Filled.PendingActions"
-                             Color="Color.Warning"
-                             Size="Size.Large" />
+                    <MudIcon Icon="@Icons.Material.Filled.PendingActions" Color="MudBlazor.Color.Warning"
+                             Size="MudBlazor.Size.Large" />
                 </MudStack>
             </MudCardContent>
         </MudCard>
@@ -203,20 +175,19 @@
             <MudCardContent Class="pa-4">
                 <MudStack Row="true" AlignItems="AlignItems.Center">
                     <MudStack Spacing="1">
-                        <MudText Typo="Typo.h4" Color="Color.Error">
+                        <MudText Typo="Typo.h4" Color="MudBlazor.Color.Error">
                             @_applicationRegistrationStatus.Rejected
                         </MudText>
 
-                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                        <MudText Typo="Typo.body2" Color="MudBlazor.Color.Secondary">
                             @Lang.Text("Rejected", "निरस्त")
                         </MudText>
                     </MudStack>
 
                     <MudSpacer />
 
-                    <MudIcon Icon="@Icons.Material.Filled.Cancel"
-                             Color="Color.Error"
-                             Size="Size.Large" />
+                    <MudIcon Icon="@Icons.Material.Filled.Cancel" Color="MudBlazor.Color.Error"
+                             Size="MudBlazor.Size.Large" />
                 </MudStack>
             </MudCardContent>
         </MudCard>
@@ -227,10 +198,8 @@
 @* Monthly Registration Trend *@
 
 <MudGrid Spacing="3" Class="mb-4">
-
-    <MudItem xs="12">
+    <MudItem xs="12" md="6">
         <MudCard Outlined="true" Class="rounded-lg">
-
             <MudCardHeader>
                 <CardHeaderContent>
                     <MudText Typo="Typo.h6">
@@ -242,25 +211,24 @@
 
             <MudCardContent Class="pa-4">
 
-                @if (_applicationRegistrationTrend.Count > 0)
+                @if (_isLoading)
                 {
-                    <ApexChart TItem="ApplicationRegistrationTrendDto"
-                               @key="_chartRenderKey"
-                               Options="_trendApexOptions"
+                    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="300px" Animation="Animation.Wave" />
+                }
+                else if (_applicationRegistrationTrend.Count > 0)
+                {
+                    <ApexChart TItem="ApplicationRegistrationTrendDto" @key="_chartRenderKey" Options="_trendApexOptions"
                                Height="300">
 
-                        <ApexPointSeries TItem="ApplicationRegistrationTrendDto"
-                                         Items="_applicationRegistrationTrend"
-                                         Name="@Lang.Text("Registrations", "पंजीयन")"
-                                         SeriesType="SeriesType.Line"
-                                         XValue="x => x.Month"
+                        <ApexPointSeries TItem="ApplicationRegistrationTrendDto" Items="_applicationRegistrationTrend"
+                                         Name="@Lang.Text("Registrations", "पंजीयन")" SeriesType="SeriesType.Line" XValue="x => x.Month"
                                          YValue="x => x.Count" />
 
                     </ApexChart>
                 }
                 else
                 {
-                    <MudText Color="Color.Secondary" Align="Align.Center">
+                    <MudText Color="MudBlazor.Color.Secondary" Align="MudBlazor.Align.Center">
                         @Lang.Text("No registration data available.",
                                    "पंजीयन का कोई डेटा उपलब्ध नहीं है।")
                     </MudText>
@@ -270,14 +238,10 @@
         </MudCard>
     </MudItem>
 
-</MudGrid>
-
-@* Application Status and Category *@
-
-<MudGrid Spacing="3" Class="mb-4">
+    @* Application Status and Category *@
 
     <MudItem xs="12" md="6">
-        <MudCard Outlined="true" Class="rounded-lg h-100">
+        <MudCard Outlined="true" Class="rounded-lg">
 
             <MudCardHeader>
                 <CardHeaderContent>
@@ -289,27 +253,23 @@
 
             <MudCardContent Class="pa-4">
 
-                @if (_statusChartData.Any(x => x.Value > 0))
+                @if (_isLoading)
                 {
-                    <ApexChart TItem="DashboardChartPoint"
-                               @key="_chartRenderKey"
-                               Options="_statusApexOptions"
-                               Height="300">
+                    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="300px" Animation="Animation.Wave" />
+                }
+                else if (_statusChartData.Any(x => x.Value > 0))
+                {
+                    <ApexChart TItem="DashboardChartPoint" @key="_chartRenderKey" Options="_statusApexOptions" Height="300">
 
-                        <ApexPointSeries TItem="DashboardChartPoint"
-                                         Items="_statusChartData"
-                                         Name="@Lang.Text("Applications", "आवेदन")"
-                                         SeriesType="SeriesType.Donut"
-                                         XValue="x => x.Label"
-                                         YAggregate="x => x.Sum(y => y.Value)"
-                                         OrderByDescending="x => x.Y"
-                                         ShowDataLabels />
+                        <ApexPointSeries TItem="DashboardChartPoint" Items="_statusChartData"
+                                         Name="@Lang.Text("Applications", "आवेदन")" SeriesType="SeriesType.Donut" XValue="x => x.Label"
+                                         YAggregate="x => (decimal)x.Sum(y => y.Value)" OrderByDescending="x => x.Y" ShowDataLabels />
 
                     </ApexChart>
                 }
                 else
                 {
-                    <MudText Color="Color.Secondary" Align="Align.Center">
+                    <MudText Color="MudBlazor.Color.Secondary" Align="MudBlazor.Align.Center">
                         @Lang.Text("No application status data available.",
                                    "आवेदन स्थिति का कोई डेटा उपलब्ध नहीं है।")
                     </MudText>
@@ -320,7 +280,7 @@
     </MudItem>
 
     <MudItem xs="12" md="6">
-        <MudCard Outlined="true" Class="rounded-lg h-100">
+        <MudCard Outlined="true" Class="rounded-lg">
 
             <MudCardHeader>
                 <CardHeaderContent>
@@ -332,27 +292,25 @@
 
             <MudCardContent Class="pa-4">
 
-                @if (_applicationCategories.Count > 0)
+                @if (_isLoading)
                 {
-                    <ApexChart TItem="ApplicationCategoryDto"
-                               @key="_chartRenderKey"
-                               Options="_categoryApexOptions"
+                    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="300px" Animation="Animation.Wave" />
+                }
+                else if (_applicationCategories.Count > 0)
+                {
+                    <ApexChart TItem="ApplicationCategoryDto" @key="_chartRenderKey" Options="_categoryApexOptions"
                                Height="300">
 
-                        <ApexPointSeries TItem="ApplicationCategoryDto"
-                                         Items="_applicationCategories"
-                                         Name="@Lang.Text("Applications", "आवेदन")"
-                                         SeriesType="SeriesType.Donut"
-                                         XValue="x => x.Category"
-                                         YAggregate="x => x.Sum(y => y.Count)"
-                                         OrderByDescending="x => x.Y"
+                        <ApexPointSeries TItem="ApplicationCategoryDto" Items="_applicationCategories"
+                                         Name="@Lang.Text("Applications", "आवेदन")" SeriesType="SeriesType.Donut"
+                                         XValue="x => x.Category" YAggregate="x => x.Sum(y => y.Count)" OrderByDescending="x => x.Y"
                                          ShowDataLabels />
 
                     </ApexChart>
                 }
                 else
                 {
-                    <MudText Color="Color.Secondary" Align="Align.Center">
+                    <MudText Color="MudBlazor.Color.Secondary" Align="MudBlazor.Align.Center">
                         @Lang.Text("No category data available.",
                                    "श्रेणी का कोई डेटा उपलब्ध नहीं है।")
                     </MudText>
@@ -362,11 +320,9 @@
         </MudCard>
     </MudItem>
 
-</MudGrid>
 
-@* Applications by Scheme *@
+    @* Applications by Scheme *@
 
-<MudGrid Spacing="3">
 
     <MudItem xs="12" md="6">
 
@@ -382,27 +338,24 @@
 
             <MudCardContent Class="pa-4">
 
-                @if (_applicationSchemes.Count > 0)
+                @if (_isLoading)
                 {
-                    <ApexChart TItem="ApplicationSchemeDto"
-                               @key="_chartRenderKey"
-                               Options="_schemeApexOptions"
-                               Height="350">
+                    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="300px" Animation="Animation.Wave" />
+                }
+                else if (_applicationSchemes.Count > 0)
+                {
+                    <ApexChart TItem="ApplicationSchemeDto" @key="_chartRenderKey" Options="_schemeApexOptions"
+                               Height="300">
 
-                        <ApexPointSeries TItem="ApplicationSchemeDto"
-                                         Items="_applicationSchemes"
-                                         Name="@Lang.Text("Applications", "आवेदन")"
-                                         SeriesType="SeriesType.Bar"
-                                         XValue="x => x.SchemeName"
-                                         YValue="x => x.Count"
-                                         OrderByDescending="x => x.Y"
-                                         ShowDataLabels />
+                        <ApexPointSeries TItem="ApplicationSchemeDto" Items="_applicationSchemes"
+                                         Name="@Lang.Text("Applications", "आवेदन")" SeriesType="SeriesType.Bar"
+                                         XValue="x => x.SchemeName" YValue="x => x.Count" OrderByDescending="x => x.Y" ShowDataLabels />
 
                     </ApexChart>
                 }
                 else
                 {
-                    <MudText Color="Color.Secondary" Align="Align.Center">
+                    <MudText Color="MudBlazor.Color.Secondary" Align="MudBlazor.Align.Center">
                         @Lang.Text("No scheme data available.",
                                    "योजना का कोई डेटा उपलब्ध नहीं है।")
                     </MudText>
@@ -414,7 +367,78 @@
     </MudItem>
 
 </MudGrid>
+<MudCard Outlined="true" Class="rounded-lg">
+    <MudCardContent Class="pa-4">
 
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-4">
+            <MudText Typo="Typo.h6">
+                @Lang.Text("Recent Applications", "हाल के आवेदन")
+            </MudText>
+
+            <MudButton Variant="Variant.Text" Color="MudBlazor.Color.Primary" StartIcon="@Icons.Material.Filled.Refresh"
+                       OnClick="LoadRecentApplicationsAsync">
+                @Lang.Text("Refresh", "रिफ्रेश")
+            </MudButton>
+        </MudStack>
+
+        @if (_recentApplicationsLoading)
+        {
+            <MudProgressLinear Indeterminate="true" Color="MudBlazor.Color.Primary" />
+        }
+        else
+        {
+            <MudTable Items="_recentApplications" Dense="true" Hover="true" Striped="true" Elevation="0"
+                      Breakpoint="Breakpoint.Sm" Loading="_recentApplicationsLoading">
+
+                <HeaderContent>
+                    <MudTh>@Lang.Text("Application ID", "आवेदन क्रमांक")</MudTh>
+                    <MudTh>@Lang.Text("Farmer", "किसान")</MudTh>
+                    <MudTh>@Lang.Text("Village", "ग्राम")</MudTh>
+                    <MudTh>@Lang.Text("Scheme", "योजना")</MudTh>
+                    <MudTh>@Lang.Text("Date", "दिनांक")</MudTh>
+                    <MudTh>@Lang.Text("Status", "स्थिति")</MudTh>
+                </HeaderContent>
+
+                <RowTemplate>
+                    <MudTd DataLabel="Application ID">
+                        @context.ApplicationId
+                    </MudTd>
+
+                    <MudTd DataLabel="Farmer">
+                        @context.FarmerName
+                    </MudTd>
+
+                    <MudTd DataLabel="Village">
+                        @context.VillageName
+                    </MudTd>
+
+                    <MudTd DataLabel="Scheme">
+                        @context.SchemeName
+                    </MudTd>
+
+                    <MudTd DataLabel="Date">
+                        @context.CreatedAt.ToString("dd/MM/yyyy")
+                    </MudTd>
+
+                    <MudTd DataLabel="Status">
+                        <MudChip T="string" Size="MudBlazor.Size.Small" Variant="Variant.Filled"
+                                 Color="@GetStatusColor(context.Status)">
+                            @GetStatusText(context.Status)
+                        </MudChip>
+                    </MudTd>
+                </RowTemplate>
+
+                <NoRecordsContent>
+                    <MudText Class="pa-4 text-center mud-text-secondary">
+                        @Lang.Text("No recent applications found",
+                                   "हाल के कोई आवेदन नहीं मिले")
+                    </MudText>
+                </NoRecordsContent>
+
+            </MudTable>
+        }
+    </MudCardContent>
+</MudCard>
 @code {
 
     private List<FinancialYearDto> _finyears = [];
@@ -422,7 +446,9 @@
 
     private CurrentUserInfo _currentUser = new("", "", "", 0);
 
-    private bool _isLoading;
+    private bool _isLoading = true;
+    private bool _recentApplicationsLoading = true;
+
     private int _chartRenderKey;
 
     // API data
@@ -434,6 +460,7 @@
     private List<ApplicationCategoryDto> _applicationCategories = [];
 
     private List<ApplicationSchemeDto> _applicationSchemes = [];
+    private List<RecentApplicationDto> _recentApplications = [];
 
     // Status chart data
 
@@ -454,7 +481,7 @@
             Toolbar = new Toolbar
             {
                 Show = false
-            }
+            },
         },
         Stroke = new Stroke
         {
@@ -486,7 +513,8 @@
         },
         Legend = new Legend
         {
-            Show = true
+            Show = true,
+            Position = LegendPosition.Bottom
         }
     };
 
@@ -505,7 +533,8 @@
         },
         Legend = new Legend
         {
-            Show = true
+            Show = true,
+            Position = LegendPosition.Bottom
         }
     };
 
@@ -528,10 +557,6 @@
         DataLabels = new DataLabels
         {
             Enabled = true
-        },
-        Legend = new Legend
-        {
-            Show = false
         }
     };
 
@@ -570,9 +595,12 @@
 
     private async Task LoadDashboardAsync()
     {
-        if (!_selectedFinancialYear.HasValue || _isLoading)
+        if (!_selectedFinancialYear.HasValue)
+        {
+            _isLoading = false; // nothing to load, stop showing loaders
             return;
-
+        }
+        
         _isLoading = true;
 
         // Clear old chart data before loading the selected year.
@@ -596,6 +624,8 @@
             // Re-render charts with the newly loaded data.
 
             _chartRenderKey++;
+
+            await LoadRecentApplicationsAsync();
         }
         finally
         {
@@ -708,5 +738,57 @@
                           "योजनावार आवेदन लोड करने में विफल।"),
                 Severity.Warning);
         }
+    }
+
+    private async Task LoadRecentApplicationsAsync()
+    {
+        if (_selectedFinancialYear is null)
+            return;
+
+        try
+        {
+            _recentApplicationsLoading = true;
+
+            var officerCode = int.TryParse(_currentUser.UserId, out var id)
+                ? id
+                : (int?)null;
+
+            var response = await DashboardService.GetRecentApplicationsAsync(
+                financialYear: _selectedFinancialYear.Value,
+                officerCode: officerCode);
+
+            if (response.IsSuccess)
+                _recentApplications = response.Data ?? [];
+            else
+                _recentApplications = [];
+        }
+        catch
+        {
+            _recentApplications = [];
+        }
+        finally
+        {
+            _recentApplicationsLoading = false;
+        }
+    }
+
+    private MudBlazor.Color GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "Approved" => MudBlazor.Color.Success,
+            "Rejected" => MudBlazor.Color.Error,
+            _ => MudBlazor.Color.Warning
+        };
+    }
+
+    private string GetStatusText(string status)
+    {
+        return status switch
+        {
+            "Approved" => Lang.Text("Approved", "स्वीकृत"),
+            "Rejected" => Lang.Text("Rejected", "अस्वीकृत"),
+            _ => Lang.Text("Pending", "लंबित")
+        };
     }
 }

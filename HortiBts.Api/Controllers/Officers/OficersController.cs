@@ -9,7 +9,7 @@ namespace HortiBts.Api.Controllers.Officers
     [ApiController]
     public class OfficersController(IOfficersRepository officersRepository, IHttpContextAccessor httpContextAccessor, ILogger<OfficersController> logger) : ControllerBase
     {
-        [HttpGet("get-all-dept-officers")]
+        [HttpGet("all-dept-officers")]
         [EndpointSummary("Get all department officers from state")]
         [EndpointDescription("Retrieves the list of all department officers of the state available in the system.")]
         public async Task<IActionResult> GetAllDepartmentOfficersList([FromQuery] int departmentCode)
@@ -30,7 +30,7 @@ namespace HortiBts.Api.Controllers.Officers
             }
         }
 
-        [HttpGet("get-all-rheo-officers")]
+        [HttpGet("all-rheo-officers")]
         [EndpointSummary("Get all rheo officers from state")]
         [EndpointDescription("Retrieves the list of all rheo officers of the state available in the system.")]
         public async Task<IActionResult> GetAllRheoOfficersList([FromQuery] int departmentCode)
@@ -51,7 +51,7 @@ namespace HortiBts.Api.Controllers.Officers
             }
         }
 
-        [HttpGet("get-rheo-officers-from-district")]
+        [HttpGet("rheo-officers-from-district")]
         [EndpointSummary("Get all rheo officers from district")]
         [EndpointDescription("Retrieves the list of all rheo officers of the district available in the system.")]
         public async Task<IActionResult> GetRheoOfficersListFromDistrictCode([FromQuery] int departmentCode, [FromQuery] int districtCode)
@@ -72,7 +72,7 @@ namespace HortiBts.Api.Controllers.Officers
             }
         }
 
-        [HttpGet("get-rheo-officers-from-sub-district")]
+        [HttpGet("rheo-officers-from-sub-district")]
         [EndpointSummary("Get all rheo officers from sub-district")]
         [EndpointDescription("Retrieves the list of all rheo officers of the sub-district of the district available in the system.")]
         public async Task<IActionResult> GetRheoOfficersListFromSubDistrictCode([FromQuery] int departmentCode, [FromQuery] int subDistrictCode)
@@ -93,7 +93,7 @@ namespace HortiBts.Api.Controllers.Officers
             }
         }
 
-        [HttpGet("get-rheo-officers-from-village")]
+        [HttpGet("rheo-officers-from-village")]
         [EndpointSummary("Get all rheo officers from village")]
         [EndpointDescription("Retrieves the list of all rheo officers of the village of the sub-district available in the system.")]
         public async Task<IActionResult> GetRheoOfficersListFromVillageCode([FromQuery] int departmentCode, [FromQuery] int villageCode)
@@ -114,7 +114,7 @@ namespace HortiBts.Api.Controllers.Officers
             }
         }
 
-        [HttpGet("get-rheo-officer-mapped-villages")]
+        [HttpGet("rheo-officer-mapped-villages")]
         [EndpointSummary("Get all mapped villages of rheo officer")]
         [EndpointDescription("Retrieves the list of all mapped villages of rheo officer available in the system.")]
         public async Task<IActionResult> GetRheoOfficerMappedVillages([FromQuery] int departmentCode, [FromQuery] int officerCode)
@@ -135,7 +135,7 @@ namespace HortiBts.Api.Controllers.Officers
             }
         }
 
-        [HttpGet("get-rheo-officer-previously-available-villages")]
+        [HttpGet("rheo-officer-previously-available-villages")]
         [EndpointSummary("Get all previously available villages of rheo officer")]
         [EndpointDescription("Retrieves the list of all  previously available villages of rheo officer available in the system.")]
         public async Task<IActionResult> GetRheoOfficerPreviousAvailableVillages([FromQuery] int officerCode, [FromQuery] int flag)
@@ -156,7 +156,7 @@ namespace HortiBts.Api.Controllers.Officers
             }
         }
 
-        [HttpGet("get-rheo-officer-list-for-charge-transfer")]
+        [HttpGet("rheo-officer-list-for-charge-transfer")]
         [EndpointSummary("Get all rheo officer available for charge transfer")]
         [EndpointDescription("Retrieves the list of all rheo officer available for charge transfer in the system.")]
         public async Task<IActionResult> GetRheoOfficersListForChargeTranser([FromQuery] int departmentCode, [FromQuery] int districtCode)

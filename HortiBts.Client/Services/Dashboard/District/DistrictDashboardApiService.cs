@@ -8,7 +8,7 @@ public class DistrictDashboardApiService(HttpClient http)
     {
         try
         {
-            var response = await http.GetAsync($"api/dashboard/district/get-tot-rheo-count?districtCode={districtCode}");
+            var response = await http.GetAsync($"api/dashboard/district/tot-rheo-count?districtCode={districtCode}");
             return await ApiResultHelper.ReadResultAsync<List<DistrictDashboardCountDto>>(response);
         }
         catch (Exception ex)
@@ -21,7 +21,7 @@ public class DistrictDashboardApiService(HttpClient http)
     {
         try
         {
-            var response = await http.GetAsync($"api/dashboard/district/get-tot-reg-farmers-count?districtCode={districtCode}");
+            var response = await http.GetAsync($"api/dashboard/district/tot-reg-farmers-count?districtCode={districtCode}");
             return await ApiResultHelper.ReadResultAsync<List<DistrictDashboardCountDto>>(response);
         }
         catch (Exception ex)
@@ -34,7 +34,7 @@ public class DistrictDashboardApiService(HttpClient http)
     {
         try
         {
-            var response = await http.GetAsync($"api/dashboard/district/get-tot-reg-backlog-farmers-count?finYear={Uri.EscapeDataString(finYear)}&districtCode={districtCode}");
+            var response = await http.GetAsync($"api/dashboard/district/tot-reg-backlog-farmers-count?finYear={Uri.EscapeDataString(finYear)}&districtCode={districtCode}");
             return await ApiResultHelper.ReadResultAsync<List<DistrictDashboardCountDto>>(response);
         }
         catch (Exception ex)
@@ -48,7 +48,7 @@ public class DistrictDashboardApiService(HttpClient http)
         try
         {
             var response =
-                await http.GetAsync($"api/dashboard/district/get-application-dashboard" +
+                await http.GetAsync($"api/dashboard/district/application-dashboard" +
                 $"?finYear={Uri.EscapeDataString(finYear)}&districtCode={districtCode}");
             return await ApiResultHelper.ReadResultAsync<List<DistrictApplicationDashboardDto>>(response);
         }

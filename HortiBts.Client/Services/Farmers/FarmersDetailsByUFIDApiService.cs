@@ -9,7 +9,7 @@ namespace HortiBts.Client.Services.Farmers
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details-by-ufid/get-basic-details?UFID={Uri.EscapeDataString(UFID)}");
+                var response = await http.GetAsync($"api/farmer-details-by-ufid/basic-details?UFID={Uri.EscapeDataString(UFID)}");
                 return await ApiResultHelper.ReadResultAsync<List<FarmerBasicDetailsDto>>(response);
             }
             catch (Exception ex)
@@ -22,7 +22,7 @@ namespace HortiBts.Client.Services.Farmers
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details-by-ufid/get-address-details?UFID={Uri.EscapeDataString(UFID)}");
+                var response = await http.GetAsync($"api/farmer-details-by-ufid/address-details?UFID={Uri.EscapeDataString(UFID)}");
                 return await ApiResultHelper.ReadResultAsync<List<FarmerAddressDetailsDto>>(response);
             }
             catch (Exception ex)
@@ -35,7 +35,7 @@ namespace HortiBts.Client.Services.Farmers
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details-by-ufid/get-bank-details?UFID={Uri.EscapeDataString(UFID)}");
+                var response = await http.GetAsync($"api/farmer-details-by-ufid/bank-details?UFID={Uri.EscapeDataString(UFID)}");
                 return await ApiResultHelper.ReadResultAsync<List<FarmerBankDetailsDto>>(response);
             }
             catch (Exception ex)
@@ -48,7 +48,7 @@ namespace HortiBts.Client.Services.Farmers
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details-by-ufid/get-land-details?UFID={Uri.EscapeDataString(UFID)}&FinYear={Uri.EscapeDataString(FinYear)}");
+                var response = await http.GetAsync($"api/farmer-details-by-ufid/land-details?UFID={Uri.EscapeDataString(UFID)}&FinYear={Uri.EscapeDataString(FinYear)}");
                 return await ApiResultHelper.ReadResultAsync<List<FarmerLandDetailsDto>>(response);
             }
             catch (Exception ex)
@@ -61,7 +61,7 @@ namespace HortiBts.Client.Services.Farmers
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details-by-ufid/get-scheme-details?UFID={Uri.EscapeDataString(UFID)}&FinYear={Uri.EscapeDataString(FinYear)}");
+                var response = await http.GetAsync($"api/farmer-details-by-ufid/scheme-details?UFID={Uri.EscapeDataString(UFID)}&FinYear={Uri.EscapeDataString(FinYear)}");
                 return await ApiResultHelper.ReadResultAsync<List<FarmerSchemeDetailsDto>>(response);
             }
             catch (Exception ex)
@@ -74,7 +74,7 @@ namespace HortiBts.Client.Services.Farmers
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details-by-ufid/get-crop-details?UFID={Uri.EscapeDataString(UFID)}&FinYear={Uri.EscapeDataString(FinYear)}");
+                var response = await http.GetAsync($"api/farmer-details-by-ufid/crop-details?UFID={Uri.EscapeDataString(UFID)}&FinYear={Uri.EscapeDataString(FinYear)}");
                 return await ApiResultHelper.ReadResultAsync<List<FarmerCropDetailsDto>>(response);
             }
             catch (Exception ex)

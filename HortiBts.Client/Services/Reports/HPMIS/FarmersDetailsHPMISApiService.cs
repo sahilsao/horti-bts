@@ -9,7 +9,7 @@ namespace HortiBts.Client.Services.HPMIS
         {
             try
             {
-                var response = await http.GetAsync($"api/reports/hpmis/get-basic-details?applicationId={Uri.EscapeDataString(applicationId)}");
+                var response = await http.GetAsync($"api/reports/hpmis/basic-details?applicationId={Uri.EscapeDataString(applicationId)}");
                 return await ApiResultHelper.ReadResultAsync<List<FarmerBasicDetailsHPMISDto>>(response);
             }
             catch (Exception ex)
@@ -22,7 +22,7 @@ namespace HortiBts.Client.Services.HPMIS
         {
             try
             {
-                var response = await http.GetAsync($"api/reports/hpmis/get-application-details?applicationId={Uri.EscapeDataString(applicationId)}");
+                var response = await http.GetAsync($"api/reports/hpmis/application-details?applicationId={Uri.EscapeDataString(applicationId)}");
                 return await ApiResultHelper.ReadResultAsync<List<FarmerApplicationDetailsHPMISDto>>(response);
             }
             catch (Exception ex)
@@ -35,7 +35,7 @@ namespace HortiBts.Client.Services.HPMIS
         {
             try
             {
-                var response = await http.GetAsync($"api/reports/hpmis/get-land-details?applicationId={Uri.EscapeDataString(applicationId)}");
+                var response = await http.GetAsync($"api/reports/hpmis/land-details?applicationId={Uri.EscapeDataString(applicationId)}");
                 return await ApiResultHelper.ReadResultAsync<List<FarmerLandDetailsHPMISDto>>(response);
             }
             catch (Exception ex)
@@ -48,7 +48,7 @@ namespace HortiBts.Client.Services.HPMIS
         {
             try
             {
-                var response = await http.GetAsync($"api/reports/hpmis/get-crop-details?applicationId={Uri.EscapeDataString(applicationId)}");
+                var response = await http.GetAsync($"api/reports/hpmis/crop-details?applicationId={Uri.EscapeDataString(applicationId)}");
                 return await ApiResultHelper.ReadResultAsync<List<FarmerCropDetailsHPMISDto>>(response);
             }
             catch (Exception ex)
@@ -61,7 +61,7 @@ namespace HortiBts.Client.Services.HPMIS
         {
             try
             {
-                var response = await http.GetAsync($"api/reports/hpmis/get-market-linkage-details?applicationId={Uri.EscapeDataString(applicationId)}");
+                var response = await http.GetAsync($"api/reports/hpmis/market-linkage-details?applicationId={Uri.EscapeDataString(applicationId)}");
                 return await ApiResultHelper.ReadResultAsync<List<FarmerMarketLinkageDetailsHPMISDto>>(response);
             }
             catch (Exception ex)
@@ -73,7 +73,7 @@ namespace HortiBts.Client.Services.HPMIS
         {
             try
             {
-                var response = await http.GetAsync($"api/reports/hpmis/get-scheme-details?applicationId={Uri.EscapeDataString(applicationId)}");
+                var response = await http.GetAsync($"api/reports/hpmis/scheme-details?applicationId={Uri.EscapeDataString(applicationId)}");
                 return await ApiResultHelper.ReadResultAsync<List<FarmerSchemeDetailsHPMISDto>>(response);
             }
             catch (Exception ex)

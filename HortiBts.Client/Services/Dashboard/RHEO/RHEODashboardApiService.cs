@@ -14,7 +14,7 @@ public class RHEODashboardApiService(HttpClient http)
         try
         {
             var response = await http.GetAsync(
-                $"api/dashboard/rheo/get-application-registration-trend?" +
+                $"api/dashboard/rheo/application-registration-trend?" +
                 $"&financialYear={financialYear}" +
                 $"&districtCode={districtCode}" +
                 $"&subDistrictCode={subDistrictCode}" +
@@ -39,7 +39,7 @@ public class RHEODashboardApiService(HttpClient http)
         try
         {
             var response = await http.GetAsync(
-                $"api/dashboard/rheo/get-application-registration-status?" +
+                $"api/dashboard/rheo/application-registration-status?" +
                 $"&financialYear={financialYear}" +
                 $"&districtCode={districtCode}" +
                 $"&subDistrictCode={subDistrictCode}" +
@@ -64,7 +64,7 @@ public class RHEODashboardApiService(HttpClient http)
         try
         {
             var response = await http.GetAsync(
-                $"api/dashboard/rheo/get-application-category-count?" +
+                $"api/dashboard/rheo/application-category-count?" +
                 $"&financialYear={financialYear}" +
                 $"&districtCode={districtCode}" +
                 $"&subDistrictCode={subDistrictCode}" +
@@ -89,7 +89,7 @@ public class RHEODashboardApiService(HttpClient http)
         try
         {
             var response = await http.GetAsync(
-                $"api/dashboard/rheo/get-application-scheme-count?" +
+                $"api/dashboard/rheo/application-scheme-count?" +
                 $"&financialYear={financialYear}" +
                 $"&districtCode={districtCode}" +
                 $"&subDistrictCode={subDistrictCode}" +
@@ -101,6 +101,31 @@ public class RHEODashboardApiService(HttpClient http)
         catch (Exception ex)
         {
             return Result<List<ApplicationSchemeDto>>.Failure($"Failed to fetch scheme count: {ex.Message}");
+        }
+    }
+
+    public async Task<Result<List<RecentApplicationDto>>> GetRecentApplicationsAsync(
+    int financialYear,
+    int? districtCode = null,
+    int? subDistrictCode = null,
+    int? officerCode = null,
+    int? villageCode = null)
+    {
+        try
+        {
+            var response = await http.GetAsync(
+                   $"api/dashboard/rheo/recent-applications?" +
+                   $"&financialYear={financialYear}" +
+                   $"&districtCode={districtCode}" +
+                   $"&subDistrictCode={subDistrictCode}" +
+                   $"&officerCode={officerCode}" +
+                   $"&villageCode={villageCode}"
+            );
+            return await ApiResultHelper.ReadResultAsync<List<RecentApplicationDto>>(response);
+        }
+        catch (Exception ex)
+        {
+            return Result<List<RecentApplicationDto>>.Failure($"Failed to fetch recent applications: {ex.Message}");
         }
     }
 }

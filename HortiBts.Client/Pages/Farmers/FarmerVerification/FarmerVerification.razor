@@ -281,7 +281,7 @@
 
         try
         {
-            // call farmer-verification/get-farmers-list-by-village-from-ufp API applies here, e.g.:
+            // call farmer-verification/farmers-list-by-village-from-ufp API applies here, e.g.:
             var result = await
 FarmersVerificationForUFPApiService.GetFarmersListFromVillageForUFPAsync(_selectedVillageId.Value.ToString().Trim());
             _villageFarmers = result.IsSuccess && result.Data is not null ? result.Data : new();

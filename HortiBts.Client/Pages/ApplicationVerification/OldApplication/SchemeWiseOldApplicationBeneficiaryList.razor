@@ -195,7 +195,7 @@
                     @Lang.Text("Account Number", "खाता क्रमांक")
                 </MudTableSortLabel>
             </MudTh>
-            <MudTh>@Lang.Text("Status (Accept/Reject the farmer)", "स्थिति (कृषक का स्वीकृत/निरस्त करें)")</MudTh>
+            <MudTh>@Lang.Text("Status (Approve/Reject the farmer)", "स्थिति (कृषक का स्वीकृत/निरस्त करें)")</MudTh>
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="@Lang.Text("S.No.", "क्रमाँक")">@(_filteredReportData.ToList().IndexOf(context) + 1)</MudTd>
@@ -216,7 +216,7 @@
             <MudTd DataLabel="@Lang.Text("Total area (in hectares)", "कुल रकबा (हेक्ट. में)")">@context.TotalLandArea?.ToString("N2")</MudTd>
             <MudTd DataLabel="@Lang.Text("IFSC Code", "आईएफएससी कोड")">@context.IfscCode</MudTd>
             <MudTd DataLabel="@Lang.Text("Account Number", "खाता क्रमांक")">@context.AccountNo</MudTd>
-            <MudTd DataLabel="@Lang.Text("Status (Accept/Reject the farmer)", "स्थिति (कृषक का स्वीकृत/निरस्त करें)")">
+            <MudTd DataLabel="@Lang.Text("Status (Approve/Reject the farmer)", "स्थिति (कृषक का स्वीकृत/निरस्त करें)")">
                 <MudTooltip Text="@Lang.Text("View Applications", "आवेदन देखें")">
                     <MudIconButton
                         Icon="@Icons.Material.Filled.Visibility"

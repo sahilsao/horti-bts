@@ -7,7 +7,7 @@ namespace HortiBts.Api.Controllers.ApplicationVerification.DDH
     [ApiController]
     public class FarmersDetailsController(IFarmersDetailsRepository farmersDetailsRepository, ILogger<FarmersDetailsController> logger) : ControllerBase
     {
-        [HttpGet("get-basic-details-by-hfid")]
+        [HttpGet("basic-details-by-hfid")]
         [EndpointSummary("Get farmer basic details by hfid ID")]
         [EndpointDescription("Retrieves the basic details of a farmer using their Unique Farmer hfid ID.")]
         public async Task<IActionResult> GetFarmersBasicDetailsByHfId([FromQuery] int hfId)
@@ -28,7 +28,7 @@ namespace HortiBts.Api.Controllers.ApplicationVerification.DDH
             }
         }
 
-        [HttpGet("get-address-details-by-fdid")]
+        [HttpGet("address-details-by-fdid")]
         [EndpointSummary("Get farmer address details by FD ID")]
         [EndpointDescription("Retrieves the address details of a farmer using their Unique Farmer FD ID.")]
         public async Task<IActionResult> GetFarmersAddressDetailsByFdId([FromQuery] int fdId)
@@ -49,7 +49,7 @@ namespace HortiBts.Api.Controllers.ApplicationVerification.DDH
             }
         }
 
-        [HttpGet("get-bank-details-by-fdid")]
+        [HttpGet("bank-details-by-fdid")]
         [EndpointSummary("Get farmer bank details by fd ID")]
         [EndpointDescription("Retrieves the bank details of a farmer using their Unique Farmer fd ID (fdId).")]
         public async Task<IActionResult> GetFarmersBankDetailsByFdId([FromQuery] int fdId)
@@ -70,7 +70,7 @@ namespace HortiBts.Api.Controllers.ApplicationVerification.DDH
             }
         }
 
-        [HttpGet("get-land-details-by-fdid")]
+        [HttpGet("land-details-by-fdid")]
         [EndpointSummary("Get farmer land details by Fd ID")]
         [EndpointDescription("Retrieves the land details of a farmer using their Unique Farmer Fd ID (fdId).")]
         public async Task<IActionResult> GetFarmersLandDetailsByFdId([FromQuery] int fdId, [FromQuery] string villageType, [FromQuery] int financialYear)
@@ -91,7 +91,7 @@ namespace HortiBts.Api.Controllers.ApplicationVerification.DDH
             }
         }
 
-        [HttpGet("get-scheme-details-by-fdid")]
+        [HttpGet("scheme-details-by-fdid")]
         [EndpointSummary("Get farmer scheme details by fd ID")]
         [EndpointDescription("Retrieves the scheme details of a farmer using their Unique Farmer fd ID (fdId).")]
         public async Task<IActionResult> GetFarmersSchemeDetailsByFdId([FromQuery] int fdId, [FromQuery] int sdId, [FromQuery] int financialYear)
@@ -112,7 +112,7 @@ namespace HortiBts.Api.Controllers.ApplicationVerification.DDH
             }
         }
 
-        [HttpGet("get-crop-details-by-fdid")]
+        [HttpGet("crop-details-by-fdid")]
         [EndpointSummary("Get farmer crop details by fd ID")]
         [EndpointDescription("Retrieves the crop details of a farmer using their Unique Farmer fd ID (fdId).")]
         public async Task<IActionResult> GetFarmersCropDetailsByFdId([FromQuery] int fdId, [FromQuery] int financialYear)
@@ -133,7 +133,7 @@ namespace HortiBts.Api.Controllers.ApplicationVerification.DDH
             }
         }
 
-        [HttpGet("get-machinery-details-by-fdid")]
+        [HttpGet("machinery-details-by-fdid")]
         [EndpointSummary("Get farmer machinery details by fd ID")]
         [EndpointDescription("Retrieves the machinery details of a farmer using their Unique Farmer fd ID (fdId).")]
         public async Task<IActionResult> GetFarmersMachineryDetailsByFdId([FromQuery] int fdId, [FromQuery] int financialYear)

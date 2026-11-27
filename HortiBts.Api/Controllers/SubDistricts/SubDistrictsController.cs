@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.SubDistricts
 {
-    [Route("api/get-sub-districts-from-district")]
+    [Route("api/sub-districts-from-district")]
     [ApiController]
     public class SubDistrictsController(ISubDistrictsRepository subDistrictRepository, ILogger<SubDistrictsController> logger) : ControllerBase
     {

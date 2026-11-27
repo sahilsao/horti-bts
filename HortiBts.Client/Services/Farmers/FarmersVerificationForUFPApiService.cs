@@ -10,7 +10,7 @@ namespace HortiBts.Client.Services.Farmers
             try
             {
                 var response =
-                    await http.GetAsync($"api/farmer-verification/get-farmers-list-by-village-from-ufp" +
+                    await http.GetAsync($"api/farmer-verification/farmers-list-by-village-from-ufp" +
                     $"?villageCode={Uri.EscapeDataString(VillageCode)}");
                 return await ApiResultHelper.ReadResultAsync<List<FarmersListByVillageForUFPVerificationDto>>(response);
             }

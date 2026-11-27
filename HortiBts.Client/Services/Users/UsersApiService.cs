@@ -11,7 +11,7 @@ namespace HortiBts.Client.Services.Users
         {
             try
             {
-                var response = await http.GetAsync($"api/users/district/get-login-users?departmentCode={departmentCode}&userType={userType}");
+                var response = await http.GetAsync($"api/users/district/login-users?departmentCode={departmentCode}&userType={userType}");
                 return await ApiResultHelper.ReadResultAsync<List<DistrictUsersDto>>(response);
             }
             catch (Exception ex)

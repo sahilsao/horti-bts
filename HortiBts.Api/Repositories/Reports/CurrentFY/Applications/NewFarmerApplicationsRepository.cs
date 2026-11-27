@@ -202,7 +202,10 @@ public class NewFarmerApplicationsRepository(IDbConnectionFactory connectionFact
             GROUP_CONCAT(DISTINCT ld.khasra_no, '(', ld.area, ') ') AS TotalLandKhasra,
             SUM(DISTINCT ld.area) AS TotalLandArea,
             GROUP_CONCAT(DISTINCT ' ', sk.khasra_no) AS KhasraNo,
-            sd.financial_year AS FinancialYear
+            sd.financial_year AS FinancialYear,
+            fa.status AS Status,
+            fa.rheo_approval_status AS RHEOApprovalStatus,
+            fa.ddh_approval_status AS DDHApprovalStatus
         FROM temp_scheme_details sd
         INNER JOIN temp_farmer_application fa ON sd.application_id = fa.application_id
         INNER JOIN view_all_villages v ON v.village_code = fa.village_code

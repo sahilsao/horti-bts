@@ -9,7 +9,7 @@ namespace HortiBts.Client.Services.ApplicationVerification.DDH.NewApplication
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details-by-application-id/get-basic-details?applicationId={applicationId}");
+                var response = await http.GetAsync($"api/farmer-details-by-application-id/basic-details?applicationId={applicationId}");
                 return await ApiResultHelper.ReadResultAsync<List<NewFarmerApplicationBasicDetailsDto>>(response);
             }
             catch (Exception ex)
@@ -22,7 +22,7 @@ namespace HortiBts.Client.Services.ApplicationVerification.DDH.NewApplication
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details-by-application-id/get-address-details?applicationId={applicationId}");
+                var response = await http.GetAsync($"api/farmer-details-by-application-id/address-details?applicationId={applicationId}");
                 return await ApiResultHelper.ReadResultAsync<List<NewFarmerApplicationAddressDetailsDto>>(response);
             }
             catch (Exception ex)
@@ -35,7 +35,7 @@ namespace HortiBts.Client.Services.ApplicationVerification.DDH.NewApplication
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details-by-application-id/get-bank-details?applicationId={applicationId}");
+                var response = await http.GetAsync($"api/farmer-details-by-application-id/bank-details?applicationId={applicationId}");
                 return await ApiResultHelper.ReadResultAsync<List<NewFarmerApplicationBankDetailsDto>>(response);
             }
             catch (Exception ex)
@@ -48,7 +48,7 @@ namespace HortiBts.Client.Services.ApplicationVerification.DDH.NewApplication
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details-by-application-id/get-land-details?applicationId={applicationId}&financialYear={financialYear}");
+                var response = await http.GetAsync($"api/farmer-details-by-application-id/land-details?applicationId={applicationId}&financialYear={financialYear}");
                 return await ApiResultHelper.ReadResultAsync<List<NewFarmerApplicationLandDetailsDto>>(response);
             }
             catch (Exception ex)
@@ -61,7 +61,7 @@ namespace HortiBts.Client.Services.ApplicationVerification.DDH.NewApplication
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details-by-application-id/get-scheme-details?applicationId={applicationId}&financialYear={financialYear}");
+                var response = await http.GetAsync($"api/farmer-details-by-application-id/scheme-details?applicationId={applicationId}&financialYear={financialYear}");
                 return await ApiResultHelper.ReadResultAsync<List<NewFarmerApplicationSchemeDetailsDto>>(response);
             }
             catch (Exception ex)
@@ -74,7 +74,7 @@ namespace HortiBts.Client.Services.ApplicationVerification.DDH.NewApplication
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details-by-application-id/get-crop-details?applicationId={applicationId}&financialYear={financialYear}");
+                var response = await http.GetAsync($"api/farmer-details-by-application-id/crop-details?applicationId={applicationId}&financialYear={financialYear}");
                 return await ApiResultHelper.ReadResultAsync<List<NewFarmerApplicationCropDetailsDto>>(response);
             }
             catch (Exception ex)
@@ -87,7 +87,7 @@ namespace HortiBts.Client.Services.ApplicationVerification.DDH.NewApplication
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details-by-application-id/get-application-details?applicationId={applicationId}");
+                var response = await http.GetAsync($"api/farmer-details-by-application-id/application-details?applicationId={applicationId}");
                 return await ApiResultHelper.ReadResultAsync<List<NewFarmerApplicationDetailsDto>>(response);
             }
             catch (Exception ex)

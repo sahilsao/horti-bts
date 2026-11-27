@@ -36,6 +36,13 @@ public interface IRHEODashboardRepository
     int? subDistrictCode = null,
     int? officerCode = null,
     int? villageCode = null);
+
+    Task<Result<List<RecentApplicationDto>>> GetRecentApplicationsAsync(
+    int financialYear,
+    int? districtCode,
+    int? subDistrictCode,
+    int? officerCode,
+    int? villageCode);
 }
 public class RHEODashboardRepository(IDbConnectionFactory dbFactory) : IRHEODashboardRepository
 {
@@ -305,6 +312,77 @@ public class RHEODashboardRepository(IDbConnectionFactory dbFactory) : IRHEODash
         {
             return Result<List<ApplicationSchemeDto>>.Failure(
                $"Failed to fetch application scheme count: {ex.Message}");
+        }
+    }
+
+    public async Task<Result<List<RecentApplicationDto>>> GetRecentApplicationsAsync(
+    int financialYear,
+    int? districtCode,
+    int? subDistrictCode,
+    int? officerCode,
+    int? villageCode)
+    {
+        try
+        {
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+
+            const string sql = """
+            SELECT
+                fa.application_id AS ApplicationId,
+                mf.farmer_name_eng AS FarmerName,
+                v.village_name AS VillageName,
+                msh.scheme_name AS SchemeName,
+                fa.created_at AS CreatedAt,
+                CASE
+                    WHEN fa.rheo_approval_status = 1
+                         AND fa.ddh_approval_status = 1 THEN 'Approved'
+                    WHEN fa.rheo_approval_status = 2
+                         OR fa.ddh_approval_status = 2 THEN 'Rejected'
+                    ELSE 'Pending'
+                END AS Status
+            FROM temp_farmer_application fa
+            INNER JOIN mas_farmer_horti mf
+                ON fa.uf_id = mf.uf_id
+            INNER JOIN view_all_villages v
+                ON fa.village_code = v.village_code
+            INNER JOIN temp_scheme_details tsd
+                ON fa.application_id = tsd.application_id
+            INNER JOIN mas_scheme_horti msh
+                ON tsd.scheme_id = msh.s_id
+            WHERE fa.status = 1
+                AND fa.financial_year = @FinancialYear
+                AND (@DistrictCode IS NULL OR fa.district_code = @DistrictCode)
+                AND (@SubDistrictCode IS NULL OR fa.subdistrict_code = @SubDistrictCode)
+                AND (@VillageCode IS NULL OR fa.village_code = @VillageCode)
+                AND (
+                    @OfficerCode IS NULL
+                    OR EXISTS (
+                        SELECT 1
+                        FROM officer_village_details ov
+                        WHERE ov.village_code = fa.village_code
+                            AND ov.officer_code = @OfficerCode
+                    )
+                )
+            ORDER BY fa.created_at DESC
+            LIMIT 10;
+            """;
+
+            var result = (await connection.QueryAsync<RecentApplicationDto>(
+                sql, new
+                {
+                    FinancialYear = financialYear,
+                    DistrictCode = districtCode,
+                    SubDistrictCode = subDistrictCode,
+                    OfficerCode = officerCode,
+                    VillageCode = villageCode
+                }));
+
+            return Result<List<RecentApplicationDto>>.Success(result.ToList());
+        }
+        catch (Exception ex)
+        {
+            return Result<List<RecentApplicationDto>>.Failure(
+                $"Failed to fetch recent applications: {ex.Message}");
         }
     }
 }

@@ -9,7 +9,7 @@ namespace HortiBts.Client.Services.ApplicationVerification.DDH.OldApplication
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details/get-basic-details-by-hfid?hFid={hfId}");
+                var response = await http.GetAsync($"api/farmer-details/basic-details-by-hfid?hFid={hfId}");
                 return await ApiResultHelper.ReadResultAsync<List<OldFarmerApplicationBasicDetailsDto>>(response);
             }
             catch (Exception ex)
@@ -22,7 +22,7 @@ namespace HortiBts.Client.Services.ApplicationVerification.DDH.OldApplication
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details/get-address-details-by-fdid?fdId={fdId}");
+                var response = await http.GetAsync($"api/farmer-details/address-details-by-fdid?fdId={fdId}");
                 return await ApiResultHelper.ReadResultAsync<List<OldFarmerApplicationAddressDetailsDto>>(response);
             }
             catch (Exception ex)
@@ -35,7 +35,7 @@ namespace HortiBts.Client.Services.ApplicationVerification.DDH.OldApplication
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details/get-bank-details-by-fdid?fdId={fdId}");
+                var response = await http.GetAsync($"api/farmer-details/bank-details-by-fdid?fdId={fdId}");
                 return await ApiResultHelper.ReadResultAsync<List<OldFarmerApplicationBankDetailsDto>>(response);
             }
             catch (Exception ex)
@@ -48,7 +48,7 @@ namespace HortiBts.Client.Services.ApplicationVerification.DDH.OldApplication
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details/get-land-details-by-fdid?fdId={fdId}&villageType={villageType}&financialYear={financialYear}");
+                var response = await http.GetAsync($"api/farmer-details/land-details-by-fdid?fdId={fdId}&villageType={villageType}&financialYear={financialYear}");
                 return await ApiResultHelper.ReadResultAsync<List<OldFarmerApplicationLandDetailsDto>>(response);
             }
             catch (Exception ex)
@@ -61,7 +61,7 @@ namespace HortiBts.Client.Services.ApplicationVerification.DDH.OldApplication
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details/get-scheme-details-by-fdid?fdId={fdId}&sdId={sdId}&financialYear={financialYear}");
+                var response = await http.GetAsync($"api/farmer-details/scheme-details-by-fdid?fdId={fdId}&sdId={sdId}&financialYear={financialYear}");
                 return await ApiResultHelper.ReadResultAsync<List<OldFarmerApplicationSchemeDetailsDto>>(response);
             }
             catch (Exception ex)
@@ -74,7 +74,7 @@ namespace HortiBts.Client.Services.ApplicationVerification.DDH.OldApplication
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details/get-crop-details-by-fdid?fdId={fdId}&financialYear={financialYear}");
+                var response = await http.GetAsync($"api/farmer-details/crop-details-by-fdid?fdId={fdId}&financialYear={financialYear}");
                 return await ApiResultHelper.ReadResultAsync<List<OldFarmerApplicationCropDetailsDto>>(response);
             }
             catch (Exception ex)
@@ -86,7 +86,7 @@ namespace HortiBts.Client.Services.ApplicationVerification.DDH.OldApplication
         {
             try
             {
-                var response = await http.GetAsync($"api/farmer-details/get-machinery-details-by-fdid?fdId={fdId}&financialYear={financialYear}");
+                var response = await http.GetAsync($"api/farmer-details/machinery-details-by-fdid?fdId={fdId}&financialYear={financialYear}");
                 return await ApiResultHelper.ReadResultAsync<List<OldFarmerApplicationMachineryDetailsDto>>(response);
             }
             catch (Exception ex)

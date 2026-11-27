@@ -9,7 +9,7 @@ namespace HortiBts.Client.Services.Units
         {
             try
             {
-                var response = await http.GetAsync("api/units/get-all-units");
+                var response = await http.GetAsync("api/units/all-units");
                 return await ApiResultHelper.ReadResultAsync<List<UnitDto>>(response);
             }
             catch (Exception ex)

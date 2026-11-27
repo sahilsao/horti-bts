@@ -8,7 +8,7 @@ namespace HortiBts.Api.Controllers.Users
     [ApiController]
     public class UsersController(IUsersRepository repository, IHttpContextAccessor httpContextAccessor, ILogger<UsersController> logger) : ControllerBase
     {
-        [HttpGet("district/get-login-users")]
+        [HttpGet("district/login-users")]
         [EndpointSummary("Get all districts users")]
         [EndpointDescription("Retrieves the list of all districts login users available in the system.")]
         public async Task<IActionResult> GetDistrictsUsers(int departmentCode, int userType)

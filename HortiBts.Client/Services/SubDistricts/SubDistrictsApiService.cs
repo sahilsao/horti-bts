@@ -9,7 +9,7 @@ namespace HortiBts.Client.Services.SubDistricts
         {
             try
             {
-                var response = await http.GetAsync($"api/get-sub-districts-from-district?districtCode={districtCode}");
+                var response = await http.GetAsync($"api/sub-districts-from-district?districtCode={districtCode}");
                 return await ApiResultHelper.ReadResultAsync<List<SubDistrictsDto>>(response);
             }
             catch (Exception ex)

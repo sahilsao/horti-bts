@@ -7,7 +7,7 @@ namespace HortiBts.Api.Controllers.Farmers
     [ApiController]
     public class FarmersDetailsByUFIDController(IFarmersDetailsByUFIDRepository farmersDetailsRepository, ILogger<FarmersDetailsByUFIDController> logger) : ControllerBase
     {
-        [HttpGet("get-basic-details")]
+        [HttpGet("basic-details")]
         [EndpointSummary("Get farmer basic details")]
         [EndpointDescription("Retrieves the basic details of a farmer using their Unique Farmer ID (UFID).")]
         public async Task<IActionResult> GetFarmersBasicByUFIDDetails([FromQuery] string UFID)
@@ -28,7 +28,7 @@ namespace HortiBts.Api.Controllers.Farmers
             }
         }
 
-        [HttpGet("get-address-details")]
+        [HttpGet("address-details")]
         [EndpointSummary("Get farmer address details")]
         [EndpointDescription("Retrieves the address details of a farmer using their Unique Farmer ID (UFID).")]
         public async Task<IActionResult> GetFarmersAddressByUFIDDetails([FromQuery] string UFID)
@@ -49,7 +49,7 @@ namespace HortiBts.Api.Controllers.Farmers
             }
         }
 
-        [HttpGet("get-bank-details")]
+        [HttpGet("bank-details")]
         [EndpointSummary("Get farmer bank details")]
         [EndpointDescription("Retrieves the bank details of a farmer using their Unique Farmer ID (UFID).")]
         public async Task<IActionResult> GetFarmersBankByUFIDDetails([FromQuery] string UFID)
@@ -70,7 +70,7 @@ namespace HortiBts.Api.Controllers.Farmers
             }
         }
 
-        [HttpGet("get-land-details")]
+        [HttpGet("land-details")]
         [EndpointSummary("Get farmer land details")]
         [EndpointDescription("Retrieves the land details of a farmer using their Unique Farmer ID (UFID).")]
         public async Task<IActionResult> GetFarmersLandByUFIDDetails([FromQuery] string UFID, string FinYear)
@@ -91,7 +91,7 @@ namespace HortiBts.Api.Controllers.Farmers
             }
         }
 
-        [HttpGet("get-scheme-details")]
+        [HttpGet("scheme-details")]
         [EndpointSummary("Get farmer scheme details")]
         [EndpointDescription("Retrieves the scheme details of a farmer using their Unique Farmer ID (UFID).")]
         public async Task<IActionResult> GetFarmersSchemeByUFIDDetails([FromQuery] string UFID, string FinYear)
@@ -112,7 +112,7 @@ namespace HortiBts.Api.Controllers.Farmers
             }
         }
 
-        [HttpGet("get-crop-details")]
+        [HttpGet("crop-details")]
         [EndpointSummary("Get farmer crop details")]
         [EndpointDescription("Retrieves the crop details of a farmer using their Unique Farmer ID (UFID).")]
         public async Task<IActionResult> GetFarmersCropDetails([FromQuery] string UFID, string FinYear)

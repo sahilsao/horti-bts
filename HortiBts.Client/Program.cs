@@ -49,7 +49,19 @@ builder.Services.AddMudServices(config =>
 {
     config.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.BottomRight;
 });
-builder.Services.AddApexCharts();
+
+builder.Services.AddApexCharts(e =>
+{
+    e.GlobalOptions = new ApexChartBaseOptions
+    {
+        Chart = new ApexCharts.Chart
+        {
+            Background = "transparent",                 // card background shows through in both themes
+            Toolbar = new ApexCharts.Toolbar { Show = false },
+            FontFamily = "Geist, Noto Sans Devanagari"
+        }
+    };
+});
 
 // ── Auth
 

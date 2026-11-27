@@ -10,7 +10,7 @@ namespace HortiBts.Client.Services.Officers
         {
             try
             {
-                var response = await http.GetAsync($"api/officers/get-all-dept-officers?departmentCode={departmentCode}");
+                var response = await http.GetAsync($"api/officers/all-dept-officers?departmentCode={departmentCode}");
                 return await ApiResultHelper.ReadResultAsync<List<DeptOfficersDto>>(response);
             }
             catch (Exception ex)
@@ -23,7 +23,7 @@ namespace HortiBts.Client.Services.Officers
         {
             try
             {
-                var response = await http.GetAsync($"api/officers/get-all-rheo-officers?departmentCode={departmentCode}");
+                var response = await http.GetAsync($"api/officers/all-rheo-officers?departmentCode={departmentCode}");
                 return await ApiResultHelper.ReadResultAsync<List<RheoOfficersDto>>(response);
             }
             catch (Exception ex)
@@ -36,7 +36,7 @@ namespace HortiBts.Client.Services.Officers
         {
             try
             {
-                var response = await http.GetAsync($"api/officers/get-rheo-officers-from-district?departmentCode={departmentCode}&districtCode={districtCode}");
+                var response = await http.GetAsync($"api/officers/rheo-officers-from-district?departmentCode={departmentCode}&districtCode={districtCode}");
                 return await ApiResultHelper.ReadResultAsync<List<RheoOfficersDto>>(response);
             }
             catch (Exception ex)
@@ -49,7 +49,7 @@ namespace HortiBts.Client.Services.Officers
         {
             try
             {
-                var response = await http.GetAsync($"api/officers/get-rheo-officers-from-sub-district?departmentCode={departmentCode}&subDistrictCode={subDistrictCode}");
+                var response = await http.GetAsync($"api/officers/rheo-officers-from-sub-district?departmentCode={departmentCode}&subDistrictCode={subDistrictCode}");
                 return await ApiResultHelper.ReadResultAsync<List<RheoOfficersDto>>(response);
             }
             catch (Exception ex)
@@ -61,7 +61,7 @@ namespace HortiBts.Client.Services.Officers
         {
             try
             {
-                var response = await http.GetAsync($"api/officers/get-rheo-officers-from-village?departmentCode={departmentCode}&villageCode={villageCode}");
+                var response = await http.GetAsync($"api/officers/rheo-officers-from-village?departmentCode={departmentCode}&villageCode={villageCode}");
                 return await ApiResultHelper.ReadResultAsync<List<RheoOfficersDto>>(response);
             }
             catch (Exception ex)
@@ -74,7 +74,7 @@ namespace HortiBts.Client.Services.Officers
         {
             try
             {
-                var response = await http.GetAsync($"api/officers/get-rheo-officer-previously-available-villages?officerCode={officerCode}&flag={flag}");
+                var response = await http.GetAsync($"api/officers/rheo-officer-previously-available-villages?officerCode={officerCode}&flag={flag}");
                 return await ApiResultHelper.ReadResultAsync<List<RheoOfficersPreviousAvailableVillagesDto>>(response);
             }
             catch (Exception ex)
@@ -87,7 +87,7 @@ namespace HortiBts.Client.Services.Officers
         {
             try
             {
-                var response = await http.GetAsync($"api/officers/get-rheo-officer-mapped-villages?departmentCode={departmentCode}&officerCode={officerCode}");
+                var response = await http.GetAsync($"api/officers/rheo-officer-mapped-villages?departmentCode={departmentCode}&officerCode={officerCode}");
                 return await ApiResultHelper.ReadResultAsync<List<RheoOfficerMappedVillagesDto>>(response);
             }
             catch (Exception ex)
@@ -100,7 +100,7 @@ namespace HortiBts.Client.Services.Officers
         {
             try
             {
-                var response = await http.GetAsync($"api/officers/get-rheo-officer-list-for-charge-transfer?departmentCode={departmentCode}&districtCode={districtCode}");
+                var response = await http.GetAsync($"api/officers/rheo-officer-list-for-charge-transfer?departmentCode={departmentCode}&districtCode={districtCode}");
                 return await ApiResultHelper.ReadResultAsync<List<RheoOfficersForChargeTransferDto>>(response);
             }
             catch (Exception ex)

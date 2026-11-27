@@ -111,3 +111,37 @@ code {
 .form-floating>.form-control:focus::placeholder {
     text-align: start;
 }
+
+/* apex charts only css */
+
+/* Axis labels, legend text, titles */
+.apexcharts-xaxis-label,
+.apexcharts-yaxis-label,
+.apexcharts-xaxis-title-text,
+.apexcharts-yaxis-title-text,
+.apexcharts-title-text {
+    fill: var(--mud-palette-text-primary) !important;
+}
+
+.apexcharts-legend-text {
+    color: var(--mud-palette-text-primary) !important;
+}
+
+/* Gridlines and axis borders */
+.apexcharts-gridline,
+.apexcharts-xaxis-tick,
+.apexcharts-xaxis line,
+.apexcharts-yaxis line {
+    stroke: var(--mud-palette-lines-default) !important;
+}
+
+/* Tooltip */
+.apexcharts-tooltip {
+    background: var(--mud-palette-surface) !important;
+    color: var(--mud-palette-text-primary) !important;
+    border: 1px solid var(--mud-palette-lines-default) !important;
+}
+.apexcharts-tooltip-title {
+    background: var(--mud-palette-background-gray) !important;
+    border-bottom: 1px solid var(--mud-palette-lines-default) !important;
+}

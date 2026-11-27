@@ -9,7 +9,7 @@ namespace HortiBts.Api.Controllers.Target
     [ApiController]
     public class TargetController(ITargetRepository repository, IHttpContextAccessor httpContextAccessor, ILogger<TargetController> logger) : ControllerBase
     {
-        [HttpGet("get-user-targets-list")]
+        [HttpGet("user-targets-list")]
         [EndpointSummary("Get targets list")]
         [EndpointDescription("Retrieves the list of available targets.")]
         public async Task<ActionResult<IEnumerable<TargetDto>>> GetTargetsList()

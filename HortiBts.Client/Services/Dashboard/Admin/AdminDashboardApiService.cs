@@ -8,7 +8,7 @@ public class AdminDashboardApiService(HttpClient http)
     {
         try
         {
-            var response = await http.GetAsync("api/dashboard/admin/get-tot-rheo-count");
+            var response = await http.GetAsync("api/dashboard/admin/tot-rheo-count");
             return await ApiResultHelper.ReadResultAsync<List<AdminDashboardCountDto>>(response);
         }
         catch (Exception ex)
@@ -21,7 +21,7 @@ public class AdminDashboardApiService(HttpClient http)
     {
         try
         {
-            var response = await http.GetAsync("api/dashboard/admin/get-tot-reg-farmers-count");
+            var response = await http.GetAsync("api/dashboard/admin/tot-reg-farmers-count");
             return await ApiResultHelper.ReadResultAsync<List<AdminDashboardCountDto>>(response);
         }
         catch (Exception ex)
@@ -34,7 +34,7 @@ public class AdminDashboardApiService(HttpClient http)
     {
         try
         {
-            var response = await http.GetAsync($"api/dashboard/admin/get-tot-reg-backlog-farmers-count?finYear={Uri.EscapeDataString(finYear)}");
+            var response = await http.GetAsync($"api/dashboard/admin/tot-reg-backlog-farmers-count?finYear={Uri.EscapeDataString(finYear)}");
             return await ApiResultHelper.ReadResultAsync<List<AdminDashboardCountDto>>(response);
         }
         catch (Exception ex)
@@ -48,7 +48,7 @@ public class AdminDashboardApiService(HttpClient http)
         try
         {
             var response =
-                await http.GetAsync($"api/dashboard/admin/get-application-dashboard" +
+                await http.GetAsync($"api/dashboard/admin/application-dashboard" +
                 $"?finYear={Uri.EscapeDataString(finYear)}");
             return await ApiResultHelper.ReadResultAsync<List<AdminApplicationDashboardDto>>(response);
         }

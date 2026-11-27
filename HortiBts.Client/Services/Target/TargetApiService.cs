@@ -10,7 +10,7 @@ namespace HortiBts.Client.Services.Target
         {
             try
             {
-                var response = await http.GetAsync("api/target/get-user-targets-list");
+                var response = await http.GetAsync("api/target/user-targets-list");
                 return await ApiResultHelper.ReadResultAsync<List<TargetDto>>(response);
             }
             catch (Exception ex)
