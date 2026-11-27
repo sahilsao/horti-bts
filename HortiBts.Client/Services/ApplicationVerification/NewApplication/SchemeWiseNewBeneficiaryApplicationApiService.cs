@@ -1,7 +1,7 @@
 using HortiBts.Shared.Common;
-using HortiBts.Shared.Dtos.ApplicationVerification.DDH.NewApplication;
+using HortiBts.Shared.Dtos.ApplicationVerification.NewApplication;
 
-namespace HortiBts.Client.Services.ApplicationVerification.DDH.NewApplication;
+namespace HortiBts.Client.Services.ApplicationVerification.NewApplication;
 
 public class SchemeWiseNewBeneficiaryApplicationApiService(HttpClient http)
 {

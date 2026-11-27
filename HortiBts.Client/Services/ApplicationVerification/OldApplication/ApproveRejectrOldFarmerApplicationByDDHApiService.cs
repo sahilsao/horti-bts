@@ -2,7 +2,7 @@ using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.ApplicationVerification.NewFarmersApplication;
 using System.Net.Http.Json;
 
-namespace HortiBts.Client.Services.ApplicationVerification.DDH.NewApplication;
+namespace HortiBts.Client.Services.ApplicationVerification.NewApplication;
 
 public class ApproveRejectrOldFarmerApplicationByDDHApiService(HttpClient http)
 {
@@ -17,7 +17,7 @@ public class ApproveRejectrOldFarmerApplicationByDDHApiService(HttpClient http)
                 Remark = remark
             };
 
-            var response = await http.PostAsJsonAsync("api/district/old-application-verification-by-ddh/approve-reject", request);
+            var response = await http.PostAsJsonAsync("api/old-application-verification/approve-reject-by-ddh", request);
             return await ApiResultHelper.ReadResultAsync<int>(response);
         }
         catch (Exception ex)

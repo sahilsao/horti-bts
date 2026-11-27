@@ -1,7 +1,7 @@
-﻿using HortiBts.Api.Repositories.ApplicationVerification.DDH.NewApplication;
+﻿using HortiBts.Api.Repositories.ApplicationVerification.NewApplication;
 using Microsoft.AspNetCore.Mvc;
 
-namespace HortiBts.Api.Controllers.ApplicationVerification.DDH
+namespace HortiBts.Api.Controllers.ApplicationVerification
 {
     [Route("api/farmer-details-by-application-id")]
     [ApiController]

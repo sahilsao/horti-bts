@@ -1,7 +1,7 @@
 ﻿using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.ApplicationVerification.NewFarmersApplication;
 
-namespace HortiBts.Client.Services.ApplicationVerification.DDH.NewApplication
+namespace HortiBts.Client.Services.ApplicationVerification.NewApplication
 {
     public class FarmersDetailsByApplicationIdApiService(HttpClient http)
     {

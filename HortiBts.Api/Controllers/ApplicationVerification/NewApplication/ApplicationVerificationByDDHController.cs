@@ -1,25 +1,25 @@
 using HortiBts.Api.Helpers;
-using HortiBts.Api.Repositories.ApplicationVerification.DDH.OldApplication;
-using HortiBts.Shared.Dtos.ApplicationVerification.OldFarmersApplication;
+using HortiBts.Api.Repositories.ApplicationVerification.NewApplication;
+using HortiBts.Shared.Dtos.ApplicationVerification.NewFarmersApplication;
 using Microsoft.AspNetCore.Mvc;
 
-namespace HortiBts.Api.Controllers.ApplicationVerification.DDH
+namespace HortiBts.Api.Controllers.ApplicationVerification
 {
-    [Route("api/district/old-application-verification-by-ddh")]
-    public class OldApplicationVerificationByDDHController(IApproveRejectOldFarmerApplicationByDDHRepository repository, IHttpContextAccessor httpContextAccessor, ILogger<OldApplicationVerificationByDDHController> logger) : ControllerBase
+    [Route("api/application-verification")]
+    public class ApplicationVerificationByDDHController(IApproveRejectFarmerApplicationByDDHRepository repository, IHttpContextAccessor httpContextAccessor, ILogger<ApplicationVerificationByDDHController> logger) : ControllerBase
     {
-        [HttpPost("approve-reject")]
+        [HttpPost("approve-reject-by-ddh")]
         [EndpointSummary("Approve or reject a farmer application by DDH`")]
         [EndpointDescription("approves or rejects a farmer application by DDH based on the provided application ID, remark, status, IP address, and user ID.")]
 
-        public async Task<IActionResult> ApproveReject([FromBody] ApproveRejectOldFarmerApplicationRequestDto request)
+        public async Task<IActionResult> ApproveReject([FromBody] ApproveRejectNewFarmerApplicationRequestDto request)
         {
             try
             {
                 var userId = User.Identity?.Name ?? "0";
                 var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-                var result = await repository.ApproveRejectOldFarmerApplicationAsync(
+                var result = await repository.ApproveRejectFarmerApplicationAsync(
                     request.ApplicationId,
                     request.Status,
                     request.Remark,

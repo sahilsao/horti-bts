@@ -1,9 +1,9 @@
 using Dapper;
 using HortiBts.Api.Data;
 using HortiBts.Shared.Common;
-using HortiBts.Shared.Dtos.ApplicationVerification.DDH.OldApplication;
+using HortiBts.Shared.Dtos.ApplicationVerification.OldApplication;
 
-namespace HortiBts.Api.Repositories.ApplicationVerification.DDH.OldApplication;
+namespace HortiBts.Api.Repositories.ApplicationVerification.OldApplication;
 
 public interface ISchemeWiseOldBeneficiaryApplicationRepository
 {

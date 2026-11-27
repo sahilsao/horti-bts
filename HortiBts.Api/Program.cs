@@ -1,8 +1,8 @@
 using Dapper;
 using HortiBts.Api.Data;
 using HortiBts.Api.Repositories.AddBeneficiaryGrant;
-using HortiBts.Api.Repositories.ApplicationVerification.DDH.NewApplication;
-using HortiBts.Api.Repositories.ApplicationVerification.DDH.OldApplication;
+using HortiBts.Api.Repositories.ApplicationVerification.NewApplication;
+using HortiBts.Api.Repositories.ApplicationVerification.OldApplication;
 using HortiBts.Api.Repositories.Auth;
 using HortiBts.Api.Repositories.Benefits;
 using HortiBts.Api.Repositories.Components;

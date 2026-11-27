@@ -2,7 +2,7 @@ using Dapper;
 using HortiBts.Api.Data;
 using HortiBts.Shared.Common;
 
-namespace HortiBts.Api.Repositories.ApplicationVerification.DDH.NewApplication;
+namespace HortiBts.Api.Repositories.ApplicationVerification.NewApplication;
 
 public interface IApproveRejectFarmerApplicationByDDHRepository
 {

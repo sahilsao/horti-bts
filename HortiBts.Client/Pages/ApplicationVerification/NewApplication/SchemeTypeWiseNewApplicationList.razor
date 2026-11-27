@@ -1,11 +1,11 @@
 ﻿@page "/district/scheme-type-wise-new-application-list"
 @attribute [Authorize(Roles = "District")]
-@using HortiBts.Client.Services.ApplicationVerification.DDH.NewApplication
+@using HortiBts.Client.Services.ApplicationVerification.NewApplication
 @using HortiBts.Client.Services.Auth
 @using HortiBts.Client.Services.FinancialYears
 @using HortiBts.Client.Services.Reports
 @using HortiBts.Client.Services.Schemes
-@using HortiBts.Shared.Dtos.ApplicationVerification.DDH.NewApplication
+@using HortiBts.Shared.Dtos.ApplicationVerification.NewApplication
 @using HortiBts.Shared.Dtos.FinancialYear
 @using HortiBts.Shared.Dtos.Schemes
 
@@ -89,7 +89,7 @@
 
 @if (_reportData.Any())
 {
-    <MudText Typo="Typo.body2" Class="mt-4">@Lang.Text("Note: The table displays the number of applications scheme-wise. Only applications approved by the RHEO can be approved by the DDH.", "नोट: तालिका मे योजनावार आवेदनों की संख्या दिखाया जा रहा है। RHEO द्वारा स्वीकृत आवेदनों को ही DDH द्वारा स्वीकृत किया जा सकता है।")</MudText>
+    <MudText Typo="Typo.body2" Class="mt-4">@Lang.Text("Note: The table displays the number of applications scheme-wise. Only applications approved by the RHEO can be approved by the ", "नोट: तालिका मे योजनावार आवेदनों की संख्या दिखाया जा रहा है। RHEO द्वारा स्वीकृत आवेदनों को ही DDH द्वारा स्वीकृत किया जा सकता है।")</MudText>
     <MudTable Items="_filteredReportData" SortLabel="Sort By" Bordered="true" HeaderClass="report-header-row" Dense="true"
               CustomHeader="true" Hover="true" Elevation="1" Class="mt-4">
         <ToolBarContent>

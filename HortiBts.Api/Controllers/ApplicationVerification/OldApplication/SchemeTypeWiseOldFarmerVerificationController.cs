@@ -1,8 +1,8 @@
 
-using HortiBts.Api.Repositories.ApplicationVerification.DDH.OldApplication;
+using HortiBts.Api.Repositories.ApplicationVerification.OldApplication;
 using Microsoft.AspNetCore.Mvc;
 
-namespace HortiBts.Api.Controllers.ApplicationVerification.DDH
+namespace HortiBts.Api.Controllers.ApplicationVerification
 {
 
     [Route("api/district")]

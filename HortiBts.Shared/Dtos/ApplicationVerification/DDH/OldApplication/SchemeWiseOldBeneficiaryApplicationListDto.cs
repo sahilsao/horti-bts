@@ -1,4 +1,4 @@
-namespace HortiBts.Shared.Dtos.ApplicationVerification.DDH.OldApplication;
+namespace HortiBts.Shared.Dtos.ApplicationVerification.OldApplication;
 
 public class SchemeWiseOldBeneficiaryApplicationListDto
 {

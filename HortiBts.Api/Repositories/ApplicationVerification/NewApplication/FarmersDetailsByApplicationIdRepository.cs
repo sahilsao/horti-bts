@@ -3,7 +3,7 @@ using HortiBts.Api.Data;
 using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.ApplicationVerification.NewFarmersApplication;
 
-namespace HortiBts.Api.Repositories.ApplicationVerification.DDH.NewApplication
+namespace HortiBts.Api.Repositories.ApplicationVerification.NewApplication
 {
     public interface IFarmersDetailsByApplicationIdRepository
     {

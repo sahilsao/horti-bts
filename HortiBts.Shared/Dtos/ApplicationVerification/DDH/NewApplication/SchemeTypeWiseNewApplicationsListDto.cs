@@ -1,4 +1,4 @@
-namespace HortiBts.Shared.Dtos.ApplicationVerification.DDH.NewApplication;
+namespace HortiBts.Shared.Dtos.ApplicationVerification.NewApplication;
 
 public class SchemeTypeWiseNewApplicationsListDto
 {
