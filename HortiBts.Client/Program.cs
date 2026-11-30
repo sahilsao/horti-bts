@@ -6,6 +6,7 @@ using HortiBts.Client.Services.ApplicationVerification.NewApplication;
 using HortiBts.Client.Services.ApplicationVerification.OldApplication;
 using HortiBts.Client.Services.Auth;
 using HortiBts.Client.Services.Benefits;
+using HortiBts.Client.Services.Categories;
 using HortiBts.Client.Services.Common;
 using HortiBts.Client.Services.Components;
 using HortiBts.Client.Services.Dashboard.Admin;
@@ -100,6 +101,7 @@ builder.Services.AddScoped<FinancialYearsApiService>();
 builder.Services.AddScoped<OfficersApiService>();
 builder.Services.AddScoped<ExcelExportService>();
 builder.Services.AddScoped<UsersApiService>();
+builder.Services.AddScoped<CategoriesApiService>();
 
 // Dashboard Related
 builder.Services.AddScoped<AdminDashboardApiService>();

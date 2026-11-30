@@ -5,6 +5,7 @@ using HortiBts.Api.Repositories.ApplicationVerification.NewApplication;
 using HortiBts.Api.Repositories.ApplicationVerification.OldApplication;
 using HortiBts.Api.Repositories.Auth;
 using HortiBts.Api.Repositories.Benefits;
+using HortiBts.Api.Repositories.Categories;
 using HortiBts.Api.Repositories.Components;
 using HortiBts.Api.Repositories.Dashboard.Admin;
 using HortiBts.Api.Repositories.Dashboard.District;
@@ -72,6 +73,7 @@ builder.Services.AddScoped<IVillagesRepository, VillagesRepository>();
 builder.Services.AddScoped<IFinancialYearsRepository, FinancialYearsRepository>();
 builder.Services.AddScoped<IOfficersRepository, OfficersRepository>();
 builder.Services.AddScoped<IUsersRepository, UsersRepository>();
+builder.Services.AddScoped<ICategoriesRepository, CategoriesRepository>();
 
 // Dashboard Related
 builder.Services.AddScoped<IAdminDashboardRepository, AdminDashboardRepository>();
