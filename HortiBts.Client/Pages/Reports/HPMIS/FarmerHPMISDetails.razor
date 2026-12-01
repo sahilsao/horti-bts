@@ -25,7 +25,7 @@
                   Style="border:1px solid var(--mud-palette-lines-default); border-radius:12px;">
             <MudTextField @bind-Value="_searchApplicationId"
                           Placeholder="@Lang.Text("Enter the Application ID", "आवेदन क्रमांक दर्ज करें")" Variant="Variant.Text"
-                          Immediate="true" OnKeyDown="OnSearchBoxKeyDown" Adornment="Adornment.Start"
+                          Immediate  OnKeyDown="OnSearchBoxKeyDown" Adornment="Adornment.Start"
                           AdornmentIcon="@Icons.Material.Filled.Search" Disabled="_isLoading" Margin="Margin.Dense" />
 
             
@@ -41,7 +41,7 @@
                        Disabled="_isLoading || string.IsNullOrWhiteSpace(_searchApplicationId)">
                 @if (_isLoading)
                 {
-                    <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                    <MudProgressCircular Size="Size.Small" Indeterminate  Class="mr-2" />
                     <span>@Lang.Text("Searching...", "खोजा जा रहा है...")</span>
                 }
                 else
@@ -75,7 +75,7 @@
             <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Personal Details", "व्यक्तिगत विवरण")</strong>
             </MudText>
             <MudDivider />
-            <MudTable Items="_farmerBasicDetails" Hover="true" Dense="true" Class="pa-2" Elevation="0">
+            <MudTable Items="_farmerBasicDetails" Hover  Dense  Class="pa-2" Elevation="0">
                 <HeaderContent>
                     <MudTh>@Lang.Text("Application ID", "आवेदन क्रमांक")</MudTh>
                     <MudTh>@Lang.Text("Application Date", "आवेदन दिनाँक")</MudTh>
@@ -126,7 +126,7 @@
         <MudPaper Class="pa-0 overflow-hidden mt-6" Elevation="1" Style="border-radius:12px;">
             <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Land Details", "भूमि विवरण")</strong></MudText>
             <MudDivider />
-            <MudTable Items="_farmerLandDetails" Hover="true" Breakpoint="Breakpoint.None" Class="mt-2" Dense="true"
+            <MudTable Items="_farmerLandDetails" Hover  Breakpoint="Breakpoint.None" Class="mt-2" Dense 
                       Elevation="0">
                 <HeaderContent>
                     <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
@@ -170,7 +170,7 @@
             <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Crop Details", "फसल विवरण")</strong></MudText>
             <MudDivider />
             
-            <MudTable Items="_farmerCropDetails" Hover="true" Breakpoint="Breakpoint.None" Class="mt-2" Dense="true"
+            <MudTable Items="_farmerCropDetails" Hover  Breakpoint="Breakpoint.None" Class="mt-2" Dense 
                       Elevation="0">
                 <HeaderContent>
                     <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
@@ -216,7 +216,7 @@
             <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Market Linkage Details", "बाजार लिंकेज विवरण")</strong></MudText>
             <MudDivider />
             
-            <MudTable Items="_farmerMarketLinkageDetails" Hover="true" Breakpoint="Breakpoint.None" Class="mt-2" Dense="true"
+            <MudTable Items="_farmerMarketLinkageDetails" Hover  Breakpoint="Breakpoint.None" Class="mt-2" Dense 
                       Elevation="0">
                 <HeaderContent>
                     <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>

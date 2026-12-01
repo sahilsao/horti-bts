@@ -29,7 +29,7 @@
         <MudPaper Class="pa-3 mb-6 d-flex align-center gap-3" Elevation="0"
                   Style="border:1px solid var(--mud-palette-lines-default); border-radius:12px;">
             <MudTextField @bind-Value="_searchUfId" Placeholder="@Lang.Text("Enter the UFID", "यु.एफ.आईडी दर्ज करें")"
-                          Variant="Variant.Text" Immediate="true" OnKeyDown="OnSearchBoxKeyDown" Adornment="Adornment.Start"
+                          Variant="Variant.Text" Immediate  OnKeyDown="OnSearchBoxKeyDown" Adornment="Adornment.Start"
                           AdornmentIcon="@Icons.Material.Filled.Search" Disabled="_isLoading" Margin="Margin.Dense" />
 
             
@@ -45,7 +45,7 @@
                        Disabled="_isLoading || string.IsNullOrWhiteSpace(_searchUfId)">
                 @if (_isLoading)
                 {
-                    <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                    <MudProgressCircular Size="Size.Small" Indeterminate  Class="mr-2" />
                     <span>@Lang.Text("Searching...", "खोजा जा रहा है...")</span>
                 }
                 else
@@ -77,7 +77,7 @@
         <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Basic Details", "आधारभूत जानकारी")</strong>
         </MudText>
         <MudDivider />
-        <MudTable Items="_farmerBasicDetails" Hover="true" Dense="true" Class="pa-2" Elevation="0">
+        <MudTable Items="_farmerBasicDetails" Hover  Dense  Class="pa-2" Elevation="0">
             <HeaderContent>
                 <MudTh>@Lang.Text("UFID", "यु.एफ.आईडी")</MudTh>
                 <MudTh>@Lang.Text("Name (English)", "नाम (अंग्रेजी)")</MudTh>
@@ -115,7 +115,7 @@
         <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Address Details", "पता विवरण")</strong>
         </MudText>
         <MudDivider />
-        <MudTable Items="_farmerAddressDetails" Hover="true" Dense="true" Class="pa-2" Elevation="0">
+        <MudTable Items="_farmerAddressDetails" Hover  Dense  Class="pa-2" Elevation="0">
             <HeaderContent>
                 <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
                 <MudTh>@Lang.Text("Address", "पता")</MudTh>
@@ -140,7 +140,7 @@
     <MudPaper Class="pa-0 overflow-hidden mt-6" Elevation="1" Style="border-radius:12px;">
         <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Bank Details", "बैंक विवरण")</strong></MudText>
         <MudDivider />
-        <MudTable Items="_farmerBankDetails" Hover="true" Dense="true" Class="pa-2" Elevation="0">
+        <MudTable Items="_farmerBankDetails" Hover  Dense  Class="pa-2" Elevation="0">
             <HeaderContent>
                 <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
                 <MudTh>@Lang.Text("Account No.", "खाता क्रमांक")</MudTh>
@@ -170,7 +170,7 @@
     <MudPaper Class="pa-0 overflow-hidden mt-6" Elevation="1" Style="border-radius:12px;">
         <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Land Details", "भूमि विवरण")</strong></MudText>
         <MudDivider />
-        <MudTabs Elevation="0" Rounded="true" Class="pa-2" ApplyEffectsToContainer="true">
+        <MudTabs Elevation="0" Rounded  Class="pa-2" ApplyEffectsToContainer >
             @foreach (var fy in _finYears)
             {
                 <MudTabPanel Text="@fy.FinancialYear">
@@ -180,7 +180,7 @@
 
                     @if (yearRows.Any())
                     {
-                        <MudTable Items="yearRows" Hover="true" Breakpoint="Breakpoint.None" Class="mt-2" Dense="true"
+                        <MudTable Items="yearRows" Hover  Breakpoint="Breakpoint.None" Class="mt-2" Dense 
                                   Elevation="0">
                             <HeaderContent>
                                 <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
@@ -223,7 +223,7 @@
             <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Scheme Details", "योजना विवरण")</strong>
             </MudText>
             <MudDivider />
-            <MudTabs Elevation="0" Rounded="true" Class="pa-2" ApplyEffectsToContainer="true">
+            <MudTabs Elevation="0" Rounded  Class="pa-2" ApplyEffectsToContainer >
                 @foreach (var fy in _finYears)
                 {
                     <MudTabPanel Text="@fy.FinancialYear">
@@ -233,7 +233,7 @@
 
                         @if (yearRows.Any())
                         {
-                            <MudTable Items="yearRows" Hover="true" Breakpoint="Breakpoint.None" Class="mt-2" Dense="true"
+                            <MudTable Items="yearRows" Hover  Breakpoint="Breakpoint.None" Class="mt-2" Dense 
                                       Elevation="0">
                                 <HeaderContent>
                                     <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
@@ -274,7 +274,7 @@
         <MudPaper Class="pa-0 overflow-hidden mt-6" Elevation="1" Style="border-radius:12px;">
             <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Crop Details", "फसल विवरण")</strong></MudText>
             <MudDivider />
-            <MudTabs Elevation="0" Rounded="true" Class="pa-2" ApplyEffectsToContainer="true">
+            <MudTabs Elevation="0" Rounded  Class="pa-2" ApplyEffectsToContainer >
                 @foreach (var fy in _finYears)
                 {
                     <MudTabPanel Text="@fy.FinancialYear">
@@ -284,7 +284,7 @@
 
                         @if (yearRows.Any())
                         {
-                            <MudTable Items="yearRows" Hover="true" Breakpoint="Breakpoint.None" Class="mt-2" Dense="true"
+                            <MudTable Items="yearRows" Hover  Breakpoint="Breakpoint.None" Class="mt-2" Dense 
                                       Elevation="0">
                                 <HeaderContent>
                                     <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>

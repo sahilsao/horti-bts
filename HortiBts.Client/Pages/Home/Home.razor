@@ -28,7 +28,7 @@
                     "Easy farmer registration through HBTS — one registration for multiple schemes.",
                     "हॉर्टिकल्चर बेनेफिसियरी ट्रैकिंग सिस्टम (HBTS) के माध्यम से कृषकों का आसान एवं सुगम पंजीयन।")
             </MudText>
-            <MudStack Row="true" Spacing="3" Class="flex-wrap mb-4">
+            <MudStack Row  Spacing="3" Class="flex-wrap mb-4">
                 <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Large"
                            StartIcon="@Icons.Material.Filled.HowToReg"
                            Href="https://cghorticulture.gov.in/bts/#/public/application-form" Target="_self">
@@ -49,7 +49,7 @@
 
 
 <!-- ============ QUICK NAV ============ -->
-<MudStack Row="true" Spacing="2" Class="mb-8 flex-wrap" Justify="Justify.Center">
+<MudStack Row  Spacing="2" Class="mb-8 flex-wrap" Justify="Justify.Center">
     @foreach (var link in QuickNav)
     {
         <MudButton Variant="Variant.Text" Color="Color.Primary" Href="@link.Anchor" Size="Size.Small">
@@ -80,10 +80,10 @@
                 </MudText>
                 <MudExpansionPanels>
                     <MudExpansionPanel Text="@Lang.Text("Centrally Sponsored Schemes", "केन्द्र प्रवर्तित योजनायेँ")"
-                                       Expanded="true">
+                                       Expanded >
                         @if (_schemesLoading)
                         {
-                            <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-2" />
+                            <MudProgressLinear Indeterminate  Color="Color.Primary" Class="my-2" />
                         }
                         else if (!CentralSchemes.Any())
                         {
@@ -93,7 +93,7 @@
                         {
                             @foreach (var scheme in CentralSchemes)
                             {
-                                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="py-2">
+                                <MudStack Row  AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="py-2">
                                     <MudText Typo="Typo.body2">@SchemeDisplayName(scheme)</MudText>
                                     <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Size="Size.Small"
                                                    Color="Color.Primary" OnClick="@(() => OpenSchemeDialog(scheme, "SCHEME_NEW"))" />
@@ -105,7 +105,7 @@
                     <MudExpansionPanel Text="@Lang.Text("State Sponsored Schemes", "राज्य पोषित योजनायेँ")">
                         @if (_schemesLoading)
                         {
-                            <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-2" />
+                            <MudProgressLinear Indeterminate  Color="Color.Primary" Class="my-2" />
                         }
                         else if (!StateSchemes.Any())
                         {
@@ -115,7 +115,7 @@
                         {
                             @foreach (var scheme in StateSchemes)
                             {
-                                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="py-2">
+                                <MudStack Row  AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="py-2">
                                     <MudText Typo="Typo.body2">@SchemeDisplayName(scheme)</MudText>
                                     <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Size="Size.Small"
                                                    Color="Color.Primary" OnClick="@(() => OpenSchemeDialog(scheme, "SCHEME"))" />
@@ -135,7 +135,7 @@
                     @foreach (var point in VisionPoints)
                     {
                         <MudItem xs="12" sm="6">
-                            <MudStack Row="true" Spacing="2">
+                            <MudStack Row  Spacing="2">
                                 <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Class="mt-1" />
                                 <MudText Typo="Typo.body2">@Lang.Text(point.En, point.Hi)</MudText>
                             </MudStack>
@@ -147,7 +147,7 @@
 
         <!-- ============ USER MANUALS ============ -->
         <MudItem xs="12" md="5">
-            <MudPaper id="manual" Outlined="true" Class="pa-4 mb-10 rounded-lg">
+            <MudPaper id="manual" Outlined  Class="pa-4 mb-10 rounded-lg">
                 <MudText Typo="Typo.h5" Class="mb-4" Color="Color.Primary">
                     <b>@Lang.Text("User Manuals", "यूजर मैनुअल्स")</b>
                 </MudText>
@@ -160,7 +160,7 @@
                 }
                 else
                 {
-                    <MudList T="Manual" Dense="true" Class="pa-0">
+                    <MudList T="Manual" Dense  Class="pa-0">
                         @foreach (var manual in Manuals)
                         {
                             <MudListItem T="Manual" Value="@manual" OnClick="@(() => GetPdf(manual.File, "manual"))"
@@ -172,15 +172,15 @@
                 }
             </MudPaper>
             <!-- ============ IMAGE GALLERY ============ -->
-            <MudPaper id="gallery" Outlined="true" Class="pa-4 mb-10 rounded-lg">
+            <MudPaper id="gallery" Outlined  Class="pa-4 mb-10 rounded-lg">
                 <MudText Typo="Typo.h5" Class="mb-4" Color="Color.Primary">
                     <b>@Lang.Text("Gallery", "गैलरी")</b>
                 </MudText>
 
                 @if (GalleryImages.Any())
                 {
-                    <MudCarousel Style="height:500px; background:#f5f5f5;" TData="SchemesGalleryDto" AutoCycle="true"
-                                 ShowArrows="true" ShowBullets="true" Class="rounded-lg">
+                    <MudCarousel Style="height:500px; background:#f5f5f5;" TData="SchemesGalleryDto" AutoCycle 
+                                 ShowArrows  ShowBullets  Class="rounded-lg">
                         @foreach (var image in GalleryImages)
                         {
                             <MudCarouselItem Transition="Transition.Slide">

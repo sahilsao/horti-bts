@@ -5,7 +5,7 @@
 @inject IUserContextService UserContextService
 @inject FinancialYearsApiService FinancialYearsApiService
 
-<MudNavMenu Bordered="true" MultiExpansion="false" Margin="Margin.Normal" Color="Color.Primary">
+<MudNavMenu Bordered  MultiExpansion="false" Margin="Margin.Normal" Color="Color.Primary">
     <AuthorizeView Roles="District">
         <Authorized>
             <MudNavLink Href="/district/dashboard" Match="NavLinkMatch.Prefix" Ripple
@@ -75,7 +75,7 @@
                         {
                             <MudNavLink
                                 Href="@($"/reports/applications/current/farmerwise-farmer-applications-list/{_currentUser.UserId}/0/0/0/{financialYear.Id}")"
-                                Match="NavLinkMatch.Prefix" Ripple="true" Icon="material-symbols-outlined/domain">
+                                Match="NavLinkMatch.Prefix" Ripple  Icon="material-symbols-outlined/domain">
 
                                 @Lang.Text(
                                     "Farmer Wise Applications List",
@@ -102,7 +102,7 @@
                             </MudNavLink>
                             <MudNavLink
                                 Href="@($"/reports/applications/previous/farmerwise-farmer-applications-list/{_currentUser.UserId}/0/0/0/{financialYear.Id}")"
-                                Match="NavLinkMatch.Prefix" Ripple="true" Icon="material-symbols-outlined/domain">
+                                Match="NavLinkMatch.Prefix" Ripple  Icon="material-symbols-outlined/domain">
 
                                 @Lang.Text(
                                     "Farmer Wise Applications List",

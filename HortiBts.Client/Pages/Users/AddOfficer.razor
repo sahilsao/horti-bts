@@ -57,20 +57,20 @@
         <MudItem xs="12" sm="4" md="3">
             <MudTextField @bind-Value="_officerNameEn"
                           Label="@Lang.Text("Officer Name (English)", "अधिकारी का नाम (अंग्रेज़ी)")" Variant="Variant.Outlined"
-                          Required Validation="@V.EnglishName" Immediate="true" />
+                          Required Validation="@V.EnglishName" Immediate  />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
-            <MudTextField T="string" @bind-Value="_primaryMobile" Immediate="true"
+            <MudTextField T="string" @bind-Value="_primaryMobile" Immediate 
                           Label="@Lang.Text("Primary Mobile Number", "मोबाइल नंबर")" Variant="Variant.Outlined"
                           InputType="InputType.Telephone" MaxLength="10" Required Validation="@V.PrimaryMobile" />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
-            <MudTextField T="string" @bind-Value="_secondaryMobile" Immediate="true"
+            <MudTextField T="string" @bind-Value="_secondaryMobile" Immediate 
                           Label="@Lang.Text("Alternate Mobile Number", "अन्य मोबाइल नंबर")" Variant="Variant.Outlined"
                           InputType="InputType.Telephone" MaxLength="10" Validation="@V.SecondaryMobile(()=> _primaryMobile)" />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
-            <MudTextField T="string" @bind-Value="_email" Immediate="true" Label="@Lang.Text("Email", "ईमेल")"
+            <MudTextField T="string" @bind-Value="_email" Immediate  Label="@Lang.Text("Email", "ईमेल")"
                           Variant="Variant.Outlined" InputType="InputType.Email" MaxLength="100" Validation="@V.Email" />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
@@ -87,12 +87,12 @@
         <MudItem xs="12" sm="4" md="3">
             <MudNumericField T="int?" @bind-Value="_villageCount"
                              Label="@Lang.Text("Total Village (in counts)", "कुल ग्राम (संख्या में)")" Variant="Variant.Outlined"
-                             Min="1" Max="999" HideSpinButtons="true" Required />
+                             Min="1" Max="999" HideSpinButtons  Required />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
-            <MudSelect T="int?" Label="@Lang.Text("Village", "ग्राम")" Variant="Variant.Outlined" MultiSelection="true"
+            <MudSelect T="int?" Label="@Lang.Text("Village", "ग्राम")" Variant="Variant.Outlined" MultiSelection 
                        @bind-SelectedValues="_selectedVillageCodes" ToStringFunc="@GetVillageName"
-                       MultiSelectionTextFunc="@GetSelectedVillageText" Clearable="true">
+                       MultiSelectionTextFunc="@GetSelectedVillageText" Clearable >
                 @foreach (var v in _villages)
                 {
                     <MudSelectItem T="int?" Value="@v.VillageCode">@v.VillageName</MudSelectItem>
@@ -101,20 +101,20 @@
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
             <MudTextField @bind-Value="_circleNameEn" Label="@Lang.Text("Circle Name", "सर्किल का नाम")"
-                          Variant="Variant.Outlined" Required Validation="@V.EnglishName" Immediate="true" />
+                          Variant="Variant.Outlined" Required Validation="@V.EnglishName" Immediate  />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
-            <MudDatePicker @bind-Date="_prabharDate" Label="@Lang.Text("Date of Charge", "प्रभार दिनांक")" Editable="true"
+            <MudDatePicker @bind-Date="_prabharDate" Label="@Lang.Text("Date of Charge", "प्रभार दिनांक")" Editable 
                            Mask="@(new DateMask("dd/MM/yyyy"))" DateFormat="dd/MM/yyyy"
                            Variant="Variant.Outlined" />
         </MudItem>
     </MudGrid>
 </MudForm>
-<MudStack Row="true" Spacing="1">
+<MudStack Row  Spacing="1">
     <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="SaveOfficer" Disabled="_isLoading">
         @if (_isLoading)
         {
-            <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+            <MudProgressCircular Size="Size.Small" Indeterminate  Class="mr-2" />
             <span>@Lang.Text("Saving...", "सुरक्षित हो रहा है...")</span>
         }
         else
@@ -129,15 +129,15 @@
 
 @if (_reportData.Any())
 {
-    <MudTable Items="_filteredReportData" SortLabel="Sort By" Dense="true" Bordered="true" HeaderClass="report-header-row"
-              Hover="true" Elevation="1" Class="mt-4">
+    <MudTable Items="_filteredReportData" SortLabel="Sort By" Dense  Bordered  HeaderClass="report-header-row"
+              Hover  Elevation="1" Class="mt-4">
         <ToolBarContent>
             <MudText Typo="Typo.h6">
                 @Lang.Text("RHEO List", "आर.एच.ई.ओ. सूची")
             </MudText>
             <MudSpacer />
             <MudTextField @bind-Value="_searchString" Placeholder="@Lang.Text("Search", "खोजें")"
-                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" Class="mr-4" />
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate  Class="mr-4" />
             <MudTooltip Text="@Lang.Text("Export to Excel", "एक्सेल में निर्यात करें")">
                 <MudIconButton Icon="@Icons.Custom.FileFormats.FileExcel" Color="Color.Success" OnClick="ExportToExcel" />
             </MudTooltip>

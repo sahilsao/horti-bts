@@ -45,7 +45,7 @@
 <MudGrid Spacing="3" Class="mb-4">
     <MudItem xs="12" sm="4">
         <MudSelect T="int?" Label="@Lang.Text("Select District", "जिला चुने")" @bind-Value="_selectedDistrictCensus"
-                   Variant="Variant.Outlined" FullWidth="true" Class="mb-3" Required>
+                   Variant="Variant.Outlined" FullWidth  Class="mb-3" Required>
             @foreach (var d in _districts)
             {
                 <MudSelectItem T="int?" Value="@((int?)d.DistrictCensus)">
@@ -56,7 +56,7 @@
     </MudItem>
     <MudItem xs="12" sm="4">
         <MudSelect T="int?" Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
-                   @bind-Value="_selectedFinancialYear" Variant="Variant.Outlined" FullWidth="true" Class="mb-3"
+                   @bind-Value="_selectedFinancialYear" Variant="Variant.Outlined" FullWidth  Class="mb-3"
                    Required>
             @foreach (var f in _finyears)
             {
@@ -67,11 +67,11 @@
         </MudSelect>
     </MudItem>
 </MudGrid>
-<MudStack Row="true" Spacing="1">
+<MudStack Row  Spacing="1">
     <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="LoadReport" Disabled="_isLoading">
         @if (_isLoading)
         {
-            <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+            <MudProgressCircular Size="Size.Small" Indeterminate  Class="mr-2" />
             <span>@Lang.Text("Loading...", "लोड हो रहा है...")</span>
         }
         else
@@ -97,8 +97,8 @@
             </MudText>
         }
     </MudStack>
-    <MudTable Items="_filteredReportData" SortLabel="Sort By" Bordered="true" Dense="true" Hover="true" Elevation="1"
-              Class="mt-4" CustomHeader="true">
+    <MudTable Items="_filteredReportData" SortLabel="Sort By" Bordered  Dense  Hover  Elevation="1"
+              Class="mt-4" CustomHeader >
         <ToolBarContent>
             <MudText Typo="Typo.h6">
                 @Lang.Text("Blockwise Farmer Registration Backlog Report (Yearly)", "विकासखंडवार रिपोर्ट उद्यानिकी कृषक पंजीयन बैकलॉग रिपोर्ट (वार्षिक)")
@@ -106,7 +106,7 @@
             </MudText>
             <MudSpacer />
             <MudTextField @bind-Value="_searchString" Placeholder="@Lang.Text("Search", "खोजें")"
-                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" Class="mr-4" />
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate  Class="mr-4" />
             <MudTooltip Text="@Lang.Text("Export to Excel", "एक्सेल में निर्यात करें")">
                 <MudIconButton Icon="@Icons.Custom.FileFormats.FileExcel" Color="Color.Success" OnClick="ExportToExcel" />
             </MudTooltip>

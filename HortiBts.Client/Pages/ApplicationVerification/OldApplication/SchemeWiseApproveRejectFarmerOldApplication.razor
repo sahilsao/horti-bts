@@ -38,7 +38,7 @@
 
 @if (_isLoading)
 {
-    <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="my-7" />
+    <MudProgressLinear Color="Color.Primary" Indeterminate  Class="my-7" />
 }
 else
 {
@@ -49,7 +49,7 @@ else
         <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Basic Details", "आधारभूत जानकारी")</strong>
         </MudText>
             
-        <MudTable Items="_farmerBasicDetails" Hover="true" Dense="true" Bordered="true" Striped="true">
+        <MudTable Items="_farmerBasicDetails" Hover  Dense  Bordered  Striped >
             <HeaderContent>
                 <MudTh>@Lang.Text("UFID", "यु.एफ.आईडी")</MudTh>
                 <MudTh>@Lang.Text("Name (English)", "नाम (अंग्रेजी)")</MudTh>
@@ -94,7 +94,7 @@ else
         <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Address Details", "पता विवरण")</strong>
         </MudText>
             
-        <MudTable Items="_farmerAddressDetails" Hover="true" Dense="true" Bordered="true" Striped="true">
+        <MudTable Items="_farmerAddressDetails" Hover  Dense  Bordered  Striped >
             <HeaderContent>
                 <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>                
                 <MudTh>@Lang.Text("District", "जिला")</MudTh>
@@ -126,7 +126,7 @@ else
         
         <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Bank Details", "बैंक विवरण")</strong></MudText>
             
-        <MudTable Items="_farmerBankDetails" Hover="true" Dense="true" Bordered="true" Striped="true">
+        <MudTable Items="_farmerBankDetails" Hover  Dense  Bordered  Striped >
             <HeaderContent>
                 <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
                 <MudTh>@Lang.Text("Account No.", "खाता क्रमांक")</MudTh>
@@ -167,7 +167,7 @@ else
                 "(भुइयाँ पोर्टल से प्राप्त किसान के भूमि की जानकारी। यह विवरण केवल आवेदन किये गए भूमि ग्राम का है।)")
         </MudText>
             
-        <MudTable Items="_farmerLandDetails" Hover="true" Dense="true" Bordered="true" Striped="true">
+        <MudTable Items="_farmerLandDetails" Hover  Dense  Bordered  Striped >
             <HeaderContent>
                 <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
                 <MudTh>@Lang.Text("Village", "ग्राम")</MudTh>
@@ -229,7 +229,7 @@ else
             <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Scheme and Component Details", "योजना एवं घटक विवरण")</strong>
            (@Lang.Text("Details of benefits availed by the farmer under government schemes.","कृषक द्वारा शासकीय योजना द्वारा लिए जाने वाले लाभ का विवरण।"))
            </MudText>
-            <MudTable Items="@_farmerSchemeDetails" Hover="true" Dense="true" Bordered="true" Striped="true">
+            <MudTable Items="@_farmerSchemeDetails" Hover  Dense  Bordered  Striped >
                 <HeaderContent>
                     <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
                     <MudTh>@Lang.Text("Village", "ग्राम")</MudTh>
@@ -284,7 +284,7 @@ else
             <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Crop Details", "फसल विवरण")</strong></MudText>
                 
             
-            <MudTable Items="_farmerCropDetails" Hover="true" Dense="true" Bordered="true" Striped="true">
+            <MudTable Items="_farmerCropDetails" Hover  Dense  Bordered  Striped >
                 <HeaderContent>
                     <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>  
                     <MudTh>@Lang.Text("Village", "ग्राम")</MudTh>                  
@@ -342,7 +342,7 @@ else
             <MudText Typo="Typo.subtitle1" Class="pa-4 pb-0"><strong>@Lang.Text("Machinery Details", "उपकरण विवरण")</strong>                
             (@Lang.Text("Equipment available to the farmer through self-purchase.","कृषक के पास स्वयं के क्रय से उपलब्ध उपकरण।"))
             </MudText>
-            <MudTable Items="_farmerMachineryDetails" Hover="true" Dense="true" Bordered="true" Striped="true">
+            <MudTable Items="_farmerMachineryDetails" Hover  Dense  Bordered  Striped >
                 <HeaderContent>
                     <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>  
                     <MudTh>@Lang.Text("Village", "ग्राम")</MudTh>                  
@@ -375,10 +375,10 @@ else
         }
 
         <MudTextField T="string" Class="mt-4" @bind-Value="_remarks" Label="@Lang.Text("Remarks", "टिप्पणी")"
-                      Placeholder="@Lang.Text("Enter remarks", "टिप्पणी दर्ज करें")" Variant="Variant.Outlined" Lines="4" FullWidth="true"
+                      Placeholder="@Lang.Text("Enter remarks", "टिप्पणी दर्ज करें")" Variant="Variant.Outlined" Lines="4" FullWidth 
                       Margin="Margin.Dense" />
 
-        <MudStack Row="true" Spacing="2" Class="mt-3">
+        <MudStack Row  Spacing="2" Class="mt-3">
 
             <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Check"
                        OnClick="ConfirmApproveAsync">

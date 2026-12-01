@@ -33,11 +33,11 @@
 
 @if (_isLoading)
 {
-    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mb-3" />
+    <MudProgressLinear Indeterminate  Color="Color.Primary" Class="mb-3" />
 }
 
 @* ===================== 1) SOURCE OFFICER ===================== *@
-<MudAlert Variant="Variant.Filled" NoIcon="true" Severity="Severity.Success" Dense="true" Class="mb-3">
+<MudAlert Variant="Variant.Filled" NoIcon  Severity="Severity.Success" Dense  Class="mb-3">
     @Lang.Text("Officer whose villages are to be relocated. *", "अधिकारी जिनका ग्राम स्थानांतरित करना है। *")
 </MudAlert>
 
@@ -73,13 +73,13 @@
     </MudItem>
 
     <MudItem xs="12">
-        <MudPaper Outlined="true" Class="pa-4">
+        <MudPaper Outlined  Class="pa-4">
             <MudText Typo="Typo.subtitle2" Color="Color.Primary" Class="mb-3">
                 @Lang.Text("Officer Details", "अधिकारी का विवरण")
             </MudText>
             <MudGrid Spacing="3">
                 <MudItem xs="12" sm="4">
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+                    <MudStack Row  AlignItems="AlignItems.Center" Spacing="3">
                         <MudAvatar Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Medium">
                             <MudIcon Icon="@Icons.Material.Filled.Person" />
                         </MudAvatar>
@@ -90,7 +90,7 @@
                     </MudStack>
                 </MudItem>
                 <MudItem xs="12" sm="4">
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+                    <MudStack Row  AlignItems="AlignItems.Center" Spacing="3">
                         <MudAvatar Color="Color.Success" Variant="Variant.Outlined" Size="Size.Medium">
                             <MudIcon Icon="@Icons.Material.Filled.Phone" />
                         </MudAvatar>
@@ -101,7 +101,7 @@
                     </MudStack>
                 </MudItem>
                 <MudItem xs="12" sm="4">
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+                    <MudStack Row  AlignItems="AlignItems.Center" Spacing="3">
                         <MudAvatar Color="Color.Info" Variant="Variant.Outlined" Size="Size.Medium">
                             <MudIcon Icon="@Icons.Material.Filled.Email" />
                         </MudAvatar>
@@ -123,7 +123,7 @@
             <MudListSubheader>
                 @Lang.Text("Select the village(s) to be relocated. *", "जिस ग्राम का स्थानांतरण करना है उनका चयन करें। *")
             </MudListSubheader>
-            <MudPaper Outlined="true">
+            <MudPaper Outlined >
                 <MudCheckBox T="bool?" TriState Value="AllSourceVillagesState" ValueChanged="OnSelectAllSourceVillages"
                              Color="Color.Primary"
                              Label="@Lang.Text("Click here to select all villages.", "सभी गांव का चयन करने के लिए यहां क्लिक करें।")" />
@@ -140,7 +140,7 @@
     else if (_sourceOfficerCode is not null)
     {
         <MudItem xs="12">
-            <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
+            <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense >
                 @Lang.Text("No villages are available for charge transfer.", "प्रभार स्थानांतरण हेतु कोई ग्राम उपलब्ध नहीं है।")
             </MudAlert>
         </MudItem>
@@ -148,7 +148,7 @@
 </MudGrid>
 
 @* ===================== 2) TARGET OFFICER ===================== *@
-<MudAlert Variant="Variant.Filled" NoIcon="true" Severity="Severity.Success" Dense="true" Class="mb-3">
+<MudAlert Variant="Variant.Filled" NoIcon  Severity="Severity.Success" Dense  Class="mb-3">
     @Lang.Text("Officer to whom the villages are to be transferred. *", "अधिकारी जिन्हें ग्राम स्थानांतरित करना है। *")
 </MudAlert>
 
@@ -184,13 +184,13 @@
     </MudItem>
 
     <MudItem xs="12">
-        <MudPaper Outlined="true" Class="pa-4">
+        <MudPaper Outlined  Class="pa-4">
             <MudText Typo="Typo.subtitle2" Color="Color.Primary" Class="mb-3">
                 @Lang.Text("Officer Details", "अधिकारी का विवरण")
             </MudText>
             <MudGrid Spacing="3">
                 <MudItem xs="12" sm="4">
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+                    <MudStack Row  AlignItems="AlignItems.Center" Spacing="3">
                         <MudAvatar Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Medium">
                             <MudIcon Icon="@Icons.Material.Filled.Person" />
                         </MudAvatar>
@@ -201,7 +201,7 @@
                     </MudStack>
                 </MudItem>
                 <MudItem xs="12" sm="4">
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+                    <MudStack Row  AlignItems="AlignItems.Center" Spacing="3">
                         <MudAvatar Color="Color.Success" Variant="Variant.Outlined" Size="Size.Medium">
                             <MudIcon Icon="@Icons.Material.Filled.Phone" />
                         </MudAvatar>
@@ -212,7 +212,7 @@
                     </MudStack>
                 </MudItem>
                 <MudItem xs="12" sm="4">
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+                    <MudStack Row  AlignItems="AlignItems.Center" Spacing="3">
                         <MudAvatar Color="Color.Info" Variant="Variant.Outlined" Size="Size.Medium">
                             <MudIcon Icon="@Icons.Material.Filled.Email" />
                         </MudAvatar>
@@ -234,8 +234,8 @@
             <MudListSubheader>
                 @Lang.Text("Villages already under the officer.", "अधिकारी के पास पूर्व में मौजूद ग्राम।")
             </MudListSubheader>
-            <MudPaper Outlined="true">
-                <MudChipSet T="int?" Color="Color.Primary" ReadOnly="true" Variant="Variant.Text">
+            <MudPaper Outlined >
+                <MudChipSet T="int?" Color="Color.Primary" ReadOnly  Variant="Variant.Text">
                     @foreach (var v in _targetExistingVillages)
                     {
                         <MudChip T="int?" Text="@v.VillageName" Value="@v.VillageCode" />
@@ -247,7 +247,7 @@
     else if (_targetOfficerCode is not null)
     {
         <MudItem xs="12">
-            <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
+            <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense >
                 @Lang.Text("No villages already under the officer.", "अधिकारी के पास पूर्व में मौजूद ग्राम नहीं।")
             </MudAlert>
         </MudItem>
@@ -255,7 +255,7 @@
 </MudGrid>
 
 @* ===================== 3) VACANT VILLAGES IN BLOCK (target district) ===================== *@
-<MudAlert Variant="Variant.Filled" NoIcon="true" Severity="Severity.Success" Dense="true" Class="mb-3">
+<MudAlert Variant="Variant.Filled" NoIcon  Severity="Severity.Success" Dense  Class="mb-3">
     @Lang.Text("Available village in block", "विकासखण्ड में मौजूद रिक्त ग्राम")
 </MudAlert>
 <MudGrid Spacing="3" Class="mb-4">
@@ -276,7 +276,7 @@
             <MudListSubheader>
                 @Lang.Text("Villages available for officer.", "अधिकारी के लिए उपलब्ध ग्राम।")
             </MudListSubheader>
-            <MudPaper Outlined="true">
+            <MudPaper Outlined >
                 <MudCheckBox T="bool?" TriState Value="AllVacantVillagesState" ValueChanged="OnSelectAllVacantVillages"
                              Color="Color.Primary"
                              Label="@Lang.Text("Click here to select all villages.", "सभी गांव का चयन करने के लिए यहां क्लिक करें।")" />
@@ -293,18 +293,18 @@
     else if (_blockCode is not null)
     {
         <MudItem xs="12">
-            <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
+            <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense >
                 @Lang.Text("No vacant villages are available in this block.", "इस विकासखण्ड में कोई रिक्त ग्राम उपलब्ध नहीं है।")
             </MudAlert>
         </MudItem>
     }
 </MudGrid>
 
-<MudStack Row="true" Spacing="1">
+<MudStack Row  Spacing="1">
     <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="SaveOfficerChargeTransfer" Disabled="_isLoading">
         @if (_isLoading)
         {
-            <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+            <MudProgressCircular Size="Size.Small" Indeterminate  Class="mr-2" />
             <span>@Lang.Text("Saving...", "सुरक्षित हो रहा है...")</span>
         }
         else

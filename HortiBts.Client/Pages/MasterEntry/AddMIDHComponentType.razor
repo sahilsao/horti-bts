@@ -75,7 +75,7 @@
             <MudItem xs="12" sm="3">
                 <MudNumericField T="int?" @bind-Value="_selectedMidhComponentTypeId"
                                  Label="@Lang.Text("MIDH Component Type ID","MIDH घटक प्रकार ID")" Variant="Variant.Outlined"
-                                 Required Immediate="true" />
+                                 Required Immediate  />
             </MudItem>
 
             <!-- English Name -->
@@ -84,7 +84,7 @@
                               Label="@Lang.Text("MIDH Component Type Name (English)","MIDH घटक प्रकार का नाम (अंग्रेज़ी)")"
                               Variant="Variant.Outlined" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishHindiWithSpecialCharsName(value,Lang.Text)))"
-                              Immediate="true" />
+                              Immediate  />
             </MudItem>
 
             <!-- Hindi Name -->
@@ -93,7 +93,7 @@
                               Label="@Lang.Text("MIDH Component Type Name (Hindi)","MIDH घटक प्रकार का नाम (हिंदी)")"
                               Variant="Variant.Outlined" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishHindiWithSpecialCharsName(value,Lang.Text)))"
-                              Immediate="true" />
+                              Immediate  />
             </MudItem>
 
             <!-- English Description -->
@@ -102,7 +102,7 @@
                               Label="@Lang.Text("MIDH Component Type Description (English)","MIDH घटक प्रकार का विवरण (अंग्रेज़ी)")"
                               Variant="Variant.Outlined" Lines="3" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishDescription(value,Lang.Text)))"
-                              Immediate="true" />
+                              Immediate  />
             </MudItem>
 
             <!-- Hindi Description -->
@@ -111,7 +111,7 @@
                               Label="@Lang.Text("MIDH Component Type Description (Hindi)","MIDH घटक प्रकार का विवरण (हिंदी)")"
                               Variant="Variant.Outlined" Lines="3" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.HindiDescription(value,Lang.Text)))"
-                              Immediate="true" />
+                              Immediate  />
             </MudItem>
 
         </MudGrid>
@@ -119,13 +119,13 @@
     </div>
 
     <!-- Buttons -->
-    <MudStack Row="true" Spacing="1">
+    <MudStack Row  Spacing="1">
 
         <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="SaveMidhComponentType" Disabled="_isLoading">
 
             @if (_isLoading)
             {
-                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                <MudProgressCircular Size="Size.Small" Indeterminate  Class="mr-2" />
 
                 <span>
                     @Lang.Text("Saving...", "सुरक्षित हो रहा है...")
@@ -155,14 +155,14 @@
 <!-- MIDH Component Type List -->
 @if (_midhComponentsTypes.Any())
 {
-    <MudTable Items="_filteredMidhComponentsTypes" Dense="true" Hover="true" Elevation="1" Class="mt-4">
+    <MudTable Items="_filteredMidhComponentsTypes" Dense  Hover  Elevation="1" Class="mt-4">
         <ToolBarContent>
             <MudText Typo="Typo.h6">
                 @Lang.Text("MIDH Component Types", "MIDH घटक प्रकार")
             </MudText>
             <MudSpacer />
             <MudTextField @bind-Value="_searchString" Placeholder="@Lang.Text("Search", "खोजें")"
-                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" />
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate  />
 
         </ToolBarContent>
         <HeaderContent>
@@ -218,7 +218,7 @@
                            Color="Color.Success" Disabled="@_togglingIds.Contains(context.ComponentTypeId)" />
             </MudTd>
             <MudTd DataLabel="@Lang.Text("Edit", "संपादित करें")">
-                <MudStack Row="true" Spacing="1">
+                <MudStack Row  Spacing="1">
                     <MudTooltip Text="@Lang.Text("Edit", "संपादित करें")">
                         <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary" Size="Size.Small"
                                        OnClick="@(() => LoadForEdit(context))" />

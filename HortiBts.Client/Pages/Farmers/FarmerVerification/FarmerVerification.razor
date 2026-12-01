@@ -60,19 +60,19 @@
 
     <MudItem xs="12" sm="4">
         <MudAutocomplete T="VillagesDto" Label="@Lang.Text("Village", "ग्राम")" Variant="Variant.Outlined"
-                         Value="_selectedVillage" ValueChanged="OnVillageSelected" Clearable="true" SearchFunc="SearchVillages"
+                         Value="_selectedVillage" ValueChanged="OnVillageSelected" Clearable  SearchFunc="SearchVillages"
                          ToStringFunc="@(v => v is null ? string.Empty : Lang.Text(v.VillageName!, v.VillageNameHi!))"
-                         Disabled="_selectedSubdistrictId is null || _isLoadingVillages" ResetValueOnEmptyText="true"
-                         CoerceText="true" />
+                         Disabled="_selectedSubdistrictId is null || _isLoadingVillages" ResetValueOnEmptyText 
+                         CoerceText  />
     </MudItem>
 </MudGrid>
 @* ---------- Search / Reset ---------- *@
-<MudStack Row="true" Spacing="3" Class="mb-6">
+<MudStack Row  Spacing="3" Class="mb-6">
     <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SearchByLocationAsync"
                Disabled="_isLoading || _selectedVillageId is null">
         @if (_isLoading)
         {
-            <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+            <MudProgressCircular Size="Size.Small" Indeterminate  Class="mr-2" />
             <span>@Lang.Text("Searching...", "खोजा जा रहा है...")</span>
         }
         else
@@ -99,14 +99,14 @@
         @Lang.Text("Farmers found:", "कृषक पाए गए:") @_villageFarmers.Count
     </MudText>
 
-    <MudDataGrid Items="_villageFarmers" Hover="true" Dense="true" Elevation="1" SortMode="SortMode.Single"
+    <MudDataGrid Items="_villageFarmers" Hover  Dense  Elevation="1" SortMode="SortMode.Single"
                  AllowUnsorted="false" Filterable="false" QuickFilter="_quickFilter" Class="mt-2">
         <ToolBarContent>
             <MudText Typo="Typo.h6">@Lang.Text("Farmers", "कृषक सूची")</MudText>
             <MudSpacer />
             <MudTextField @bind-Value="_searchString"
                           Placeholder="@Lang.Text("Search by UFID & Farmer Name", "यु.एफ.आई.डी और किसान के नाम से खोजें")"
-                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" Class="mt-0" />
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate  Class="mt-0" />
         </ToolBarContent>
         <Columns>
             <PropertyColumn Property="x => x.UfId" Title="@Lang.Text("UFID", "यूएफ आईडी")" />
@@ -128,7 +128,7 @@
 
             <TemplateColumn Title="@Lang.Text("Actions", "विकल्प")" Sortable="false">
                 <CellTemplate>
-                    <MudStack Row="true" Spacing="1">
+                    <MudStack Row  Spacing="1">
                         <MudButton Variant="Variant.Filled" Color="Color.Success" Size="Size.Small"
                                    OnClick="@(() => Approve(context.Item))">
                             @Lang.Text("Approve", "स्वीकृत")

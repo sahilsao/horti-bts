@@ -21,12 +21,12 @@
 <PageTitle>@Lang.Text("Login", "लॉगिन")</PageTitle>
 <MudStack AlignItems="AlignItems.Center" Justify="Justify.Center" Style="min-height:calc(100vh - 64px);">
     <MudGrid Justify="Justify.FlexEnd">
-        @* <MudHidden Breakpoint="Breakpoint.Lg" Invert="true">
+        @* <MudHidden Breakpoint="Breakpoint.Lg" Invert >
             <MudItem sm="5" Class="ml-15 mt-10">
                 <MudImage Src="images/illustrations/login.svg"
                           Alt="Background"
                           Width="400"
-                          Fluid="true" />
+                          Fluid  />
             </MudItem>
         </MudHidden> *@
         <MudSpacer />
@@ -61,7 +61,7 @@
                         {
                             <MudSelect T="int?" Label="जिला चुने" Placeholder="--जिला चुने--"
                                        Value="_selectedDistrictCensus" ValueChanged="OnDistrictChanged"
-                                       Variant="Variant.Outlined" FullWidth="true" Class="mb-3">
+                                       Variant="Variant.Outlined" FullWidth  Class="mb-3">
                                 @foreach (var d in _districts)
                                 {
                                     <MudSelectItem T="int?" Value="@((int?)d.DistrictCensus)">
@@ -96,7 +96,7 @@
                                    Disabled="@_isLoading">
                             @if (_isLoading)
                             {
-                                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                                <MudProgressCircular Size="Size.Small" Indeterminate  Class="mr-2" />
                                 <span>@Lang.Text("Login Processing", "लॉग इन हो रहा है...")</span>
                             }
                             else

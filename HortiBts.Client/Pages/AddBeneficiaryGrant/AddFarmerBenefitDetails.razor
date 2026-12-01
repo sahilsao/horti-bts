@@ -48,7 +48,7 @@
 
     @foreach (var item in _reportData)
     {
-        <MudPaper Elevation="1" Outlined="true" Class="pa-4 mt-4">
+        <MudPaper Elevation="1" Outlined  Class="pa-4 mt-4">
             <MudGrid Spacing="3">
                 <MudItem xs="12" sm="4">
                     <MudText Typo="Typo.body2" Color="Color.Secondary">
@@ -79,8 +79,8 @@
             </MudGrid>
         </MudPaper>
 
-        <MudTable Items="_reportData" SortLabel="Sort By" Bordered="true" HeaderClass="report-header-row" Dense="true"
-                  Hover="true" Elevation="1" Class="mt-4">
+        <MudTable Items="_reportData" SortLabel="Sort By" Bordered  HeaderClass="report-header-row" Dense 
+                  Hover  Elevation="1" Class="mt-4">
             <HeaderContent>
                 <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
                 <MudTh>
@@ -172,25 +172,25 @@
     </MudText>
 
     <MudForm @ref="_form" Model="@this">
-        <MudPaper Outlined="true" Class="pa-4">
+        <MudPaper Outlined  Class="pa-4">
             <MudGrid Spacing="3" Class="mb-4">
                 <MudItem xs="12" sm="4">
-                    <MudNumericField T="decimal?" @bind-Value="_area" Format="N2" Immediate="true"
+                    <MudNumericField T="decimal?" @bind-Value="_area" Format="N2" Immediate 
                                      Label="@Lang.Text("Area", "रकबा")" Variant="Variant.Outlined" Required Min="0" />
 
                 </MudItem>
 
                 <MudItem xs="12" sm="4">
-                    <MudNumericField T="decimal?" @bind-Value="_itemNumber" Immediate="true"
+                    <MudNumericField T="decimal?" @bind-Value="_itemNumber" Immediate 
                                      Label="@Lang.Text("Item Number (if any)", "सामग्री संख्या (यदि कोई हो)")" Variant="Variant.Outlined"
                                      Required Min="0" />
 
                 </MudItem>
 
                 <MudItem xs="12" sm="4">
-                    <MudSelect T="int" Label="@Lang.Text("Benefit", "लाभ")" Variant="Variant.Outlined" MultiSelection="true"
+                    <MudSelect T="int" Label="@Lang.Text("Benefit", "लाभ")" Variant="Variant.Outlined" MultiSelection 
                                @bind-SelectedValues="_selectedBenefitIds" ToStringFunc="@GetBenefitName"
-                               MultiSelectionTextFunc="@GetSelectedBenefitText" Required Clearable="true">
+                               MultiSelectionTextFunc="@GetSelectedBenefitText" Required Clearable >
                         @foreach (var b in _benefits)
                         {
                             <MudSelectItem T="int" Value="@b.BenefitId">@b.BenefitNameHi</MudSelectItem>
@@ -199,14 +199,14 @@
                 </MudItem>
 
                 <MudItem xs="12" sm="4">
-                    <MudNumericField T="decimal?" @bind-Value="_totalCostAmount" Format="N2" Immediate="true"
+                    <MudNumericField T="decimal?" @bind-Value="_totalCostAmount" Format="N2" Immediate 
                                      Label="@Lang.Text("Total Cost Amount", "कुल लागत राशि")" Variant="Variant.Outlined" Required
                                      Min="0" />
 
                 </MudItem>
 
                 <MudItem xs="12" sm="4">
-                    <MudNumericField T="decimal?" @bind-Value="_totalSubsidyAmount" Format="N2" Immediate="true"
+                    <MudNumericField T="decimal?" @bind-Value="_totalSubsidyAmount" Format="N2" Immediate 
                                      Label="@Lang.Text("Total Subsidy Amount", "कुल अनुदान राशि")" Variant="Variant.Outlined"
                                      Required Min="0" />
 
@@ -216,11 +216,11 @@
                                   @bind-Value="_remarks" Lines="3" />
                 </MudItem>
             </MudGrid>
-            <MudStack Row="true" Spacing="1">
+            <MudStack Row  Spacing="1">
                 <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="SaveBenefit" Disabled="_isLoading">
                     @if (_isLoading)
                     {
-                        <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                        <MudProgressCircular Size="Size.Small" Indeterminate  Class="mr-2" />
                         <span>@Lang.Text("Saving...", "सुरक्षित हो रहा है...")</span>
                     }
                     else

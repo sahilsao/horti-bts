@@ -46,7 +46,7 @@
                 <MudGrid Spacing="3" Class="mb-4">
                     <MudItem xs="12" sm="4">
                         <MudSelect T="int?" Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
-                                   @bind-Value="_selectedFinancialYear" Variant="Variant.Outlined" FullWidth="true"
+                                   @bind-Value="_selectedFinancialYear" Variant="Variant.Outlined" FullWidth 
                                    Class="mb-3" Required>
                             @foreach (var f in _finyears)
                             {
@@ -75,25 +75,25 @@
                             <MudTextField T="string" @bind-Value="_aadhaarNo"
                                           Placeholder="@Lang.Text("Enter Aadhaar Number", "आधार नंबर दर्ज करे")"
                                           Label="@Lang.Text("Aadhaar Number", "आधार नंबर")" Variant="Variant.Outlined"
-                                          Mask="@(new PatternMask("0000 0000 0000"))" MaxLength="14" Immediate="true" Clearable="true"
+                                          Mask="@(new PatternMask("0000 0000 0000"))" MaxLength="14" Immediate  Clearable 
                                           Required />
                         </MudItem>
                         <MudItem xs="12" sm="4">
                             <MudTextField @bind-Value="_farmerNameEng"
                                           Label="@Lang.Text("Name of the farmer (as per Aadhaar card, in English)", "कृषक का नाम(आधार कार्ड के अनुसार,अंग्रेजी में)")"
                                           Placeholder="@Lang.Text("Enter Name of the farmer (as per Aadhaar card, in English)", "कृषक का नाम(आधार कार्ड के अनुसार,अंग्रेजी में) दर्ज करे")"
-                                          Variant="Variant.Outlined" Required Validation="@V.EnglishName" Immediate="true" />
+                                          Variant="Variant.Outlined" Required Validation="@V.EnglishName" Immediate  />
                         </MudItem>
                         <MudItem xs="12" sm="4">
                             <MudTextField @bind-Value="_farmerNameHi"
                                           Label="@Lang.Text("Name of the farmer (as per Aadhaar card, in Hindi)", "कृषक का नाम(आधार कार्ड के अनुसार,हिंदी में)")"
                                           Placeholder="@Lang.Text("Enter Name of the farmer (as per Aadhaar card, in Hindi)", "कृषक का नाम(आधार कार्ड के अनुसार,हिंदी में) दर्ज करे")"
-                                          Variant="Variant.Outlined" Required Validation="@V.HindiName" Immediate="true" />
+                                          Variant="Variant.Outlined" Required Validation="@V.HindiName" Immediate  />
                         </MudItem>
                         <MudItem xs="12" sm="4">
                             <MudSelect T="string" @bind-Value="_relation" Label="@Lang.Text("Relation", "संबंध")"
                                        Placeholder="@Lang.Text("Select Relation", "संबंध चुनें")" Variant="Variant.Outlined"
-                                       Clearable="true" Required>
+                                       Clearable  Required>
                                 <MudSelectItem T="string" Value="@("पिता")">पिता</MudSelectItem>
                                 <MudSelectItem T="string" Value="@("माता")">माता</MudSelectItem>
                                 <MudSelectItem T="string" Value="@("पति")">पति</MudSelectItem>
@@ -103,19 +103,19 @@
                             <MudTextField T="string" @bind-Value="_fatherName"
                                           Label="@Lang.Text("Father/Mother/Husband Name", "पिता/माता/पति का नाम")"
                                           Placeholder="@Lang.Text("Enter Father/Mother/Husband Name", "पिता/माता/पति का नाम दर्ज करे")"
-                                          Variant="Variant.Outlined" MaxLength="200" Validation="@V.HindiName" Immediate="true"
+                                          Variant="Variant.Outlined" MaxLength="200" Validation="@V.HindiName" Immediate 
                                           Required />
                         </MudItem>
                         <MudItem xs="12" sm="4">
                             <MudDatePicker @bind-Date="_dob" Label="@Lang.Text("Date of Birth", "जन्म तिथि")"
                                            Placeholder="@Lang.Text("Select Date of Birth","जन्म तिथि चुनें")"
                                            Variant="Variant.Outlined" DateFormat="dd/MM/yyyy" MinDate="@_minDate" MaxDate="@_maxDate"
-                                           Clearable="true" Required />
+                                           Clearable  Required />
                         </MudItem>
                         <MudItem xs="12" sm="3">
                             <MudSelect T="string" @bind-Value="_gender" Label="@Lang.Text("Gender", "लिंग")"
                                        Placeholder="@Lang.Text("Select Gender","लिंग चुनें")" Variant="Variant.Outlined"
-                                       FullWidth="true" Required>
+                                       FullWidth  Required>
 
                                 <MudSelectItem T="string" Value="@("M")">
                                     @Lang.Text("Male", "पुरुष")
@@ -134,7 +134,7 @@
                         <MudItem xs="12" sm="3">
                             <MudSelect T="int?" Label="@Lang.Text("Category", "वर्ग")"
                                        Placeholder="@Lang.Text("Select Category","वर्ग चुनें")" Value="_selectedCategory"
-                                       ValueChanged="OnCategoryChanged" Variant="Variant.Outlined" FullWidth="true"
+                                       ValueChanged="OnCategoryChanged" Variant="Variant.Outlined" FullWidth 
                                        Required>
 
                                 @foreach (var c in _categories)
@@ -151,7 +151,7 @@
                                 <MudSelect T="int?" @bind-Value="_selectedSubCategory"
                                            Label="@Lang.Text("Select Subcategory", "उपवर्ग चुने")"
                                            Placeholder="@Lang.Text("Select Subcategory","उपवर्ग चुनें")" Variant="Variant.Outlined"
-                                           FullWidth="true" Required>
+                                           FullWidth  Required>
 
                                     @foreach (var sub in _subcategories)
                                     {
@@ -166,7 +166,7 @@
                             <MudTextField T="string" @bind-Value="_membershipNo"
                                           Label="@Lang.Text("Membership Number", "सदस्यता संख्या")"
                                           Placeholder="@Lang.Text("Enter Membership Number","सदस्यता संख्या दर्ज करे")"
-                                          Variant="Variant.Outlined" MaxLength="20" Immediate="true" />
+                                          Variant="Variant.Outlined" MaxLength="20" Immediate  />
                         </MudItem>
                     </MudGrid>
                     <MudText Typo="Typo.subtitle1" HtmlTag="u" Class="pa-4"><strong>@Lang.Text("Residential Details", "निवास का विवरण")</strong>
@@ -174,7 +174,7 @@
                     <MudGrid Spacing="3">
                         <MudItem xs="12" sm="4">
                             <MudSelect T="int?" Value="_selectedDistrictCensus" Label="@Lang.Text("District", "जिला")"
-                                       Variant="Variant.Outlined" ValueChanged="OnDistrictChanged" ReadOnly="true">
+                                       Variant="Variant.Outlined" ValueChanged="OnDistrictChanged" ReadOnly >
 
                                 @foreach (var d in _districts)
                                 {
@@ -186,7 +186,7 @@
                         </MudItem>
                         <MudItem xs="12" sm="4">
                             <MudSelect T="int?" Value="_selectedSubDistrictCode" Label="@Lang.Text("Block", "विकासखण्ड")"
-                                       Variant="Variant.Outlined" ValueChanged="OnSubDistrictChanged" ReadOnly="true">
+                                       Variant="Variant.Outlined" ValueChanged="OnSubDistrictChanged" ReadOnly >
 
 
                                 @foreach (var s in _subdistricts)

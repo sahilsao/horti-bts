@@ -39,21 +39,21 @@
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_BenefitNameEn" @ref="_benefitNameEnField"
                               Label="@Lang.Text("Benefit Name (English)", "लाभ का नाम (अंग्रेज़ी)")" Variant="Variant.Outlined"
-                              Required Validation="@V.EnglishName" Immediate="true" />
+                              Required Validation="@V.EnglishName" Immediate  />
             </MudItem>
 
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_BenefitNameHi"
                               Label="@Lang.Text("Benefit Name (Hindi)", "लाभ का नाम (हिंदी)")" Variant="Variant.Outlined"
-                              Required Validation="@V.HindiName" Immediate="true" />
+                              Required Validation="@V.HindiName" Immediate  />
             </MudItem>
         </MudGrid>
     </div>
-    <MudStack Row="true" Spacing="1">
+    <MudStack Row  Spacing="1">
         <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="SaveBenefit" Disabled="_isLoading">
             @if (_isLoading)
             {
-                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                <MudProgressCircular Size="Size.Small" Indeterminate  Class="mr-2" />
                 <span>@Lang.Text("Saving...", "सुरक्षित हो रहा है...")</span>
             }
             else if (_selectedBenefitId is null)
@@ -73,12 +73,12 @@
 
 @if (_benefits.Any())
 {
-    <MudTable Items="_filteredBenefits" SortLabel="Sort By" Dense="true" Hover="true" Elevation="1" Class="mt-4">
+    <MudTable Items="_filteredBenefits" SortLabel="Sort By" Dense  Hover  Elevation="1" Class="mt-4">
         <ToolBarContent>
             <MudText Typo="Typo.h6">@Lang.Text("Benefits", "लाभ सूची")</MudText>
             <MudSpacer />
             <MudTextField @bind-Value="_searchString" Placeholder="@Lang.Text("Search", "खोजें")"
-                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" />
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate  />
         </ToolBarContent>
         <HeaderContent>
             <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>

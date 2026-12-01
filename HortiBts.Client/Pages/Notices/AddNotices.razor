@@ -30,7 +30,7 @@
                 <MudTextField @bind-Value="_noticeSubject" @ref="_noticeSubjectField"
                               Label="@Lang.Text("Subject", "विषय")" Variant="Variant.Outlined" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishHindiWithSpecialCharsName(value, Lang.Text)))"
-                              Immediate="true" />
+                              Immediate  />
             </MudItem>
 
             <MudItem xs="12" sm="4">
@@ -54,18 +54,18 @@
             </MudItem>
             <MudItem xs="12" sm="4">
                 <MudDatePicker Label="@Lang.Text("Start Date", "आरंभ तिथि")" Variant="Variant.Outlined" Required
-                               DateFormat="dd/MM/yyyy" Editable="true" Date="_startDate" DateChanged="OnStartDateChanged" />
+                               DateFormat="dd/MM/yyyy" Editable  Date="_startDate" DateChanged="OnStartDateChanged" />
             </MudItem>
 
             <MudItem xs="12" sm="4">
                 <MudDatePicker Label="@Lang.Text("End Date", "समाप्ति तिथि")" Variant="Variant.Outlined" Required
-                               DateFormat="dd/MM/yyyy" Editable="true" MinDate="_startDate" @bind-Date="_endDate" />
+                               DateFormat="dd/MM/yyyy" Editable  MinDate="_startDate" @bind-Date="_endDate" />
             </MudItem>
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_noticeDescription" Label="@Lang.Text("Description", "विवरण")"
                               Variant="Variant.Outlined" Lines="3" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishHindiWithSpecialCharsName(value, Lang.Text)))"
-                              Immediate="true" />
+                              Immediate  />
             </MudItem>
         </MudGrid>
 
@@ -79,7 +79,7 @@
                 <MudFileUpload @ref="_fileUploadPDF" T="IBrowserFile" Accept=".pdf" Required
                                Validation="@V.Pdf" @bind-Files="_filesPDF">
                     <CustomContent Context="uploader">
-                        <MudPaper Outlined="true"
+                        <MudPaper Outlined 
                                   Class="pa-6 d-flex flex-column align-center justify-center gap-2 rounded-lg"
                                   Style="border-style:dashed; border-width:2px; cursor:pointer; min-height:140px;"
                                   @onclick="@uploader.OpenFilePickerAsync">
@@ -96,7 +96,7 @@
                     <SelectedTemplate Context="selectedFile">
                         @if (selectedFile is not null)
                         {
-                            <MudPaper Outlined="true" Class="pa-3 mt-2 d-flex align-center gap-3 rounded-lg">
+                            <MudPaper Outlined  Class="pa-3 mt-2 d-flex align-center gap-3 rounded-lg">
                                 <MudIcon Icon="@Icons.Material.Filled.PictureAsPdf" Color="Color.Error" Size="Size.Large" />
                                 <MudStack Spacing="0" Class="flex-grow-1" Style="min-width:0;">
                                     <MudText Typo="Typo.body2" Class="text-truncate">@selectedFile.Name</MudText>
@@ -126,11 +126,11 @@
             </MudGrid>
         </div>
 
-        <MudStack Row="true" Spacing="1">
+        <MudStack Row  Spacing="1">
             <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="SaveNotice" Disabled="_isLoading">
                 @if (_isLoading)
                 {
-                    <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                    <MudProgressCircular Size="Size.Small" Indeterminate  Class="mr-2" />
                     <span>@Lang.Text("Saving...", "सुरक्षित हो रहा है...")</span>
                 }
                 else if (_selectedNoticeId is null)
@@ -150,12 +150,12 @@
 
     @if (_notices.Any())
     {
-        <MudTable Items="_filteredNotices" SortLabel="Sort By" Dense="true" Hover="true" Elevation="1" Class="mt-4">
+        <MudTable Items="_filteredNotices" SortLabel="Sort By" Dense  Hover  Elevation="1" Class="mt-4">
             <ToolBarContent>
                 <MudText Typo="Typo.h6">@Lang.Text("Notices", "नोटिस")</MudText>
                 <MudSpacer />
                 <MudTextField @bind-Value="_searchString" Placeholder="@Lang.Text("Search", "खोजें")"
-                              Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" />
+                              Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate  />
             </ToolBarContent>
             <HeaderContent>
                 <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
@@ -198,7 +198,7 @@
                                Disabled="@_togglingActiveIds.Contains(context.NoticeId!)" />
                 </MudTd>
                 <MudTd DataLabel="@Lang.Text("Edit", "संपादित करें")">
-                    <MudStack Row="true" Spacing="1">
+                    <MudStack Row  Spacing="1">
 
                         <MudTooltip Text="@Lang.Text("View", "देखें")">
                             <MudIconButton Icon="@Icons.Material.Filled.Visibility" Color="Color.Info" Size="Size.Small"

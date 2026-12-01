@@ -99,7 +99,7 @@
         <MudSelect T="int?"
                    Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
                    @bind-Value="_selectedFinancialYear"
-                   Variant="Variant.Outlined" FullWidth="true" Class="mb-3"
+                   Variant="Variant.Outlined" FullWidth  Class="mb-3"
                    Required>
             @foreach (var f in _finyears)
             {
@@ -110,7 +110,7 @@
         </MudSelect>
     </MudItem>
 </MudGrid>
-<MudStack Row="true" Spacing="1">
+<MudStack Row  Spacing="1">
     <MudButton Variant="Variant.Filled"
                Color="Color.Success"
                OnClick="LoadReport"
@@ -118,7 +118,7 @@
         @if (_isLoading)
         {
             <MudProgressCircular Size="Size.Small"
-                                 Indeterminate="true"
+                                 Indeterminate 
                                  Class="mr-2" />
             <span>@Lang.Text("Loading...", "लोड हो रहा है...")</span>
         }
@@ -153,8 +153,8 @@
     </MudStack>
     <MudTable Items="_filteredReportData"
               SortLabel="Sort By"
-              Dense="true"
-              Hover="true"
+              Dense 
+              Hover 
               Bordered=" true"
               HeaderClass="report-header-row"
               Elevation="1"
@@ -167,7 +167,7 @@
             <MudSpacer />
             <MudTextField @bind-Value="_searchString" Placeholder="@Lang.Text("Search", "खोजें")"
                           Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
-                          Immediate="true" Class="mr-4" />
+                          Immediate  Class="mr-4" />
             <MudTooltip Text="@Lang.Text("Export to Excel", "एक्सेल में निर्यात करें")">
                 <MudIconButton Icon="@Icons.Custom.FileFormats.FileExcel" Color="Color.Success" OnClick="ExportToExcel" />
             </MudTooltip>

@@ -37,7 +37,7 @@
             <MudItem xs="12" sm="4">
                 <MudSelect T="int?" @bind-Value="_selectedUserTypeId"
                            Label="@Lang.Text("Select User Type", "उपयोगकर्ता प्रकार चुनें")" Variant="Variant.Outlined"
-                           FullWidth="true" Class="mb-3" Required>
+                           FullWidth  Class="mb-3" Required>
                     @foreach (var user in _userTypes)
                     {
                         <MudSelectItem T="int?" Value="@((int?)user.UserId)">
@@ -48,7 +48,7 @@
             </MudItem>
             <MudItem xs="12" sm="4">
                 <MudSelect T="int?" Label="@Lang.Text("Select District", "जिला चुने")"
-                           @bind-Value="_selectedDistrictCensus" Variant="Variant.Outlined" FullWidth="true" Class="mb-3"
+                           @bind-Value="_selectedDistrictCensus" Variant="Variant.Outlined" FullWidth  Class="mb-3"
                            Required>
                     @foreach (var d in _districts)
                     {
@@ -60,7 +60,7 @@
             </MudItem>
             <MudItem xs="12" sm="4">
                 <MudSelect T="int?" Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
-                           @bind-Value="_selectedFinancialYear" Variant="Variant.Outlined" FullWidth="true" Class="mb-3"
+                           @bind-Value="_selectedFinancialYear" Variant="Variant.Outlined" FullWidth  Class="mb-3"
                            Required>
                     @foreach (var f in _finyears)
                     {
@@ -81,11 +81,11 @@
                                  Variant="Variant.Outlined" Format="F2" Step="0.01M" Min="0" Required />
             </MudItem>
         </MudGrid>
-        <MudStack Row="true" Spacing="1">
+        <MudStack Row  Spacing="1">
             <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="SaveTarget" Disabled="_isLoading">
                 @if (_isLoading)
                 {
-                    <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                    <MudProgressCircular Size="Size.Small" Indeterminate  Class="mr-2" />
                     <span>@Lang.Text("Saving...", "सुरक्षित हो रहा है...")</span>
                 }
                 else if (_selectedTargetId is null)
@@ -105,12 +105,12 @@
 </MudForm>
 @if (_targets.Any())
 {
-    <MudTable Items="_filteredTargets" SortLabel="Sort By" Dense="true" Hover="true" Elevation="1" Class="mt-4">
+    <MudTable Items="_filteredTargets" SortLabel="Sort By" Dense  Hover  Elevation="1" Class="mt-4">
         <ToolBarContent>
             <MudText Typo="Typo.h6">@Lang.Text("Targets", "लक्ष्य")</MudText>
             <MudSpacer />
             <MudTextField @bind-Value="_searchString" Placeholder="@Lang.Text("Search", "खोजें")"
-                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" />
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate  />
         </ToolBarContent>
         <HeaderContent>
             <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
@@ -147,7 +147,7 @@
                             @context.TargetArea.ToString("F2")</MudTd>
                             <MudTd DataLabel="@Lang.Text("Financial Year", "वित्तीय वर्ष")">@context.FinancialYear</MudTd>
                             <MudTd DataLabel="@Lang.Text("Edit", "संपादित करें")">
-                                <MudStack Row="true" Spacing="1">
+                                <MudStack Row  Spacing="1">
                                     <MudTooltip Text="@Lang.Text("Edit", "संपादित करें")">
                                         <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary" Size="Size.Small"
                                                        OnClick="@(() => LoadForEdit(context))" />

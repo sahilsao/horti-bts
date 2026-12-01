@@ -5,7 +5,7 @@
 @inject IUserContextService UserContextService
 @inject FinancialYearsApiService FinancialYearsApiService
 
-<MudNavMenu Bordered="true" MultiExpansion="false" Margin="Margin.Normal" Color="Color.Primary">
+<MudNavMenu Bordered  MultiExpansion="false" Margin="Margin.Normal" Color="Color.Primary">
     <AuthorizeView Roles="RHEO">
         <Authorized>
             <MudNavLink Href="/rheo/dashboard" Match="NavLinkMatch.Prefix" Ripple
@@ -27,7 +27,7 @@
                         @if (_finyears.FirstOrDefault() is { } financialYear)
                         {
                             <MudNavLink Href="@($"/reports/applications/current/farmerwise-farmer-applications-list/false")"
-                                        Match="NavLinkMatch.Prefix" Ripple="true" Icon="material-symbols-outlined/domain">
+                                        Match="NavLinkMatch.Prefix" Ripple  Icon="material-symbols-outlined/domain">
 
                                 @Lang.Text(
                                     "Farmer Wise Applications List",
@@ -35,7 +35,7 @@
 
                             </MudNavLink>
                              <MudNavLink Href="@($"/reports/applications/current/farmerwise-farmer-applications-list/true")"
-                                        Match="NavLinkMatch.Prefix" Ripple="true" Icon="material-symbols-outlined/domain_verification">
+                                        Match="NavLinkMatch.Prefix" Ripple  Icon="material-symbols-outlined/domain_verification">
 
                                 @Lang.Text(
                                     "Farmer Wise Applications Verification",

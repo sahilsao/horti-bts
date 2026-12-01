@@ -51,11 +51,11 @@
     </MudItem>
 </MudGrid>
 
-<MudStack Row="true" Spacing="1">
+<MudStack Row  Spacing="1">
     <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="LoadReport" Disabled="_isLoading">
         @if (_isLoading)
         {
-            <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+            <MudProgressCircular Size="Size.Small" Indeterminate  Class="mr-2" />
             <span>@Lang.Text("Loading...", "लोड हो रहा है...")</span>
         }
         else
@@ -71,8 +71,8 @@
 @if (_reportData.Any())
 {
     <MudText Typo="Typo.body2" Class="mt-4">@Lang.Text("Farmers have been selected on a first-come, first-served basis. Entries for the grants under each scheme must be made individually.", "कृपया पहले आओ पहले पाओ के आधार पर कृषकों का चयन किया गया है| प्रत्येक योजना के अनुदान की एंट्री के लिए एक एक कर एंट्री किया जाना है|")</MudText>
-    <MudTable Items="_filteredReportData" SortLabel="Sort By" Bordered="true" HeaderClass="report-header-row" Dense="true"
-              Hover="true" Elevation="1" Class="mt-4">
+    <MudTable Items="_filteredReportData" SortLabel="Sort By" Bordered  HeaderClass="report-header-row" Dense 
+              Hover  Elevation="1" Class="mt-4">
         <ToolBarContent>
             <MudText Typo="Typo.h6">
                 @Lang.Text("List of Farmers ", "कृषकों की सूची ")
@@ -80,7 +80,7 @@
             </MudText>
             <MudSpacer />
             <MudTextField @bind-Value="_searchString" Placeholder="@Lang.Text("Search", "खोजें")"
-                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" Class="mr-4" />
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate  Class="mr-4" />
             <MudTooltip Text="@Lang.Text("Export to Excel", "एक्सेल में निर्यात करें")">
                 <MudIconButton Icon="@Icons.Custom.FileFormats.FileExcel" Color="Color.Success" OnClick="ExportToExcel" />
             </MudTooltip>
