@@ -81,8 +81,8 @@
                     <MudText Typo="Typo.caption" Color="Color.Error" Class="d-inline">*</MudText>
                 </MudText>
 
-                <MudFileUpload @ref="_fileUploadPDF" T="IBrowserFile" Accept=".pdf" Required="true"
-                               Validation="@(new Func<IBrowserFile, string?>(ValidatePDF))" @bind-Files="_filesPDF">
+                <MudFileUpload @ref="_fileUploadPDF" T="IBrowserFile" Accept=".pdf" Required="true" Validation="@V.Pdf"
+                               @bind-Files="_filesPDF">
                     <CustomContent Context="uploader">
                         <MudPaper Outlined="true"
                                   Class="pa-6 d-flex flex-column align-center justify-center gap-2 rounded-lg"
@@ -118,7 +118,7 @@
                     </MudFileUpload>
 
                     @{
-                        var pdfError = _filesPDF is not null ? ValidatePDF(_filesPDF) : null;
+                        var pdfError = _filesPDF is not null ? V.Pdf : null;
                     }
                     @if (pdfError is not null)
                     {
@@ -237,8 +237,11 @@
     private IBrowserFile? _filesPDF;
     private MudFileUpload<IBrowserFile> _fileUploadPDF = default!;
 
+    private FormValidators V = default!;
+
     protected override async Task OnInitializedAsync()
     {
+        V = new FormValidators(Lang.Text);
         var schemeTypesTask = SchemesApiService.GetSchemesTypesAsync();
         var schemesTask = SchemesApiService.GetSchemesListAsync();
 
@@ -378,17 +381,7 @@
 
         return $"{len:0.##} {sizes[order]}";
     }
-
-    private string? ValidatePDF(IBrowserFile file)
-    {
-        if (file is null)
-            return Lang.Text("PDF file is required.", "PDF फ़ाइल आवश्यक है।");
-
-        return file.Size > 2 * 1024 * 1024
-            ? Lang.Text("File size exceeds 2MB limit.", "फ़ाइल का आकार 2MB सीमा से अधिक है।")
-            : null;
-    }
-
+   
     private async Task ToggleBeneficiaryFlag(SchemeDto scheme, bool newValue)
     {
         _togglingBeneficiaryIds.Add(scheme.SchemeId);

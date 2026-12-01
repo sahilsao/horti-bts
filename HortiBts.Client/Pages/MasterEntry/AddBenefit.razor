@@ -26,7 +26,7 @@
             <MudItem xs="12" sm="4">
                 <MudSelect T="int?" @bind-Value="_selectedBenefitTypeId"
                            Label="@Lang.Text("Benefit Type", "लाभ का प्रकार")" Variant="Variant.Outlined" Required="true"
-                           Validation="@(new Func<int?, string?>(ValidateBenefitType))">
+                           Validation="@V.BenefitType">
                     @foreach (var bt in _benefitsTypes)
                     {
                         <MudSelectItem T="int?" Value="@((int?)bt.BenefitTypeId)">
@@ -39,13 +39,13 @@
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_BenefitNameEn" @ref="_benefitNameEnField"
                               Label="@Lang.Text("Benefit Name (English)", "लाभ का नाम (अंग्रेज़ी)")" Variant="Variant.Outlined"
-                              Required="true" Validation="@(new Func<string, string?>(ValidateEnglishOnly))" Immediate="true" />
+                              Required="true" Validation="@V.EnglishName" Immediate="true" />
             </MudItem>
 
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_BenefitNameHi"
                               Label="@Lang.Text("Benefit Name (Hindi)", "लाभ का नाम (हिंदी)")" Variant="Variant.Outlined"
-                              Required="true" Validation="@(new Func<string, string?>(ValidateHindiOnly))" Immediate="true" />
+                              Required="true" Validation="@V.HindiName" Immediate="true" />
             </MudItem>
         </MudGrid>
     </div>
@@ -134,8 +134,12 @@
     private HashSet<int> _togglingIds = new();
     private int? _selectedBenefitId;
 
+    private FormValidators V = default!;
+
     protected override async Task OnInitializedAsync()
     {
+        V = new FormValidators(Lang.Text);
+            
         var benefitTypesTask = BenefitsApiService.GetBenefitsTypesAsync();
         var benefitsTask = BenefitsApiService.GetBenefitsListAsync();
 
@@ -217,34 +221,7 @@
         _BenefitNameEn = null;
         _BenefitNameHi = null;
         Form?.ResetValidationAsync();
-    }
-
-    private string? ValidateBenefitType(int? value)
-    {
-        return value is null
-            ? Lang.Text("Benefit type is required.", "लाभ का प्रकार आवश्यक है।")
-            : null;
-    }
-
-    private string? ValidateEnglishOnly(string value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return Lang.Text("English name is required.", "अंग्रेज़ी नाम आवश्यक है।");
-
-        return Regex.IsMatch(value, @"^[a-zA-Z\s\-'\d]+$")
-            ? null
-            : Lang.Text("Only English letters are allowed.", "केवल अंग्रेज़ी अक्षर मान्य हैं।");
-    }
-
-    private string? ValidateHindiOnly(string value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return Lang.Text("Hindi name is required.", "हिंदी नाम आवश्यक है।");
-
-        return Regex.IsMatch(value, @"^[\u0900-\u097F\s\-\d]+$")
-            ? null
-            : Lang.Text("Only Hindi characters are allowed.", "केवल हिंदी अक्षर मान्य हैं।");
-    }
+    }    
 
     private async Task ToggleFlag(BenefitsListDto benefit, bool newValue)
     {

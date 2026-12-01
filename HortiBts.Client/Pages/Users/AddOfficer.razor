@@ -58,25 +58,23 @@
         <MudItem xs="12" sm="4" md="3">
             <MudTextField @bind-Value="_officerNameEn"
                           Label="@Lang.Text("Officer Name (English)", "अधिकारी का नाम (अंग्रेज़ी)")" Variant="Variant.Outlined"
-                          Required="true" Validation="@(new Func<string, string?>(ValidateEnglishOnly))" Immediate="true" />
+                          Required="true" Validation="@V.EnglishName" Immediate="true" />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
             <MudTextField T="string" @bind-Value="_primaryMobile" Immediate="true"
                           Label="@Lang.Text("Primary Mobile Number", "मोबाइल नंबर")" Variant="Variant.Outlined"
                           InputType="InputType.Telephone" MaxLength="10" Required="true"
                           RequiredError="@Lang.Text("Primary mobile number is required.", "मोबाइल नंबर आवश्यक है।")"
-                          Validation="@((Func<string?, string?>)ValidatePrimaryMobile)" />
+                          Validation="@V.PrimaryMobile" />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
             <MudTextField T="string" @bind-Value="_secondaryMobile" Immediate="true"
                           Label="@Lang.Text("Alternate Mobile Number", "अन्य मोबाइल नंबर")" Variant="Variant.Outlined"
-                          InputType="InputType.Telephone" MaxLength="10"
-                          Validation="@((Func<string?, string?>)ValidateSecondaryMobile)" />
+                          InputType="InputType.Telephone" MaxLength="10" Validation="@V.SecondaryMobile(()=> _primaryMobile)" />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
             <MudTextField T="string" @bind-Value="_email" Immediate="true" Label="@Lang.Text("Email", "ईमेल")"
-                          Variant="Variant.Outlined" InputType="InputType.Email" MaxLength="100"
-                          Validation="@((Func<string?, string?>)ValidateEmail)" />
+                          Variant="Variant.Outlined" InputType="InputType.Email" MaxLength="100" Validation="@V.Email" />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
             <MudSelect T="int?" Value="_selectedSubDistrictCode" Label="@Lang.Text("Block", "विकासखण्ड")"
@@ -108,8 +106,7 @@
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
             <MudTextField @bind-Value="_circleNameEn" Label="@Lang.Text("Circle Name", "सर्किल का नाम")"
-                          Variant="Variant.Outlined" Required="true"
-                          Validation="@(new Func<string, string?>(ValidateEnglishOnly))" Immediate="true" />
+                          Variant="Variant.Outlined" Required="true" Validation="@V.EnglishName" Immediate="true" />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
             <MudDatePicker @bind-Date="_prabharDate" Label="@Lang.Text("Date of Charge", "प्रभार दिनांक")" Editable="true"
@@ -206,6 +203,8 @@
     private CurrentUserInfo _currentUser = new("", "", "", 0);
     private bool _isLoading = false;
     private MudForm? _form;
+    
+    private FormValidators V = default!;
     private List<DeptOfficersDto> _deptOfficers = [];
     private List<SubDistrictsDto> _subdistricts = [];
     private List<VillagesForRHEODto> _villages = [];
@@ -239,6 +238,7 @@
 
     private async Task SaveOfficer()
     {
+        V = new FormValidators(Lang.Text);
         await _form!.ValidateAsync();
         if (!_form.IsValid) return;
  
@@ -461,48 +461,5 @@
              Lang.Text("RHEO List", "आर.एच.ई.ओ. सूची"),
              (en, hi) => Lang.Text(en, hi),
              $"RHEOList.xlsx");
-    }
-    
-    // validations
-    private string? ValidateEnglishOnly(string value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return Lang.Text("English name is required.", "अंग्रेज़ी नाम आवश्यक है।");
-
-        return Regex.IsMatch(value, @"^[a-zA-Z\s\-'\d]+$")
-            ? null
-            : Lang.Text("Only English letters are allowed.", "केवल अंग्रेज़ी अक्षर मान्य हैं।");
-    }
-    
-    private string? ValidatePrimaryMobile(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return Lang.Text("Primary mobile number is required.", "मोबाइल नंबर आवश्यक है।");
-
-        return Regex.IsMatch(value, @"^\d{10}$")
-            ? null
-            : Lang.Text("Enter a valid 10 digit mobile number.", "10 अंकों का मान्य मोबाइल नंबर दर्ज करें।");
-    }
-
-    private string? ValidateSecondaryMobile(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value)) return null; // optional
-
-        if (!Regex.IsMatch(value, @"^\d{10}$"))
-            return Lang.Text("Enter a valid 10 digit mobile number.", "10 अंकों का मान्य मोबाइल नंबर दर्ज करें।");
-
-        if (value == _primaryMobile)
-            return Lang.Text("Alternate number must differ from primary.", "अन्य नंबर मुख्य नंबर से अलग होना चाहिए।");
-
-        return null;
-    }
-
-    private string? ValidateEmail(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value)) return null; // optional
-
-        return Regex.IsMatch(value.Trim(), @"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-            ? null
-            : Lang.Text("Enter a valid email address.", "मान्य ईमेल पता दर्ज करें।");
     }
 }

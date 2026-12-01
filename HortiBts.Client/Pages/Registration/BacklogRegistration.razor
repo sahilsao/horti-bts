@@ -4,11 +4,13 @@
 @using HortiBts.Client.Services.Categories
 @using HortiBts.Client.Services.Districts
 @using HortiBts.Client.Services.FinancialYears
+@using HortiBts.Client.Services.Officers
 @using HortiBts.Client.Services.SubDistricts
 @using HortiBts.Client.Services.Villages
 @using HortiBts.Shared.Dtos.Categories
 @using HortiBts.Shared.Dtos.Districts
 @using HortiBts.Shared.Dtos.FinancialYear
+@using HortiBts.Shared.Dtos.Officers
 @using HortiBts.Shared.Dtos.SubDistricts
 @using HortiBts.Shared.Dtos.Villages
 
@@ -17,6 +19,8 @@
 @inject DistrictsApiService DistrictsApiService
 @inject SubDistrictsApiService SubDistrictsApiService
 @inject VillagesApiService VillagesApiService
+@inject OfficersApiService OfficersApiService
+
 @inject ISnackbar Snackbar
 @inject NavigationManager Navigation
 @inject IUserContextService UserContextService
@@ -78,15 +82,13 @@
                             <MudTextField @bind-Value="_farmerNameEng"
                                           Label="@Lang.Text("Name of the farmer (as per Aadhaar card, in English)", "कृषक का नाम(आधार कार्ड के अनुसार,अंग्रेजी में)")"
                                           Placeholder="@Lang.Text("Enter Name of the farmer (as per Aadhaar card, in English)", "कृषक का नाम(आधार कार्ड के अनुसार,अंग्रेजी में) दर्ज करे")"
-                                          Variant="Variant.Outlined" Required="true"
-                                          Validation="@(new Func<string, string?>(ValidateEnglishOnly))" Immediate="true" />
+                                          Variant="Variant.Outlined" Required="true" Validation="@V.EnglishName" Immediate="true" />
                         </MudItem>
                         <MudItem xs="12" sm="4">
                             <MudTextField @bind-Value="_farmerNameHi"
                                           Label="@Lang.Text("Name of the farmer (as per Aadhaar card, in Hindi)", "कृषक का नाम(आधार कार्ड के अनुसार,हिंदी में)")"
                                           Placeholder="@Lang.Text("Enter Name of the farmer (as per Aadhaar card, in Hindi)", "कृषक का नाम(आधार कार्ड के अनुसार,हिंदी में) दर्ज करे")"
-                                          Variant="Variant.Outlined" Required="true"
-                                          Validation="@(new Func<string, string?>(ValidateHindiOnly))" Immediate="true" />
+                                          Variant="Variant.Outlined" Required="true" Validation="@V.HindiName" Immediate="true" />
                         </MudItem>
                         <MudItem xs="12" sm="4">
                             <MudSelect T="string" @bind-Value="_relation" Label="@Lang.Text("Relation", "संबंध")"
@@ -101,8 +103,8 @@
                             <MudTextField T="string" @bind-Value="_fatherName"
                                           Label="@Lang.Text("Father/Mother/Husband Name", "पिता/माता/पति का नाम")"
                                           Placeholder="@Lang.Text("Enter Father/Mother/Husband Name", "पिता/माता/पति का नाम दर्ज करे")"
-                                          Variant="Variant.Outlined" MaxLength="200"
-                                          Validation="@(new Func<string, string?>(ValidateHindiOnly))" Immediate="true" Required />
+                                          Variant="Variant.Outlined" MaxLength="200" Validation="@V.HindiName" Immediate="true"
+                                          Required />
                         </MudItem>
                         <MudItem xs="12" sm="4">
                             <MudDatePicker @bind-Date="_dob" Label="@Lang.Text("Date of Birth", "जन्म तिथि")"
@@ -172,7 +174,7 @@
                     <MudGrid Spacing="3">
                         <MudItem xs="12" sm="4">
                             <MudSelect T="int?" Value="_selectedDistrictCensus" Label="@Lang.Text("District", "जिला")"
-                                       Variant="Variant.Outlined" ValueChanged="OnDistrictChanged">
+                                       Variant="Variant.Outlined" ValueChanged="OnDistrictChanged" ReadOnly="true">
 
                                 @foreach (var d in _districts)
                                 {
@@ -184,7 +186,7 @@
                         </MudItem>
                         <MudItem xs="12" sm="4">
                             <MudSelect T="int?" Value="_selectedSubDistrictCode" Label="@Lang.Text("Block", "विकासखण्ड")"
-                                       Variant="Variant.Outlined" ValueChanged="OnSubDistrictChanged">
+                                       Variant="Variant.Outlined" ValueChanged="OnSubDistrictChanged" ReadOnly="true">
 
 
                                 @foreach (var s in _subdistricts)
@@ -207,6 +209,23 @@
                                 }
                             </MudSelect>
                         </MudItem>
+                        <MudItem xs="12" md="4">
+                            <MudTextField T="string" @bind-Value="_houseNo"
+                                          Label="@(Lang.Text("House No. / Lane", "मकान नंबर / गली") + " *")" MaxLength="50"
+                                          Variant="Variant.Outlined" Validation="@V.HouseNo" />
+                        </MudItem>
+
+                        <MudItem xs="12" md="4">
+                            <MudTextField T="string" @bind-Value="_wardNo"
+                                          Label="@(Lang.Text("Ward No.", "वार्ड संख्या") + " *")" MaxLength="5"
+                                          InputMode="InputMode.numeric" Variant="Variant.Outlined" Validation="@V.WardNo" />
+                        </MudItem>
+
+                        <MudItem xs="12" md="4">
+                            <MudTextField T="string" @bind-Value="_address"
+                                          Label="@(Lang.Text("Village / City", "गाँव / शहर") + " *")" MaxLength="70"
+                                          Variant="Variant.Outlined" Validation="@V.Address" />
+                        </MudItem>
                     </MudGrid>
                 }
             </MudForm>
@@ -224,7 +243,8 @@
     private List<FinancialYearDto> _finyears = [];
     private List<CategoriesDto> _categories = [];
     private List<SubCategoriesDto> _subcategories = [];
-        
+    private List<RheoOfficersDto> _reportData = [];
+    private List<RheoOfficerMappedVillagesDto> _reportMappedData = [];
     private List<DistrictsDto> _districts = [];
     private List<SubDistrictsDto> _subdistricts = [];
     private List<VillagesDto> _villages = [];
@@ -247,16 +267,21 @@
     private readonly DateTime _minDate = new(1910, 12, 31);
     private string? _gender;
     private string? _membershipNo;
-
+    private string? _houseNo;
+    private string? _wardNo;
+    private string? _address;
     private MudForm? _personalInfoForm;
+    private FormValidators V = default!;
     private int _activeStepIndex;
     protected override async Task OnInitializedAsync()
-
     {
+        V = new FormValidators(Lang.Text);
         _currentUser = await UserContextService.GetCurrentUserAsync();
-        await LoadDistrictsAsync();
         await LoadFinancialYearsAsync();
-        await LoadCategoriesAsync();
+        await LoadDistrictsAsync();
+        await LoadRHEOMappedVillages();
+
+        await PreselectFromMappedVillagesAsync();
     }
     private async Task LoadFinancialYearsAsync()
     {
@@ -314,6 +339,34 @@
         }
     }
 
+    private async Task LoadRHEOMappedVillages()
+    {
+        try
+        {
+            var result = await OfficersApiService.GetRheoOfficerMappedVillagesListAsync(3, Convert.ToInt32(_currentUser.UserId));
+
+            if (result.IsSuccess && result.Data is not null && result.Data.Any())
+            {
+                _reportMappedData = result.Data;
+                _reportData.Clear();
+            }
+            else if (result.IsSuccess)
+            {
+                _reportMappedData = [];
+                Snackbar.Add(Lang.Text("No data found.", "कोई डेटा नहीं मिला।"), Severity.Info);
+            }
+            else
+            {
+                Snackbar.Add(Lang.Text("Failed to load report data.", "रिपोर्ट डेटा लोड करने में विफल।"), Severity.Warning);
+            }
+        }
+        catch (Exception)
+        {
+            Snackbar.Add(Lang.Text("An error occurred while loading the report.", "रिपोर्ट लोड करते समय एक त्रुटि हुई।"),
+    Severity.Error);
+        }
+    }
+
     private async Task OnDistrictChanged(int? districtId)
     {
         _selectedDistrictCensus = districtId;
@@ -360,6 +413,24 @@
         {
             Snackbar.Add(Lang.Text("Failed to load villages.", "ग्राम लोड करने में विफल।"), Severity.Error);
         }
+    }
+
+    private async Task PreselectFromMappedVillagesAsync()
+    {
+        var first = _reportMappedData?.FirstOrDefault();
+        if (first is null) return;
+
+        // Adjust property names to match your DTO
+        int districtCensus = first.DistrictCode!.Value;
+
+        // Only preselect if it exists in the district list
+        if (!_districts.Any(d => d.DistrictCensus == districtCensus)) return;
+
+        // Sets _selectedDistrictCensus and loads subdistricts
+        await OnDistrictChanged(districtCensus);
+
+        // Optional: preselect the subdistrict too (and load its villages)
+        await OnSubDistrictChanged(first.SubDistrictCode);
     }
     
     private async Task OnStepPreview(StepperInteractionEventArgs args)
@@ -415,26 +486,6 @@
                 Severity.Warning);
         }
     }
-
     
     
-    private string? ValidateEnglishOnly(string value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return Lang.Text("English name is required.", "अंग्रेज़ी नाम आवश्यक है।");
-
-        return Regex.IsMatch(value, @"^[a-zA-Z\s\-'\d]+$")
-            ? null
-            : Lang.Text("Only English letters are allowed.", "केवल अंग्रेज़ी अक्षर मान्य हैं।");
-    }
-
-    private string? ValidateHindiOnly(string value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return Lang.Text("Hindi name is required.", "हिंदी नाम आवश्यक है।");
-
-        return Regex.IsMatch(value, @"^[\u0900-\u097F\s\-\d]+$")
-            ? null
-            : Lang.Text("Only Hindi characters are allowed.", "केवल हिंदी अक्षर मान्य हैं।");
-    }
 }
