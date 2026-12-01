@@ -100,7 +100,7 @@
                    Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
                    @bind-Value="_selectedFinancialYear"
                    Variant="Variant.Outlined" FullWidth="true" Class="mb-3"
-                   Required="true">
+                   Required>
             @foreach (var f in _finyears)
             {
                 <MudSelectItem T="int?" Value="@((int?)f.Id)">

@@ -31,7 +31,7 @@
         <MudGrid Spacing="3" Class="mb-4">
             <MudItem xs="12" sm="4">
                 <MudSelect T="int?" @bind-Value="_selectedSchemeTypeId"
-                           Label="@Lang.Text("Scheme Type", "योजना का प्रकार")" Variant="Variant.Outlined" Required="true">
+                           Label="@Lang.Text("Scheme Type", "योजना का प्रकार")" Variant="Variant.Outlined" Required>
 
                     @foreach (var st in _schemesTypes)
                     {
@@ -46,13 +46,13 @@
 
             <MudItem xs="12" sm="4">
                 <MudNumericField @bind-Value="_selectedMidhSchemeId"
-                                 Label="@Lang.Text("MIDH Scheme ID", "MIDH योजना ID")" Variant="Variant.Outlined" Required="true"
+                                 Label="@Lang.Text("MIDH Scheme ID", "MIDH योजना ID")" Variant="Variant.Outlined" Required
                                  Immediate="true" />
             </MudItem>
 
             <MudItem xs="12" sm="4">
                 <MudSelect T="string" @bind-Value="_selectedMidhSchemeCode"
-                           Label="@Lang.Text("MIDH Scheme Code", "MIDH योजना कोड")" Variant="Variant.Outlined" Required="true">
+                           Label="@Lang.Text("MIDH Scheme Code", "MIDH योजना कोड")" Variant="Variant.Outlined" Required>
                     <MudSelectItem T="string" Value="@("F")">
                         @Lang.Text("F", "F")
                     </MudSelectItem>
@@ -65,7 +65,7 @@
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_MidhSchemeNameEn" @ref="_midhSchemeNameEnField"
                               Label="@Lang.Text("MIDH Scheme Name (English)", "MIDH योजना का नाम (अंग्रेज़ी)")"
-                              Variant="Variant.Outlined" Required="true"
+                              Variant="Variant.Outlined" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishHindiWithSpecialCharsName(value, Lang.Text)))"
                               Immediate="true" />
             </MudItem>
@@ -73,7 +73,7 @@
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_MidhSchemeNameHi"
                               Label="@Lang.Text("MIDH Scheme Name (Hindi)", "MIDH योजना का नाम (हिंदी)")"
-                              Variant="Variant.Outlined" Required="true"
+                              Variant="Variant.Outlined" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishHindiWithSpecialCharsName(value, Lang.Text)))"
                               Immediate="true" />
             </MudItem>
@@ -81,7 +81,7 @@
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_MidhSchemeDescriptionEn"
                               Label="@Lang.Text("MIDH Scheme Description (English)", "MIDH योजना का विवरण (अंग्रेज़ी)")"
-                              Variant="Variant.Outlined" Lines="3" Required="true"
+                              Variant="Variant.Outlined" Lines="3" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishDescription(value, Lang.Text)))"
                               Immediate="true" />
             </MudItem>
@@ -89,7 +89,7 @@
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_MidhSchemeDescriptionHi"
                               Label="@Lang.Text("MIDH Scheme Description (Hindi)", "MIDH योजना का विवरण (हिंदी)")"
-                              Variant="Variant.Outlined" Lines="3" Required="true"
+                              Variant="Variant.Outlined" Lines="3" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.HindiDescription(value, Lang.Text)))"
                               Immediate="true" />
             </MudItem>
@@ -102,7 +102,7 @@
                     <MudText Typo="Typo.caption" Color="Color.Error" Class="d-inline">*</MudText>
                 </MudText>
 
-                <MudFileUpload @ref="_fileUploadPDF" T="IBrowserFile" Accept=".pdf" Required="true"
+                <MudFileUpload @ref="_fileUploadPDF" T="IBrowserFile" Accept=".pdf" Required
                                Validation="@V.Pdf" @bind-Files="_filesPDF">
                     <CustomContent Context="uploader">
                         <MudPaper Outlined="true"

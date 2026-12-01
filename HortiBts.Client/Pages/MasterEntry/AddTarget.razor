@@ -37,7 +37,7 @@
             <MudItem xs="12" sm="4">
                 <MudSelect T="int?" @bind-Value="_selectedUserTypeId"
                            Label="@Lang.Text("Select User Type", "उपयोगकर्ता प्रकार चुनें")" Variant="Variant.Outlined"
-                           FullWidth="true" Class="mb-3" Required="true">
+                           FullWidth="true" Class="mb-3" Required>
                     @foreach (var user in _userTypes)
                     {
                         <MudSelectItem T="int?" Value="@((int?)user.UserId)">
@@ -49,7 +49,7 @@
             <MudItem xs="12" sm="4">
                 <MudSelect T="int?" Label="@Lang.Text("Select District", "जिला चुने")"
                            @bind-Value="_selectedDistrictCensus" Variant="Variant.Outlined" FullWidth="true" Class="mb-3"
-                           Required="true">
+                           Required>
                     @foreach (var d in _districts)
                     {
                         <MudSelectItem T="int?" Value="@((int?)d.DistrictCensus)">
@@ -61,7 +61,7 @@
             <MudItem xs="12" sm="4">
                 <MudSelect T="int?" Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
                            @bind-Value="_selectedFinancialYear" Variant="Variant.Outlined" FullWidth="true" Class="mb-3"
-                           Required="true">
+                           Required>
                     @foreach (var f in _finyears)
                     {
                         <MudSelectItem T="int?" Value="@((int?)f.Id)">
@@ -73,12 +73,12 @@
             <MudItem xs="12" sm="4">
                 <MudNumericField T="int?" @bind-Value="_Target" @ref="_componentTargetField"
                                  Label="@Lang.Text("Target (in numbers)", "लक्ष्य(संख्या में)")" Variant="Variant.Outlined" Min="0"
-                                 Step="1" Required="true" />
+                                 Step="1" Required />
             </MudItem>
             <MudItem xs="12" sm="4">
                 <MudNumericField T="decimal?" @bind-Value="_TargetArea"
                                  Label="@Lang.Text("Target Area (in hectares)", "लक्ष्य क्षेत्र (हेक्टर में)")"
-                                 Variant="Variant.Outlined" Format="F2" Step="0.01M" Min="0" Required="true" />
+                                 Variant="Variant.Outlined" Format="F2" Step="0.01M" Min="0" Required />
             </MudItem>
         </MudGrid>
         <MudStack Row="true" Spacing="1">

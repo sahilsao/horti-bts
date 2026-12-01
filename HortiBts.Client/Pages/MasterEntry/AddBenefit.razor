@@ -25,7 +25,7 @@
         <MudGrid Spacing="3" Class="mb-4">
             <MudItem xs="12" sm="4">
                 <MudSelect T="int?" @bind-Value="_selectedBenefitTypeId"
-                           Label="@Lang.Text("Benefit Type", "लाभ का प्रकार")" Variant="Variant.Outlined" Required="true"
+                           Label="@Lang.Text("Benefit Type", "लाभ का प्रकार")" Variant="Variant.Outlined" Required
                            Validation="@V.BenefitType">
                     @foreach (var bt in _benefitsTypes)
                     {
@@ -39,13 +39,13 @@
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_BenefitNameEn" @ref="_benefitNameEnField"
                               Label="@Lang.Text("Benefit Name (English)", "लाभ का नाम (अंग्रेज़ी)")" Variant="Variant.Outlined"
-                              Required="true" Validation="@V.EnglishName" Immediate="true" />
+                              Required Validation="@V.EnglishName" Immediate="true" />
             </MudItem>
 
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_BenefitNameHi"
                               Label="@Lang.Text("Benefit Name (Hindi)", "लाभ का नाम (हिंदी)")" Variant="Variant.Outlined"
-                              Required="true" Validation="@V.HindiName" Immediate="true" />
+                              Required Validation="@V.HindiName" Immediate="true" />
             </MudItem>
         </MudGrid>
     </div>

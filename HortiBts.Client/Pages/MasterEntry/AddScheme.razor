@@ -28,7 +28,7 @@
         <MudGrid Spacing="3" Class="mb-4">
             <MudItem xs="12" sm="4">
                 <MudSelect T="int?" @bind-Value="_selectedSchemeTypeId"
-                           Label="@Lang.Text("Scheme Type", "योजना का प्रकार")" Variant="Variant.Outlined" Required="true">
+                           Label="@Lang.Text("Scheme Type", "योजना का प्रकार")" Variant="Variant.Outlined" Required>
 
                     @foreach (var st in _schemesTypes)
                     {
@@ -44,7 +44,7 @@
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_SchemeNameEn" @ref="_schemeNameEnField"
                               Label="@Lang.Text("Scheme Name (English)", "योजना का नाम (अंग्रेज़ी)")" Variant="Variant.Outlined"
-                              Required="true"
+                              Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishName(value, Lang.Text)))"
                               Immediate="true" />
             </MudItem>
@@ -52,7 +52,7 @@
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_SchemeNameHi"
                               Label="@Lang.Text("Scheme Name (Hindi)", "योजना का नाम (हिंदी)")" Variant="Variant.Outlined"
-                              Required="true"
+                              Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.HindiName(value, Lang.Text)))"
                               Immediate="true" />
             </MudItem>
@@ -60,7 +60,7 @@
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_SchemeDescriptionEn"
                               Label="@Lang.Text("Scheme Description (English)", "योजना का विवरण (अंग्रेज़ी)")"
-                              Variant="Variant.Outlined" Lines="3" Required="true"
+                              Variant="Variant.Outlined" Lines="3" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishDescription(value, Lang.Text)))"
                               Immediate="true" />
             </MudItem>
@@ -68,7 +68,7 @@
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_SchemeDescriptionHi"
                               Label="@Lang.Text("Scheme Description (Hindi)", "योजना का विवरण (हिंदी)")"
-                              Variant="Variant.Outlined" Lines="3" Required="true"
+                              Variant="Variant.Outlined" Lines="3" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.HindiDescription(value, Lang.Text)))"
                               Immediate="true" />
             </MudItem>
@@ -81,7 +81,7 @@
                     <MudText Typo="Typo.caption" Color="Color.Error" Class="d-inline">*</MudText>
                 </MudText>
 
-                <MudFileUpload @ref="_fileUploadPDF" T="IBrowserFile" Accept=".pdf" Required="true" Validation="@V.Pdf"
+                <MudFileUpload @ref="_fileUploadPDF" T="IBrowserFile" Accept=".pdf" Required Validation="@V.Pdf"
                                @bind-Files="_filesPDF">
                     <CustomContent Context="uploader">
                         <MudPaper Outlined="true"

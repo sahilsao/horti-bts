@@ -28,14 +28,14 @@
         <MudGrid Spacing="3" Class="mb-4">
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_noticeSubject" @ref="_noticeSubjectField"
-                              Label="@Lang.Text("Subject", "विषय")" Variant="Variant.Outlined" Required="true"
+                              Label="@Lang.Text("Subject", "विषय")" Variant="Variant.Outlined" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishHindiWithSpecialCharsName(value, Lang.Text)))"
                               Immediate="true" />
             </MudItem>
 
             <MudItem xs="12" sm="4">
                 <MudSelect T="string" @bind-Value="_selectedNoticePriorityType" Label="@Lang.Text("Priority", "वरीयता")"
-                           Variant="Variant.Outlined" Required="true">
+                           Variant="Variant.Outlined" Required>
                     @foreach (var pt in _priorityList)
                     {
                         <MudSelectItem T="string" Value="@pt.Key">@pt.Value</MudSelectItem>
@@ -45,7 +45,7 @@
 
             <MudItem xs="12" sm="4">
                 <MudSelect T="string" @bind-Value="_selectedNoticeType"
-                           Label="@Lang.Text("Notice Type", "नोटिस प्रकार")" Variant="Variant.Outlined" Required="true">
+                           Label="@Lang.Text("Notice Type", "नोटिस प्रकार")" Variant="Variant.Outlined" Required>
                     @foreach (var nt in _noticeTypeList)
                     {
                         <MudSelectItem T="string" Value="@nt.Key">@nt.Value</MudSelectItem>
@@ -53,17 +53,17 @@
                 </MudSelect>
             </MudItem>
             <MudItem xs="12" sm="4">
-                <MudDatePicker Label="@Lang.Text("Start Date", "आरंभ तिथि")" Variant="Variant.Outlined" Required="true"
+                <MudDatePicker Label="@Lang.Text("Start Date", "आरंभ तिथि")" Variant="Variant.Outlined" Required
                                DateFormat="dd/MM/yyyy" Editable="true" Date="_startDate" DateChanged="OnStartDateChanged" />
             </MudItem>
 
             <MudItem xs="12" sm="4">
-                <MudDatePicker Label="@Lang.Text("End Date", "समाप्ति तिथि")" Variant="Variant.Outlined" Required="true"
+                <MudDatePicker Label="@Lang.Text("End Date", "समाप्ति तिथि")" Variant="Variant.Outlined" Required
                                DateFormat="dd/MM/yyyy" Editable="true" MinDate="_startDate" @bind-Date="_endDate" />
             </MudItem>
             <MudItem xs="12" sm="4">
                 <MudTextField @bind-Value="_noticeDescription" Label="@Lang.Text("Description", "विवरण")"
-                              Variant="Variant.Outlined" Lines="3" Required="true"
+                              Variant="Variant.Outlined" Lines="3" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishHindiWithSpecialCharsName(value, Lang.Text)))"
                               Immediate="true" />
             </MudItem>
@@ -76,7 +76,7 @@
                     <MudText Typo="Typo.caption" Color="Color.Error" Class="d-inline">*</MudText>
                 </MudText>
 
-                <MudFileUpload @ref="_fileUploadPDF" T="IBrowserFile" Accept=".pdf" Required="true"
+                <MudFileUpload @ref="_fileUploadPDF" T="IBrowserFile" Accept=".pdf" Required
                                Validation="@V.Pdf" @bind-Files="_filesPDF">
                     <CustomContent Context="uploader">
                         <MudPaper Outlined="true"

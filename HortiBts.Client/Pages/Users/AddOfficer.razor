@@ -45,8 +45,7 @@
     <MudGrid Spacing="3" Class="mb-4">
         <MudItem xs="12" sm="4" md="3">
             <MudSelect T="int?" Value="_selectedDeptOfficer" Label="@Lang.Text("Choose Officer", "अधिकारी चुने")"
-                       Variant="Variant.Outlined" ValueChanged="OnDeptChanged" Required="true"
-                       RequiredError="@Lang.Text("Officer is required.", "अधिकारी आवश्यक है।")">
+                       Variant="Variant.Outlined" ValueChanged="OnDeptChanged" Required>
                 @foreach (var d in _deptOfficers)
                 {
                     <MudSelectItem T="int?" Value="@((int?)d.DesignationCode)">
@@ -58,14 +57,12 @@
         <MudItem xs="12" sm="4" md="3">
             <MudTextField @bind-Value="_officerNameEn"
                           Label="@Lang.Text("Officer Name (English)", "अधिकारी का नाम (अंग्रेज़ी)")" Variant="Variant.Outlined"
-                          Required="true" Validation="@V.EnglishName" Immediate="true" />
+                          Required Validation="@V.EnglishName" Immediate="true" />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
             <MudTextField T="string" @bind-Value="_primaryMobile" Immediate="true"
                           Label="@Lang.Text("Primary Mobile Number", "मोबाइल नंबर")" Variant="Variant.Outlined"
-                          InputType="InputType.Telephone" MaxLength="10" Required="true"
-                          RequiredError="@Lang.Text("Primary mobile number is required.", "मोबाइल नंबर आवश्यक है।")"
-                          Validation="@V.PrimaryMobile" />
+                          InputType="InputType.Telephone" MaxLength="10" Required Validation="@V.PrimaryMobile" />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
             <MudTextField T="string" @bind-Value="_secondaryMobile" Immediate="true"
@@ -78,8 +75,7 @@
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
             <MudSelect T="int?" Value="_selectedSubDistrictCode" Label="@Lang.Text("Block", "विकासखण्ड")"
-                       Variant="Variant.Outlined" ValueChanged="OnSubDistrictChanged"
-                       Required="true" RequiredError="@Lang.Text("Block is required.", "विकासखण्ड आवश्यक है।")">
+                       Variant="Variant.Outlined" ValueChanged="OnSubDistrictChanged" Required>
                 @foreach (var s in _subdistricts)
                 {
                     <MudSelectItem T="int?" Value="@((int?)s.SubDistrictCode)">
@@ -91,8 +87,7 @@
         <MudItem xs="12" sm="4" md="3">
             <MudNumericField T="int?" @bind-Value="_villageCount"
                              Label="@Lang.Text("Total Village (in counts)", "कुल ग्राम (संख्या में)")" Variant="Variant.Outlined"
-                             Min="1" Max="999" HideSpinButtons="true" Required="true"
-                             RequiredError="@Lang.Text("Total Village (in counts) is required.", "कुल ग्राम (संख्या में) आवश्यक है।")" />
+                             Min="1" Max="999" HideSpinButtons="true" Required />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
             <MudSelect T="int?" Label="@Lang.Text("Village", "ग्राम")" Variant="Variant.Outlined" MultiSelection="true"
@@ -106,7 +101,7 @@
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
             <MudTextField @bind-Value="_circleNameEn" Label="@Lang.Text("Circle Name", "सर्किल का नाम")"
-                          Variant="Variant.Outlined" Required="true" Validation="@V.EnglishName" Immediate="true" />
+                          Variant="Variant.Outlined" Required Validation="@V.EnglishName" Immediate="true" />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
             <MudDatePicker @bind-Date="_prabharDate" Label="@Lang.Text("Date of Charge", "प्रभार दिनांक")" Editable="true"

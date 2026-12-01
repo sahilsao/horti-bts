@@ -42,7 +42,7 @@
             <!-- Scheme Type -->
             <MudItem xs="12" sm="3">
                 <MudSelect T="int?" Value="_selectedSchemeTypeId" ValueChanged="OnSchemeTypeChanged"
-                           Label="@Lang.Text("Scheme Type", "योजना का प्रकार")" Variant="Variant.Outlined" Required="true">
+                           Label="@Lang.Text("Scheme Type", "योजना का प्रकार")" Variant="Variant.Outlined" Required>
 
                     @foreach (var type in _schemeTypes)
                     {
@@ -59,7 +59,7 @@
             <!-- MIDH Scheme -->
             <MudItem xs="12" sm="3">
                 <MudSelect T="int?" Value="_selectedMidhSchemeId" ValueChanged="OnMidhSchemeChanged"
-                           Label="@Lang.Text("MIDH Scheme", "MIDH योजना")" Variant="Variant.Outlined" Required="true"
+                           Label="@Lang.Text("MIDH Scheme", "MIDH योजना")" Variant="Variant.Outlined" Required
                            Disabled="@(!_midhSchemes.Any())">
 
                     @foreach (var scheme in _midhSchemes)
@@ -75,7 +75,7 @@
             <MudItem xs="12" sm="3">
                 <MudSelect T="int?" @bind-Value="_selectedMidhComponentTypeId"
                            Label="@Lang.Text("MIDH Component Type", "MIDH घटक प्रकार")" Variant="Variant.Outlined"
-                           Required="true" Disabled="@(!_midhComponentsTypes.Any())">
+                           Required Disabled="@(!_midhComponentsTypes.Any())">
 
                     @foreach (var type in _midhComponentsTypes)
                     {
@@ -89,7 +89,7 @@
             <!-- Component ID -->
             <MudItem xs="12" sm="3">
                 <MudNumericField T="int?" @bind-Value="_midhComponentId"
-                                 Label="@Lang.Text("MIDH Component ID","MIDH घटक ID")" Variant="Variant.Outlined" Required="true"
+                                 Label="@Lang.Text("MIDH Component ID","MIDH घटक ID")" Variant="Variant.Outlined" Required
                                  Immediate="true" />
             </MudItem>
 
@@ -97,7 +97,7 @@
             <MudItem xs="12" sm="6">
                 <MudTextField @bind-Value="_midhComponentNameEn" @ref="_midhComponentNameEnField"
                               Label="@Lang.Text("MIDH Component Name (English)","MIDH घटक का नाम (अंग्रेज़ी)")"
-                              Variant="Variant.Outlined" Required="true"
+                              Variant="Variant.Outlined" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishHindiWithSpecialCharsName(value,Lang.Text)))"
                               Immediate="true" />
             </MudItem>
@@ -106,7 +106,7 @@
             <MudItem xs="12" sm="6">
                 <MudTextField @bind-Value="_midhComponentNameHi"
                               Label="@Lang.Text("MIDH Component Name (Hindi)","MIDH घटक का नाम (हिंदी)")"
-                              Variant="Variant.Outlined" Required="true"
+                              Variant="Variant.Outlined" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishHindiWithSpecialCharsName(value,Lang.Text)))"
                               Immediate="true" />
             </MudItem>
@@ -115,7 +115,7 @@
             <MudItem xs="12" sm="6">
                 <MudTextField @bind-Value="_midhComponentDescriptionEn"
                               Label="@Lang.Text("MIDH Component Description (English)","MIDH घटक का विवरण (अंग्रेज़ी)")"
-                              Variant="Variant.Outlined" Lines="3" Required="true"
+                              Variant="Variant.Outlined" Lines="3" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishDescription(value,Lang.Text)))"
                               Immediate="true" />
             </MudItem>
@@ -124,7 +124,7 @@
             <MudItem xs="12" sm="6">
                 <MudTextField @bind-Value="_midhComponentDescriptionHi"
                               Label="@Lang.Text("MIDH Component Description (Hindi)","MIDH घटक का विवरण (हिंदी)")"
-                              Variant="Variant.Outlined" Lines="3" Required="true"
+                              Variant="Variant.Outlined" Lines="3" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.HindiDescription(value,Lang.Text)))"
                               Immediate="true" />
             </MudItem>

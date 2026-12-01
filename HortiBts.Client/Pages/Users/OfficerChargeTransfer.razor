@@ -44,7 +44,7 @@
 <MudGrid Spacing="3" Class="mb-4">
     <MudItem xs="12" sm="4">
         <MudSelect T="int?" Value="_sourceDesignationCode" Label="@Lang.Text("Designation", "पदनाम")"
-                   Variant="Variant.Outlined" ValueChanged="OnSourceDesignationChanged" Required="true">
+                   Variant="Variant.Outlined" ValueChanged="OnSourceDesignationChanged" Required>
             @foreach (var d in _designations)
             {
                 <MudSelectItem T="int?" Value="@((int?)d.DesignationCode)">@d.DesignationName</MudSelectItem>
@@ -53,7 +53,7 @@
     </MudItem>
     <MudItem xs="12" sm="4">
         <MudSelect T="int?" Value="_sourceDistrictCode" Label="@Lang.Text("District", "जिला")"
-                   Variant="Variant.Outlined" ValueChanged="OnSourceDistrictChanged" Disabled="@(!IsAdmin)" Required="true">
+                   Variant="Variant.Outlined" ValueChanged="OnSourceDistrictChanged" Disabled="@(!IsAdmin)" Required>
             @foreach (var d in _districts)
             {
                 <MudSelectItem T="int?" Value="@((int?)d.DistrictCensus)">
@@ -64,7 +64,7 @@
     </MudItem>
     <MudItem xs="12" sm="4">
         <MudSelect T="int?" Value="_sourceOfficerCode" Label="@Lang.Text("Officer", "अधिकारी")"
-                   Variant="Variant.Outlined" ValueChanged="OnSourceOfficerChanged" Required="true">
+                   Variant="Variant.Outlined" ValueChanged="OnSourceOfficerChanged" Required>
             @foreach (var o in _sourceOfficers)
             {
                 <MudSelectItem T="int?" Value="@((int?)o.OfficerCode)">@o.OfficerName - @o.OfficerCode</MudSelectItem>
@@ -155,7 +155,7 @@
 <MudGrid Spacing="3" Class="mb-4">
     <MudItem xs="12" sm="4">
         <MudSelect T="int?" Value="_targetDesignationCode" Label="@Lang.Text("Designation", "पदनाम")"
-                   Variant="Variant.Outlined" ValueChanged="OnTargetDesignationChanged" Required="true">
+                   Variant="Variant.Outlined" ValueChanged="OnTargetDesignationChanged" Required>
             @foreach (var d in _designations)
             {
                 <MudSelectItem T="int?" Value="@((int?)d.DesignationCode)">@d.DesignationName</MudSelectItem>
@@ -164,7 +164,7 @@
     </MudItem>
     <MudItem xs="12" sm="4">
         <MudSelect T="int?" Value="_targetDistrictCode" Label="@Lang.Text("District", "जिला")"
-                   Variant="Variant.Outlined" ValueChanged="OnTargetDistrictChanged" Disabled="@(!IsAdmin)" Required="true">
+                   Variant="Variant.Outlined" ValueChanged="OnTargetDistrictChanged" Disabled="@(!IsAdmin)" Required>
             @foreach (var d in _districts)
             {
                 <MudSelectItem T="int?" Value="@((int?)d.DistrictCensus)">
@@ -175,7 +175,7 @@
     </MudItem>
     <MudItem xs="12" sm="4">
         <MudSelect T="int?" Value="_targetOfficerCode" Label="@Lang.Text("Officer", "अधिकारी")"
-                   Variant="Variant.Outlined" ValueChanged="OnTargetOfficerChanged" Required="true">
+                   Variant="Variant.Outlined" ValueChanged="OnTargetOfficerChanged" Required>
             @foreach (var o in _targetOfficers.Where(x => x is not null))
             {
                 <MudSelectItem T="int?" Value="@((int?)o.OfficerCode)">@TargetOfficerLabel(o)</MudSelectItem>

@@ -144,7 +144,7 @@
                    Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
                    @bind-Value="_selectedFinancialYear"
                    Variant="Variant.Outlined" FullWidth="true" Class="mb-3"
-                   Required="true">
+                   Required>
             @foreach (var f in _finyears)
             {
                 <MudSelectItem T="int?" Value="@((int?)f.Id)">
@@ -161,7 +161,7 @@
                    ValueChanged="OnSchemeTypeChanged"
                    Label="@Lang.Text("Scheme Type", "योजना का प्रकार")"
                    Variant="Variant.Outlined"
-                   Required="true">
+                   Required>
 
             <MudSelectItem T="int?" Value="0">
                 @Lang.Text("All", "सभी")
@@ -189,7 +189,7 @@
                    ValueChanged="OnSchemeChanged"
                    Label="@Lang.Text("Scheme", "योजना")"
                    Variant="Variant.Outlined"
-                   Required="true"
+                   Required
                    Disabled="@(!_schemes.Any())">
 
             <MudSelectItem T="int?" Value="0">
@@ -218,7 +218,7 @@
                    @bind-Value="_selectedComponentId"
                    Label="@Lang.Text("Component", "घटक")"
                    Variant="Variant.Outlined"
-                   Required="true"
+                   Required
                    Disabled="@(!_components.Any())">
 
             <MudSelectItem T="int?" Value="0">

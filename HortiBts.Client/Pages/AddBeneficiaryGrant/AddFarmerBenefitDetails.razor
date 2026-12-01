@@ -176,24 +176,21 @@
             <MudGrid Spacing="3" Class="mb-4">
                 <MudItem xs="12" sm="4">
                     <MudNumericField T="decimal?" @bind-Value="_area" Format="N2" Immediate="true"
-                                     Label="@Lang.Text("Area", "रकबा")" Variant="Variant.Outlined"
-                                     Required="true" RequiredError="@Lang.Text("Area is required.", "रकबा भरना अनिवार्य है|")" Min="0" />
+                                     Label="@Lang.Text("Area", "रकबा")" Variant="Variant.Outlined" Required Min="0" />
 
                 </MudItem>
 
                 <MudItem xs="12" sm="4">
                     <MudNumericField T="decimal?" @bind-Value="_itemNumber" Immediate="true"
                                      Label="@Lang.Text("Item Number (if any)", "सामग्री संख्या (यदि कोई हो)")" Variant="Variant.Outlined"
-                                     Required="true" RequiredError="@Lang.Text("Item Number is required.", "सामग्री भरना अनिवार्य है|")"
-                                     Min="0" />
+                                     Required Min="0" />
 
                 </MudItem>
 
                 <MudItem xs="12" sm="4">
                     <MudSelect T="int" Label="@Lang.Text("Benefit", "लाभ")" Variant="Variant.Outlined" MultiSelection="true"
                                @bind-SelectedValues="_selectedBenefitIds" ToStringFunc="@GetBenefitName"
-                               MultiSelectionTextFunc="@GetSelectedBenefitText" Required="true" Clearable="true"
-                               RequiredError="@Lang.Text("Select a benefit.", "लाभ चुनना अनिवार्य है |")">
+                               MultiSelectionTextFunc="@GetSelectedBenefitText" Required Clearable="true">
                         @foreach (var b in _benefits)
                         {
                             <MudSelectItem T="int" Value="@b.BenefitId">@b.BenefitNameHi</MudSelectItem>
@@ -203,8 +200,7 @@
 
                 <MudItem xs="12" sm="4">
                     <MudNumericField T="decimal?" @bind-Value="_totalCostAmount" Format="N2" Immediate="true"
-                                     Label="@Lang.Text("Total Cost Amount", "कुल लागत राशि")" Variant="Variant.Outlined"
-                                     Required="true" RequiredError="@Lang.Text("Total Cost Amount is required.", "कुल लागत राशि भरना अनिवार्य है|")"
+                                     Label="@Lang.Text("Total Cost Amount", "कुल लागत राशि")" Variant="Variant.Outlined" Required
                                      Min="0" />
 
                 </MudItem>
@@ -212,8 +208,7 @@
                 <MudItem xs="12" sm="4">
                     <MudNumericField T="decimal?" @bind-Value="_totalSubsidyAmount" Format="N2" Immediate="true"
                                      Label="@Lang.Text("Total Subsidy Amount", "कुल अनुदान राशि")" Variant="Variant.Outlined"
-                                     Required="true" RequiredError="@Lang.Text("Total Subsidy Amount is required.", "कुल अनुदान राशि भरना अनिवार्य है|")"
-                                     Min="0" />
+                                     Required Min="0" />
 
                 </MudItem>
                 <MudItem xs="12" sm="4">

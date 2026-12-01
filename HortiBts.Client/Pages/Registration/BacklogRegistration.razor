@@ -47,7 +47,7 @@
                     <MudItem xs="12" sm="4">
                         <MudSelect T="int?" Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
                                    @bind-Value="_selectedFinancialYear" Variant="Variant.Outlined" FullWidth="true"
-                                   Class="mb-3" Required="true">
+                                   Class="mb-3" Required>
                             @foreach (var f in _finyears)
                             {
                                 <MudSelectItem T="int?" Value="@((int?)f.Id)">
@@ -76,24 +76,24 @@
                                           Placeholder="@Lang.Text("Enter Aadhaar Number", "आधार नंबर दर्ज करे")"
                                           Label="@Lang.Text("Aadhaar Number", "आधार नंबर")" Variant="Variant.Outlined"
                                           Mask="@(new PatternMask("0000 0000 0000"))" MaxLength="14" Immediate="true" Clearable="true"
-                                          Required="true" />
+                                          Required />
                         </MudItem>
                         <MudItem xs="12" sm="4">
                             <MudTextField @bind-Value="_farmerNameEng"
                                           Label="@Lang.Text("Name of the farmer (as per Aadhaar card, in English)", "कृषक का नाम(आधार कार्ड के अनुसार,अंग्रेजी में)")"
                                           Placeholder="@Lang.Text("Enter Name of the farmer (as per Aadhaar card, in English)", "कृषक का नाम(आधार कार्ड के अनुसार,अंग्रेजी में) दर्ज करे")"
-                                          Variant="Variant.Outlined" Required="true" Validation="@V.EnglishName" Immediate="true" />
+                                          Variant="Variant.Outlined" Required Validation="@V.EnglishName" Immediate="true" />
                         </MudItem>
                         <MudItem xs="12" sm="4">
                             <MudTextField @bind-Value="_farmerNameHi"
                                           Label="@Lang.Text("Name of the farmer (as per Aadhaar card, in Hindi)", "कृषक का नाम(आधार कार्ड के अनुसार,हिंदी में)")"
                                           Placeholder="@Lang.Text("Enter Name of the farmer (as per Aadhaar card, in Hindi)", "कृषक का नाम(आधार कार्ड के अनुसार,हिंदी में) दर्ज करे")"
-                                          Variant="Variant.Outlined" Required="true" Validation="@V.HindiName" Immediate="true" />
+                                          Variant="Variant.Outlined" Required Validation="@V.HindiName" Immediate="true" />
                         </MudItem>
                         <MudItem xs="12" sm="4">
                             <MudSelect T="string" @bind-Value="_relation" Label="@Lang.Text("Relation", "संबंध")"
                                        Placeholder="@Lang.Text("Select Relation", "संबंध चुनें")" Variant="Variant.Outlined"
-                                       Clearable="true" Required="true">
+                                       Clearable="true" Required>
                                 <MudSelectItem T="string" Value="@("पिता")">पिता</MudSelectItem>
                                 <MudSelectItem T="string" Value="@("माता")">माता</MudSelectItem>
                                 <MudSelectItem T="string" Value="@("पति")">पति</MudSelectItem>
@@ -115,7 +115,7 @@
                         <MudItem xs="12" sm="3">
                             <MudSelect T="string" @bind-Value="_gender" Label="@Lang.Text("Gender", "लिंग")"
                                        Placeholder="@Lang.Text("Select Gender","लिंग चुनें")" Variant="Variant.Outlined"
-                                       FullWidth="true" Required="true">
+                                       FullWidth="true" Required>
 
                                 <MudSelectItem T="string" Value="@("M")">
                                     @Lang.Text("Male", "पुरुष")
@@ -135,7 +135,7 @@
                             <MudSelect T="int?" Label="@Lang.Text("Category", "वर्ग")"
                                        Placeholder="@Lang.Text("Select Category","वर्ग चुनें")" Value="_selectedCategory"
                                        ValueChanged="OnCategoryChanged" Variant="Variant.Outlined" FullWidth="true"
-                                       Required="true">
+                                       Required>
 
                                 @foreach (var c in _categories)
                                 {
@@ -151,7 +151,7 @@
                                 <MudSelect T="int?" @bind-Value="_selectedSubCategory"
                                            Label="@Lang.Text("Select Subcategory", "उपवर्ग चुने")"
                                            Placeholder="@Lang.Text("Select Subcategory","उपवर्ग चुनें")" Variant="Variant.Outlined"
-                                           FullWidth="true" Required="true">
+                                           FullWidth="true" Required>
 
                                     @foreach (var sub in _subcategories)
                                     {
@@ -209,22 +209,24 @@
                                 }
                             </MudSelect>
                         </MudItem>
-                        <MudItem xs="12" md="4">
+                        <MudItem xs="12" sm="4">
                             <MudTextField T="string" @bind-Value="_houseNo"
-                                          Label="@(Lang.Text("House No. / Lane", "मकान नंबर / गली") + " *")" MaxLength="50"
-                                          Variant="Variant.Outlined" Validation="@V.HouseNo" />
+                                          Label="@Lang.Text("House No. / Lane", "मकान नंबर / गली")"
+                                          Placeholder="@Lang.Text("Enter House No. / Lane", "मकान नंबर / गली दर्ज करे")"
+                                          MaxLength="50" Variant="Variant.Outlined" Validation="@V.HouseNo" Required />
                         </MudItem>
 
-                        <MudItem xs="12" md="4">
-                            <MudTextField T="string" @bind-Value="_wardNo"
-                                          Label="@(Lang.Text("Ward No.", "वार्ड संख्या") + " *")" MaxLength="5"
-                                          InputMode="InputMode.numeric" Variant="Variant.Outlined" Validation="@V.WardNo" />
+                        <MudItem xs="12" sm="4">
+                            <MudTextField T="string" @bind-Value="_wardNo" Label="@Lang.Text("Ward No.", "वार्ड संख्या")"
+                                          MaxLength="5" Placeholder="@Lang.Text("Enter Ward No.", "वार्ड संख्या दर्ज करे")"
+                                          InputMode="InputMode.numeric" Variant="Variant.Outlined" Validation="@V.WardNo" Required />
                         </MudItem>
 
-                        <MudItem xs="12" md="4">
+                        <MudItem xs="12" sm="4">
                             <MudTextField T="string" @bind-Value="_address"
-                                          Label="@(Lang.Text("Village / City", "गाँव / शहर") + " *")" MaxLength="70"
-                                          Variant="Variant.Outlined" Validation="@V.Address" />
+                                          Label="@Lang.Text("Village / City", "गाँव / शहर")"
+                                          Placeholder="@Lang.Text("Village / City", "गाँव / शहर दर्ज करे")" MaxLength="70"
+                                          Variant="Variant.Outlined" Validation="@V.Address" Required />
                         </MudItem>
                     </MudGrid>
                 }
@@ -473,7 +475,10 @@
             _dob is not null &&
             !string.IsNullOrWhiteSpace(_gender) &&
             _selectedCategory is not null &&
-            (_selectedCategory != 3 || _selectedSubCategory is not null);
+            (_selectedCategory != 3 || _selectedSubCategory is not null &&
+            _selectedDistrictCensus is not null &&
+            _selectedSubDistrictCode is not null &&
+            _selectedVillageCode is not null);
 
         if (!isValid)
         {
@@ -486,6 +491,5 @@
                 Severity.Warning);
         }
     }
-    
     
 }
