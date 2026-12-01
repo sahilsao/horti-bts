@@ -25,8 +25,7 @@
         <MudGrid Spacing="3" Class="mb-4">
             <MudItem xs="12" sm="4">
                 <MudSelect T="int?" @bind-Value="_selectedBenefitTypeId"
-                           Label="@Lang.Text("Benefit Type", "लाभ का प्रकार")" Variant="Variant.Outlined" Required
-                           Validation="@V.BenefitType">
+                           Label="@Lang.Text("Benefit Type", "लाभ का प्रकार")" Variant="Variant.Outlined" Required>
                     @foreach (var bt in _benefitsTypes)
                     {
                         <MudSelectItem T="int?" Value="@((int?)bt.BenefitTypeId)">

@@ -4,6 +4,7 @@ using HortiBts.Api.Repositories.AddBeneficiaryGrant;
 using HortiBts.Api.Repositories.ApplicationVerification.NewApplication;
 using HortiBts.Api.Repositories.ApplicationVerification.OldApplication;
 using HortiBts.Api.Repositories.Auth;
+using HortiBts.Api.Repositories.Bank;
 using HortiBts.Api.Repositories.Benefits;
 using HortiBts.Api.Repositories.Categories;
 using HortiBts.Api.Repositories.Components;
@@ -74,6 +75,7 @@ builder.Services.AddScoped<IFinancialYearsRepository, FinancialYearsRepository>(
 builder.Services.AddScoped<IOfficersRepository, OfficersRepository>();
 builder.Services.AddScoped<IUsersRepository, UsersRepository>();
 builder.Services.AddScoped<ICategoriesRepository, CategoriesRepository>();
+builder.Services.AddScoped<IBankRepository, BankRepository>();
 
 // Dashboard Related
 builder.Services.AddScoped<IAdminDashboardRepository, AdminDashboardRepository>();

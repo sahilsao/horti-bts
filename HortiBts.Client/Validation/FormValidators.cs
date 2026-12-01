@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Components.Forms;
+
 public sealed class FormValidators
 {
     // ================= Setup =================
@@ -7,16 +8,18 @@ public sealed class FormValidators
 
     public FormValidators(Func<string, string, string> text) => _t = text;
 
-    // ================= Constants =================
     private const long PdfMaxBytes = 2 * 1024 * 1024;
 
-    // ================= Regexes (compiled once) =================
+    // ================= Regexes =================
     private static readonly Regex EnglishRx = new(@"^[a-zA-Z\s\-'\d]+$", RegexOptions.Compiled);
-    private static readonly Regex HindiRx   = new(@"^[\u0900-\u097F\s\-\d]+$", RegexOptions.Compiled);
+    private static readonly Regex HindiRx = new(@"^[\u0900-\u097F\s\-\d]+$", RegexOptions.Compiled);
     private static readonly Regex AddressRx = new(@"^[A-Za-z0-9 ,\-.]+$", RegexOptions.Compiled);
-    private static readonly Regex WardRx    = new(@"^[0-9]{1,5}$", RegexOptions.Compiled);
-    private static readonly Regex MobileRx  = new(@"^[6-9][0-9]{9}$", RegexOptions.Compiled);
-    private static readonly Regex EmailRx   = new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled);
+    private static readonly Regex WardRx = new(@"^[0-9]{1,5}$", RegexOptions.Compiled);
+    private static readonly Regex MobileRx = new(@"^[6-9][0-9]{9}$", RegexOptions.Compiled);
+    private static readonly Regex EmailRx = new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled);
+    private static readonly Regex PincodeRx = new(@"^[1-9][0-9]{5}$", RegexOptions.Compiled);
+    private static readonly Regex AccountNoRx = new(@"^[0-9]{9,17}$", RegexOptions.Compiled);
+
 
     // ================= Shared messages =================
     private static readonly (string en, string hi) AddressInvalid =
@@ -27,58 +30,33 @@ public sealed class FormValidators
         ("Enter a valid 10 digit mobile number.",
          "10 अंकों का मान्य मोबाइल नंबर दर्ज करें।");
 
-    // ================= Generic rule builders =================
 
-    // Required check + regex check. Pass required: null for optional fields.
-    private Func<string?, string?> Rule(
-        Regex rx,
-        (string en, string hi)? required,
-        (string en, string hi) invalid)
-    {
-        return value =>
-        {
-            if (string.IsNullOrWhiteSpace(value))
-                return required is { } r ? _t(r.en, r.hi) : null;
+    // ================= Rule builder (format only) =================
+    // Empty values pass; use Required="true" on the field for required-ness.
+    private Func<string?, string?> Rule(Regex rx, (string en, string hi) invalid) =>
+        value => string.IsNullOrWhiteSpace(value) || rx.IsMatch(value.Trim())
+            ? null
+            : _t(invalid.en, invalid.hi);
 
-            return rx.IsMatch(value.Trim()) ? null : _t(invalid.en, invalid.hi);
-        };
-    }
-
-    // "Must select something" rule for selects / autocompletes
-    private Func<T?, string?> Required<T>(string en, string hi) =>
-        value => value is null ? _t(en, hi) : null;
-
-    // ================= Names =================
+    // ================= Fields =================
     public Func<string?, string?> EnglishName => Rule(EnglishRx,
-        ("English name is required.", "अंग्रेज़ी नाम आवश्यक है।"),
         ("Only English letters are allowed.", "केवल अंग्रेज़ी अक्षर मान्य हैं।"));
 
     public Func<string?, string?> HindiName => Rule(HindiRx,
-        ("Hindi name is required.", "हिंदी नाम आवश्यक है।"),
         ("Only Hindi characters are allowed.", "केवल हिंदी अक्षर मान्य हैं।"));
 
-    // ================= Address =================
-    public Func<string?, string?> HouseNo => Rule(AddressRx,
-        ("House No. / Lane is required.", "मकान नंबर / गली भरना अनिवार्य है।"),
-        AddressInvalid);
+    public Func<string?, string?> HouseNo => Rule(AddressRx, AddressInvalid);
 
     public Func<string?, string?> WardNo => Rule(WardRx,
-        ("Ward No. is required.", "वार्ड संख्या भरना अनिवार्य है।"),
         ("Ward No. must be 1-5 digits.", "वार्ड संख्या गलत है।"));
 
-    public Func<string?, string?> Address => Rule(AddressRx,
-        ("Village / City is required.", "गाँव / शहर भरना अनिवार्य है।"),
-        AddressInvalid);
+    public Func<string?, string?> Address => Rule(AddressRx, AddressInvalid);
 
-    // ================= Contact =================
-    public Func<string?, string?> PrimaryMobile => Rule(MobileRx,
-        ("Primary mobile number is required.", "मोबाइल नंबर आवश्यक है।"),
-        MobileInvalid);
+    public Func<string?, string?> PrimaryMobile => Rule(MobileRx, MobileInvalid);
 
-    // Secondary depends on the primary value, so it takes a getter
     public Func<string?, string?> SecondaryMobile(Func<string?> getPrimary)
     {
-        var format = Rule(MobileRx, null, MobileInvalid); // optional
+        var format = Rule(MobileRx, MobileInvalid);
 
         return value =>
         {
@@ -93,22 +71,31 @@ public sealed class FormValidators
     }
 
     public Func<string?, string?> Email => Rule(EmailRx,
-        null, // optional
         ("Enter a valid email address.", "मान्य ईमेल पता दर्ज करें।"));
 
-    // ================= Selects =================
-    public Func<int?, string?> BenefitType =>
-        Required<int?>("Benefit type is required.", "लाभ का प्रकार आवश्यक है।");
+    public Func<string?, string?> Pincode => Rule(PincodeRx,
+        ("Enter a valid 6 digit pincode.", "6 अंकों का मान्य पिन कोड दर्ज करें।"));
+    public Func<string?, string?> AccountNo => Rule(AccountNoRx,
+        ("Account number must be 9 to 17 digits.", "खाता क्रमांक 9 से 17 अंकों का होना चाहिए।"));
 
-    // ================= Files =================
-    // PDF (size check only)
-    public Func<IBrowserFile?, string?> Pdf => file =>
+    public Func<string?, string?> ConfirmAccountNo(Func<string?> getAccountNo)
     {
-        if (file is null)
-            return _t("PDF file is required.", "PDF फ़ाइल आवश्यक है।");
+        var format = AccountNo;
 
-        return file.Size > PdfMaxBytes
+        return value =>
+        {
+            var error = format(value);
+            if (error is not null || string.IsNullOrWhiteSpace(value)) return error;
+
+            return value.Trim() == getAccountNo()?.Trim()
+                ? null
+                : _t("Account numbers do not match.", "खाता क्रमांक मेल नहीं खा रहे हैं।");
+        };
+    }
+
+    // PDF: size check only; no file passes
+    public Func<IBrowserFile?, string?> Pdf => file =>
+        file is not null && file.Size > PdfMaxBytes
             ? _t("File size exceeds 2MB limit.", "फ़ाइल का आकार 2MB सीमा से अधिक है।")
             : null;
-    };
 }
