@@ -1,0 +1,87 @@
+﻿
+@using HortiBts.Shared.Dtos.Farmers
+
+<MudDialog>
+    <DialogContent>
+        <MudRadioGroup T="string" @bind-Value="_selection">
+
+            @* Option 1: Existing address *@
+            <MudRadio T="string" Value="@("existing")" Color="Color.Primary">
+                @Lang.Text("विवरण चुनें", "विवरण चुनें")
+            </MudRadio>
+
+            <MudTable T="FarmerDetailsFromAgriSocietyByUFIDDto"
+                      Items="Addresses"
+                      Dense="true"
+                      Hover="true"
+                      Bordered="true"
+                      Striped="true"
+                      Elevation="0">
+
+                <HeaderContent>
+                    <MudTh>यूएफ आईडी</MudTh>
+                    <MudTh>ग्राम</MudTh>
+                    <MudTh>पता</MudTh>
+                    <MudTh>IFSC कोड</MudTh>
+                    <MudTh>खाता संख्या</MudTh>
+                    <MudTh>बैंक का नाम</MudTh>
+                    <MudTh>शाखा का नाम</MudTh>
+                </HeaderContent>
+
+                <RowTemplate>
+                    <MudTd>@context.UfId</MudTd>
+                    <MudTd>@context.VillageName</MudTd>
+                    <MudTd>@context.Address</MudTd>
+                    <MudTd>@context.IfscCode</MudTd>
+                    <MudTd>@context.AccountNo</MudTd>
+                    <MudTd>@context.BankName</MudTd>
+                    <MudTd>@context.BranchName</MudTd>
+                </RowTemplate>
+            </MudTable>
+
+            @* Option 2: New address *@
+            <MudRadio T="string" Value="@("new")" Color="Color.Primary">
+                यदि किसान का पता उपरोक्त पते से संबंधित नहीं है तो यहां क्लिक करें।
+            </MudRadio>
+
+        </MudRadioGroup>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton OnClick="Cancel">
+            @Lang.Text("Cancel", "रद्द करें")
+        </MudButton>
+
+        <MudButton Color="Color.Primary"
+                   Variant="Variant.Filled"
+                   Disabled="string.IsNullOrEmpty(_selection)"
+                   OnClick="Select">
+            @Lang.Text("Continue", "आगे बढ़ें")
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter]
+    public List<FarmerDetailsFromAgriSocietyByUFIDDto> Addresses { get; set; } = [];
+
+    private string? _selection = "existing";
+
+    private void Select()
+    {
+        if (_selection == "existing")
+        {
+            MudDialog.Close(DialogResult.Ok(Addresses.FirstOrDefault()));
+        }
+        else
+        {
+            MudDialog.Close(
+                DialogResult.Ok<FarmerDetailsFromAgriSocietyByUFIDDto?>(null));
+        }
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

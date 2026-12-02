@@ -150,6 +150,9 @@ builder.Services.AddScoped<SchemeWiseOldBeneficiaryApplicationApiService>();
 
 builder.Services.AddScoped<FarmersDetailsByApplicationIdApiService>();
 builder.Services.AddScoped<FarmersDetailsApiService>();
+builder.Services.AddScoped<FarmerDetailsByAadhaarApiService>();
+builder.Services.AddScoped<FarmerDetailsFromAgriSocietyByUFIDApiService>();
+builder.Services.AddScoped<FarmerDetailsByHFIDApiService>();
 
 builder.Services.AddScoped<ApproveRejectFarmerApplicationByDDHApiService>();
 builder.Services.AddScoped<ApproveRejectFarmerApplicationByRHEOApiService>();

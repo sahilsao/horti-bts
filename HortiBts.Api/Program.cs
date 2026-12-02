@@ -122,6 +122,9 @@ builder.Services.AddScoped<ISchemeWiseOldBeneficiaryApplicationRepository, Schem
 
 builder.Services.AddScoped<IFarmersDetailsByApplicationIdRepository, FarmersDetailsByApplicationIdRepository>();
 builder.Services.AddScoped<IFarmersDetailsRepository, FarmersDetailsRepository>();
+builder.Services.AddScoped<IFarmerDetailsByAadhaarRepository, FarmerDetailsByAadhaarRepository>();
+builder.Services.AddScoped<IFarmerDetailsFromAgriSocietyByUFIDRepository, FarmerDetailsFromAgriSocietyByUFIDRepository>();
+builder.Services.AddScoped<IFarmerDetailsByHFIDRepository, FarmerDetailsByHFIDRepository>();
 
 builder.Services.AddScoped<IApproveRejectFarmerApplicationByDDHRepository, ApproveRejectFarmerApplicationByDDHRepository>();
 builder.Services.AddScoped<IApproveRejectFarmerApplicationByRHEORepository, ApproveRejectFarmerApplicationByRHEORepository>();
