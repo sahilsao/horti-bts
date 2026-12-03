@@ -9,6 +9,7 @@
 @using HortiBts.Client.Services.FinancialYears
 @using HortiBts.Client.Services.Officers
 @using HortiBts.Client.Services.Registration.BacklogRegistration
+@using HortiBts.Client.Services.Soil
 @using HortiBts.Client.Services.SubDistricts
 @using HortiBts.Client.Services.Villages
 @using HortiBts.Shared.Common
@@ -39,6 +40,7 @@
 @inject OfficersApiService OfficersApiService
 @inject SubDistrictsApiService SubDistrictsApiService
 @inject VillagesApiService VillagesApiService
+@inject SoilDetailsApiService SoilDetailsApiService
 
 <PageTitle>@Lang.Text("Farmer Backlog Registration", "किसान बैकलॉग पंजीकरण")</PageTitle>
 
@@ -1391,8 +1393,12 @@
             args.Cancel = true;     // stay on step 1 if saving failed or was declined
     }
 
-    private void VerifyKhasraAsync()
+    private async Task VerifyKhasraAsync()
     {
-        throw new NotImplementedException();
+        var khasraNo = _khasraNo;
+        if (_landVillageCode is not int villageCode || string.IsNullOrWhiteSpace(khasraNo))
+            return;
+
+        await SoilDetailsApiService.GetSoilDetailsAsync(villageCode.ToString(), khasraNo);
     }
 }
