@@ -14,6 +14,7 @@ using HortiBts.Client.Services.Dashboard.Admin;
 using HortiBts.Client.Services.Dashboard.District;
 using HortiBts.Client.Services.Dashboard.RHEO;
 using HortiBts.Client.Services.Districts;
+using HortiBts.Client.Services.EndDate;
 using HortiBts.Client.Services.Farmers;
 using HortiBts.Client.Services.FinancialYears;
 using HortiBts.Client.Services.HPMIS;
@@ -21,6 +22,7 @@ using HortiBts.Client.Services.MIDHComponents;
 using HortiBts.Client.Services.MIDHSchemes;
 using HortiBts.Client.Services.Notices;
 using HortiBts.Client.Services.Officers;
+using HortiBts.Client.Services.Registration.BacklogRegistration;
 using HortiBts.Client.Services.Reports;
 using HortiBts.Client.Services.Reports.Component;
 using HortiBts.Client.Services.Reports.CurrentFY.Applications;
@@ -80,6 +82,7 @@ builder.Services.AddScoped<LocalStorageService>();
 builder.Services.AddHttpClient("Api", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"] ?? "http://localhost:5170");
+    client.Timeout = TimeSpan.FromMinutes(10);
 })
 .AddHttpMessageHandler<RefreshTokenDelegatingHandler>()
 .AddHttpMessageHandler<AuthorizationMessageHandler>();
@@ -104,6 +107,7 @@ builder.Services.AddScoped<ExcelExportService>();
 builder.Services.AddScoped<UsersApiService>();
 builder.Services.AddScoped<CategoriesApiService>();
 builder.Services.AddScoped<BankApiService>();
+builder.Services.AddScoped<EndDateApiService>();
 
 // Dashboard Related
 builder.Services.AddScoped<AdminDashboardApiService>();
@@ -157,6 +161,10 @@ builder.Services.AddScoped<FarmerDetailsByHFIDApiService>();
 builder.Services.AddScoped<ApproveRejectFarmerApplicationByDDHApiService>();
 builder.Services.AddScoped<ApproveRejectFarmerApplicationByRHEOApiService>();
 builder.Services.AddScoped<ApprovedApplicationsWithNoAddedBenefitsApiService>();
+
+//Registration Related
+builder.Services.AddScoped<BacklogRegistrationApiService>();
+builder.Services.AddScoped<FarmerLandDetailsByHfidApiService>();
 
 builder.Logging.AddFilter("Microsoft.AspNetCore.Authorization.DefaultAuthorizationService", LogLevel.Warning);
 

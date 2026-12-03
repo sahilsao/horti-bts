@@ -1,86 +1,81 @@
-﻿
-@using HortiBts.Shared.Dtos.Farmers
+﻿@using HortiBts.Shared.Dtos.Farmers
 
 <MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">@Lang.Text("Select address", "पता चुनें")</MudText>
+    </TitleContent>
+
     <DialogContent>
         <MudRadioGroup T="string" @bind-Value="_selection">
+            <MudStack Spacing="2">
 
-            @* Option 1: Existing address *@
-            <MudRadio T="string" Value="@("existing")" Color="Color.Primary">
-                @Lang.Text("विवरण चुनें", "विवरण चुनें")
-            </MudRadio>
+                @foreach (var a in Addresses)
+                {
+                    var key = Addresses.IndexOf(a).ToString();
 
-            <MudTable T="FarmerDetailsFromAgriSocietyByUFIDDto"
-                      Items="Addresses"
-                      Dense="true"
-                      Hover="true"
-                      Bordered="true"
-                      Striped="true"
-                      Elevation="0">
+                    <MudPaper Outlined Class="pa-3"
+                              Style="@CardStyle(key)"
+                              @onclick="() => _selection = key">
+                        <MudRadio T="string" Value="@key" Color="Color.Primary">
+                            <MudText Typo="Typo.subtitle2">
+                                @a.VillageName, @a.Address
+                            </MudText>
+                            <MudText Typo="Typo.body2" Class="mud-text-secondary">
+                                @a.BankName, @a.BranchName
+                            </MudText>
+                            <MudText Typo="Typo.body2" Class="mud-text-secondary">
+                                IFSC: @a.IfscCode &nbsp;|&nbsp; @Lang.Text("A/C", "खाता"): @Mask(a.AccountNo)
+                            </MudText>
+                        </MudRadio>
+                    </MudPaper>
+                }
 
-                <HeaderContent>
-                    <MudTh>यूएफ आईडी</MudTh>
-                    <MudTh>ग्राम</MudTh>
-                    <MudTh>पता</MudTh>
-                    <MudTh>IFSC कोड</MudTh>
-                    <MudTh>खाता संख्या</MudTh>
-                    <MudTh>बैंक का नाम</MudTh>
-                    <MudTh>शाखा का नाम</MudTh>
-                </HeaderContent>
+                <MudPaper Outlined Class="pa-3"
+                          Style="@CardStyle(NewKey)"
+                          @onclick="() => _selection = NewKey">
+                    <MudRadio T="string" Value="@NewKey" Color="Color.Primary">
+                        @Lang.Text("This address does not belong to the farmer. Click here to enter a new address.",
+                                   "यदि किसान का पता उपरोक्त पते से संबंधित नहीं है तो यहां क्लिक करें।")
+                    </MudRadio>
+                </MudPaper>
 
-                <RowTemplate>
-                    <MudTd>@context.UfId</MudTd>
-                    <MudTd>@context.VillageName</MudTd>
-                    <MudTd>@context.Address</MudTd>
-                    <MudTd>@context.IfscCode</MudTd>
-                    <MudTd>@context.AccountNo</MudTd>
-                    <MudTd>@context.BankName</MudTd>
-                    <MudTd>@context.BranchName</MudTd>
-                </RowTemplate>
-            </MudTable>
-
-            @* Option 2: New address *@
-            <MudRadio T="string" Value="@("new")" Color="Color.Primary">
-                यदि किसान का पता उपरोक्त पते से संबंधित नहीं है तो यहां क्लिक करें।
-            </MudRadio>
-
+            </MudStack>
         </MudRadioGroup>
     </DialogContent>
 
     <DialogActions>
-        <MudButton OnClick="Cancel">
-            @Lang.Text("Cancel", "रद्द करें")
-        </MudButton>
-
-        <MudButton Color="Color.Primary"
-                   Variant="Variant.Filled"
-                   Disabled="string.IsNullOrEmpty(_selection)"
-                   OnClick="Select">
+        <MudButton OnClick="Cancel">@Lang.Text("Cancel", "रद्द करें")</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Select">
             @Lang.Text("Continue", "आगे बढ़ें")
         </MudButton>
     </DialogActions>
 </MudDialog>
 
 @code {
-    [CascadingParameter]
-    IMudDialogInstance MudDialog { get; set; } = default!;
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public List<FarmerDetailsFromAgriSocietyByUFIDDto> Addresses { get; set; } = [];
 
-    [Parameter]
-    public List<FarmerDetailsFromAgriSocietyByUFIDDto> Addresses { get; set; } = [];
+    private const string NewKey = "new";
+    private string _selection = NewKey;
 
-    private string? _selection = "existing";
+    protected override void OnInitialized() =>
+        _selection = Addresses.Count > 0 ? "0" : NewKey;
+
+    private string CardStyle(string key) =>
+        _selection == key
+            ? "cursor:pointer; border-color: var(--mud-palette-primary);"
+            : "cursor:pointer;";
+
+    private static string Mask(string? acc) =>
+        string.IsNullOrWhiteSpace(acc) ? "" :
+        acc.Length <= 4 ? acc : new string('•', acc.Length - 4) + acc[^4..];
 
     private void Select()
     {
-        if (_selection == "existing")
-        {
-            MudDialog.Close(DialogResult.Ok(Addresses.FirstOrDefault()));
-        }
+        if (_selection != NewKey && int.TryParse(_selection, out var i) && i >= 0 && i < Addresses.Count)
+            MudDialog.Close(DialogResult.Ok(Addresses[i]));
         else
-        {
-            MudDialog.Close(
-                DialogResult.Ok<FarmerDetailsFromAgriSocietyByUFIDDto?>(null));
-        }
+            MudDialog.Close(DialogResult.Ok<FarmerDetailsFromAgriSocietyByUFIDDto?>(null));
     }
 
     private void Cancel() => MudDialog.Cancel();

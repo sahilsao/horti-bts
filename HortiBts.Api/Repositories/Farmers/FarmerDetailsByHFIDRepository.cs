@@ -17,7 +17,7 @@ public class FarmerDetailsByHFIDRepository(IDbConnectionFactory dbFactory, ILogg
     {
         try
         {
-            using var connection = dbFactory.CreateConnection(HortiDb.NewUfp);
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
             const string sql = """
                 SELECT 
                     a.hf_id AS HfId,

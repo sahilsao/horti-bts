@@ -6,6 +6,7 @@ public enum HortiDb
 {
     Bts,       // maps to "HortiDbConn"
     Hpmis,       // maps to "HPMISDbConn"
+    Ufp,       // maps to "UfpDbConn"
     NewUfp,       // maps to "HortiDbNewUfpConn"    
     BtsLive,     // maps to "HortiDbConnLive"
     NewUfpLive,     // maps to "HortiDbNewUfpConnLive"
@@ -22,6 +23,7 @@ public class MySqlConnectionFactory(IConfiguration configuration) : IDbConnectio
     {
         [HortiDb.Bts] = "HortiDbConn",
         [HortiDb.Hpmis] = "HpmisDbConn",
+        [HortiDb.Ufp] = "UfpDbConn",
         [HortiDb.NewUfp] = "HortiDbNewUfpConn",
         [HortiDb.NewUfpLive] = "HortiDbNewUfpConnLive",
         [HortiDb.BtsLive] = "HortiDbConnLive"

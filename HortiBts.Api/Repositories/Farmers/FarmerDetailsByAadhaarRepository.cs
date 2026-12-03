@@ -60,7 +60,7 @@ public class FarmerDetailsByAadhaarRepository(IDbConnectionFactory dbFactory, IL
     {
         try
         {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            using var connection = dbFactory.CreateConnection(HortiDb.Ufp);
             const string sql = """
                 SELECT 
                     b.category AS Category,
@@ -79,7 +79,7 @@ public class FarmerDetailsByAadhaarRepository(IDbConnectionFactory dbFactory, IL
                     'RGKNY' AS DataSource
                 FROM mas_farmer b
                 WHERE b.aadhar_number= @AadharNumber
-                ORDER BY b.farmer_name_eng DESC LIMIT 1
+                ORDER BY b.uf_id DESC LIMIT 1
                 """;
 
             var result = await connection.QuerySingleOrDefaultAsync<FarmerDetailsFromAgriSocietyByAadhaarDto>(

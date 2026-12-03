@@ -2,7 +2,8 @@ namespace HortiBts.Shared.Dtos.Officers
 {
     public class RheoOfficerMappedVillagesDto
     {
-        public int? VillageCode { get; set; } // village_code
+        public int? VillageCode { get; set; } // village_code        
+        public int? VillageLgdCode { get; set; } // village_lgd_code
         public string? VillageName { get; set; }
         public string? Halka { get; set; }
         public int? SubDistrictCode { get; set; } // subdistrict_code

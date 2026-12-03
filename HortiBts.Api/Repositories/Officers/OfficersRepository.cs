@@ -228,6 +228,7 @@ namespace HortiBts.Api.Repositories.Officers
                 const string sql = """
                     SELECT
                     b.village_code AS VillageCode,
+                    b.village_lgd_code AS VillageLgdCode,
                     (
                         CASE WHEN b.Halka IS NULL THEN b.village_name ELSE CONCAT(
                             b.village_name, ' (', b.Halka, ')'
