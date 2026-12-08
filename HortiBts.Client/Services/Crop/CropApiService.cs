@@ -31,7 +31,7 @@ namespace HortiBts.Client.Services.Crop
             }
         }
 
-         public async Task<Result<List<CropDto>>> GetCropsByCropCategoryIdAsync(int CropCategoryId)
+        public async Task<Result<List<CropDto>>> GetCropsByCropCategoryIdAsync(int CropCategoryId)
         {
             try
             {

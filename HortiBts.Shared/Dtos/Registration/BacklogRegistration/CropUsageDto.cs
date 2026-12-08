@@ -1,4 +1,3 @@
-using System;
 using HortiBts.Shared.Dtos.Crop;
 
 namespace HortiBts.Shared.Dtos.Registration.BacklogRegistration;
