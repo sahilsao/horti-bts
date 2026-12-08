@@ -10,6 +10,7 @@ using HortiBts.Client.Services.Benefits;
 using HortiBts.Client.Services.Categories;
 using HortiBts.Client.Services.Common;
 using HortiBts.Client.Services.Components;
+using HortiBts.Client.Services.Crop;
 using HortiBts.Client.Services.Dashboard.Admin;
 using HortiBts.Client.Services.Dashboard.District;
 using HortiBts.Client.Services.Dashboard.RHEO;
@@ -18,6 +19,7 @@ using HortiBts.Client.Services.EndDate;
 using HortiBts.Client.Services.Farmers;
 using HortiBts.Client.Services.FinancialYears;
 using HortiBts.Client.Services.HPMIS;
+using HortiBts.Client.Services.Machinery;
 using HortiBts.Client.Services.MIDHComponents;
 using HortiBts.Client.Services.MIDHSchemes;
 using HortiBts.Client.Services.Notices;
@@ -51,8 +53,10 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Services.AddMudServices(config =>
 {
-    config.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.BottomRight;
+    config.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.TopRight;
+    config.SnackbarConfiguration.ClearAfterNavigation = true;
 });
+
 
 builder.Services.AddApexCharts(e =>
 {
@@ -108,6 +112,8 @@ builder.Services.AddScoped<UsersApiService>();
 builder.Services.AddScoped<CategoriesApiService>();
 builder.Services.AddScoped<BankApiService>();
 builder.Services.AddScoped<EndDateApiService>();
+builder.Services.AddScoped<MachineryApiService>();
+builder.Services.AddScoped<CropApiService>();
 
 // Dashboard Related
 builder.Services.AddScoped<AdminDashboardApiService>();
@@ -165,6 +171,7 @@ builder.Services.AddScoped<ApprovedApplicationsWithNoAddedBenefitsApiService>();
 //Registration Related
 builder.Services.AddScoped<BacklogRegistrationApiService>();
 builder.Services.AddScoped<FarmerLandDetailsByHfidApiService>();
+builder.Services.AddScoped<KhasraUsageApiService>();
 
 builder.Logging.AddFilter("Microsoft.AspNetCore.Authorization.DefaultAuthorizationService", LogLevel.Warning);
 

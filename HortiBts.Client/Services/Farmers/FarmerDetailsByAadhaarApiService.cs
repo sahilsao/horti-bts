@@ -1,4 +1,3 @@
-using System;
 using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.Farmers;
 
@@ -24,7 +23,7 @@ public class FarmerDetailsByAadhaarApiService(HttpClient http)
     {
         try
         {
-            var encodedAadhar = AadhaarEncoder.Encode(aadharNumber);    
+            var encodedAadhar = AadhaarEncoder.Encode(aadharNumber);
 
             var response = await http.GetAsync($"api/farmer-details-by-aadhaar/from-agri-society?AadharNumber={Uri.EscapeDataString(encodedAadhar)}");
             return await ApiResultHelper.ReadResultAsync<List<FarmerDetailsFromAgriSocietyByAadhaarDto>>(response);

@@ -243,7 +243,7 @@
 
     [Parameter]
     public int FinancialYear { get; set; }
-    private List<BenefitsListDto> _benefits = new();
+    private List<BenefitsDto> _benefits = new();
     private List<ApprovedApplicationsWithNoAddedBenefitsByApplicationIdDto> _reportData = new();
     private bool _isLoading = false;
     private MudForm? _form;

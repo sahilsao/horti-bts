@@ -1,6 +1,4 @@
 using HortiBts.Api.Repositories.Farmers;
-using HortiBts.Shared.Common;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.Farmers

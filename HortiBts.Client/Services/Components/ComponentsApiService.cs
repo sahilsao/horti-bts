@@ -1,6 +1,5 @@
 ﻿using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.Components;
-using System.Net.Http.Json;
 
 namespace HortiBts.Client.Services.Components
 {

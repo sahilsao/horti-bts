@@ -1,6 +1,6 @@
 ﻿namespace HortiBts.Shared.Dtos.Benefits
 {
-    public class BenefitsListDto
+    public class BenefitsDto
     {
         public int BenefitId { get; set; } //benefit_id
         public int BenefitTypeId { get; set; }  //benefit_type_id

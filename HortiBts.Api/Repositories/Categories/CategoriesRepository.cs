@@ -2,7 +2,6 @@
 using HortiBts.Api.Data;
 using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.Categories;
-using MySqlConnector;
 
 namespace HortiBts.Api.Repositories.Categories
 {

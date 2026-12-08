@@ -1,4 +1,3 @@
-using System;
 using HortiBts.Api.Repositories.Registration.BacklogRegistration;
 using Microsoft.AspNetCore.Mvc;
 

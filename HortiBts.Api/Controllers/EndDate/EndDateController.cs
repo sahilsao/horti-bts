@@ -47,7 +47,7 @@ namespace HortiBts.Api.Controllers.EndDate
             {
                 logger.LogError(ex, "An error occurred while checking entry status.");
                 return Problem(detail: "An unexpected error occurred.", statusCode: 500);
-            }            
+            }
         }
     }
 }

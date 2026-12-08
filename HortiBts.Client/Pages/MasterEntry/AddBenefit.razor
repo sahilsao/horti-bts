@@ -82,16 +82,16 @@
         <HeaderContent>
             <MudTh>@Lang.Text("S.No.", "क्रमाँक")</MudTh>
             <MudTh>
-                <MudTableSortLabel SortBy="new Func<BenefitsListDto, object>(x => x.BenefitTypeNameEn!)">@Lang.Text("Benefit Type (English)", "लाभ का प्रकार (अंग्रेज़ी)")</MudTableSortLabel>
+                <MudTableSortLabel SortBy="new Func<BenefitsDto, object>(x => x.BenefitTypeNameEn!)">@Lang.Text("Benefit Type (English)", "लाभ का प्रकार (अंग्रेज़ी)")</MudTableSortLabel>
             </MudTh>
             <MudTh>
-                <MudTableSortLabel SortBy="new Func<BenefitsListDto, object>(x => x.BenefitTypeNameHi!)">@Lang.Text("Benefit Type (Hindi)", "लाभ का प्रकार (हिंदी)")</MudTableSortLabel>
+                <MudTableSortLabel SortBy="new Func<BenefitsDto, object>(x => x.BenefitTypeNameHi!)">@Lang.Text("Benefit Type (Hindi)", "लाभ का प्रकार (हिंदी)")</MudTableSortLabel>
             </MudTh>
             <MudTh>
-                <MudTableSortLabel SortBy="new Func<BenefitsListDto, object>(x => x.BenefitNameEn!)">@Lang.Text("Benefit Name (English)", "लाभ का नाम (अंग्रेज़ी)")</MudTableSortLabel>
+                <MudTableSortLabel SortBy="new Func<BenefitsDto, object>(x => x.BenefitNameEn!)">@Lang.Text("Benefit Name (English)", "लाभ का नाम (अंग्रेज़ी)")</MudTableSortLabel>
             </MudTh>
             <MudTh>
-                <MudTableSortLabel SortBy="new Func<BenefitsListDto, object>(x => x.BenefitNameHi!)">@Lang.Text("Benefit Name (Hindi)", "लाभ का नाम (हिंदी)")</MudTableSortLabel>
+                <MudTableSortLabel SortBy="new Func<BenefitsDto, object>(x => x.BenefitNameHi!)">@Lang.Text("Benefit Name (Hindi)", "लाभ का नाम (हिंदी)")</MudTableSortLabel>
             </MudTh>
             <MudTh>@Lang.Text("Active Status", "एक्टिव स्टेटस")</MudTh>
             <MudTh>@Lang.Text("Edit", "संपादित करें")</MudTh>
@@ -122,7 +122,7 @@
 
 @code {
     private List<BenefitsTypeDto> _benefitsTypes = new();
-    private List<BenefitsListDto> _benefits = new();
+    private List<BenefitsDto> _benefits = new();
     private string _searchString = string.Empty;
     private int? _selectedBenefitTypeId;
     public string? _BenefitNameEn { get; set; }
@@ -166,7 +166,7 @@
             Snackbar.Add(Lang.Text("Failed to load benefits list.", "लाभ सूची लोड करने में विफल।"), Severity.Error);
     }
 
-    private IEnumerable<BenefitsListDto> _filteredBenefits =>
+    private IEnumerable<BenefitsDto> _filteredBenefits =>
     _benefits.Where(b =>
         string.IsNullOrWhiteSpace(_searchString)
         || (b.BenefitNameEn?.Contains(_searchString, StringComparison.OrdinalIgnoreCase) ?? false)
@@ -222,7 +222,7 @@
         Form?.ResetValidationAsync();
     }    
 
-    private async Task ToggleFlag(BenefitsListDto benefit, bool newValue)
+    private async Task ToggleFlag(BenefitsDto benefit, bool newValue)
     {
         _togglingIds.Add(benefit.BenefitId);
         var previousValue = benefit.BenefitFlag;
@@ -260,10 +260,10 @@
     private ElementReference _formTopRef;
     private MudTextField<string> _benefitNameEnField = default!;
 
-    private async Task LoadForEdit(BenefitsListDto benefit)
+    private async Task LoadForEdit(BenefitsDto benefit)
     {
         _selectedBenefitId = benefit.BenefitId;
-        _selectedBenefitTypeId = benefit.BenefitTypeId; // requires BenefitTypeId on BenefitsListDto — add if missing
+        _selectedBenefitTypeId = benefit.BenefitTypeId; // requires BenefitTypeId on BenefitsDto — add if missing
         _BenefitNameEn = benefit.BenefitNameEn;
         _BenefitNameHi = benefit.BenefitNameHi;
 

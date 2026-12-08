@@ -1,5 +1,5 @@
-using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Components.Forms;
+using System.Text.RegularExpressions;
 
 public sealed class FormValidators
 {

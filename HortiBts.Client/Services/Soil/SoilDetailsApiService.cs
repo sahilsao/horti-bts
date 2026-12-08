@@ -1,5 +1,3 @@
-
-using System.Net.Http.Json;
 using HortiBts.Shared.Common;
 using HortiBts.Shared.Models.Soil;
 

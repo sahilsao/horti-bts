@@ -1,5 +1,3 @@
-using System;
-
 namespace HortiBts.Shared.Dtos.Farmers;
 
 public record FarmerDetailsByHFIDDto : FarmerDetailsFromAgriSocietyByUFIDDto

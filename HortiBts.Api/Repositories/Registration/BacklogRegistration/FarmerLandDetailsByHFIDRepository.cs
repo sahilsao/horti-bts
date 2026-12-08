@@ -1,8 +1,6 @@
-using System;
 using Dapper;
 using HortiBts.Api.Data;
 using HortiBts.Shared.Common;
-using HortiBts.Shared.Dtos.Farmers;
 using HortiBts.Shared.Dtos.Registration.BacklogRegistration;
 
 namespace HortiBts.Api.Repositories.Registration.BacklogRegistration;
@@ -65,13 +63,13 @@ public class FarmerLandDetailsByHFIDRepository(IDbConnectionFactory dbFactory, I
                 AND ld.financial_year=@financialYear
                 ORDER BY ld.hf_id
                 """;
-       
 
-            var result = await connection.QuerySingleOrDefaultAsync<FarmerLandDetailsByHFIDDto>(
+
+            var result = await connection.QueryAsync<FarmerLandDetailsByHFIDDto>(
                 sql,
                 new { HfId = hfId, OfficerCode = officerCode, FinancialYear = financialYear, VillageType = villageType });
 
-            return Result<List<FarmerLandDetailsByHFIDDto>>.Success(result is null ? [] : [result]);
+            return Result<List<FarmerLandDetailsByHFIDDto>>.Success(result.ToList());
         }
         catch (Exception ex)
         {

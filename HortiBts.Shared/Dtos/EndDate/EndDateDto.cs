@@ -1,5 +1,3 @@
-using System;
-
 namespace HortiBts.Shared.Dtos.EndDate;
 
 public class EndDateDto

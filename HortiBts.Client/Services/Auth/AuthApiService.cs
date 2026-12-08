@@ -2,7 +2,6 @@
 using HortiBts.Shared.Dtos.Auth;
 using HortiBts.Shared.Enums.Auth;
 using Microsoft.AspNetCore.Components.Authorization;
-using System.Net.Http.Json;
 
 namespace HortiBts.Client.Services.Auth
 {

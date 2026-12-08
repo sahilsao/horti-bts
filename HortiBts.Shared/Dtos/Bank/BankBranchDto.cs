@@ -1,6 +1,5 @@
-using System;
-
 namespace HortiBts.Shared.Dtos.Bank;
+
 public class BankBranchDto
 {
     public int? BranchCode { get; set; } // branch_code

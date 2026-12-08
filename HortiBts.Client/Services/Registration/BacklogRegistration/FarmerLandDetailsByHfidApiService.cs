@@ -1,4 +1,3 @@
-using System;
 using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.Registration.BacklogRegistration;
 
@@ -17,6 +16,6 @@ public class FarmerLandDetailsByHfidApiService(HttpClient http)
         {
             return Result<List<FarmerLandDetailsByHFIDDto>>.Failure($"Failed to fetch farmer land details by HFID: {ex.Message}");
         }
-    }   
+    }
 
 }

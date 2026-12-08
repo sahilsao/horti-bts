@@ -1,4 +1,3 @@
-using System;
 using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.Registration.BacklogRegistration;
 
@@ -30,6 +29,32 @@ public class BacklogRegistrationApiService(HttpClient http)
         {
             return Result<bool>.Failure(ex.Message);
         }
-    }   
+    }
+
+    public async Task<Result<bool>> SaveLandRecordsAsync(SaveLandRecordsRequest request)
+    {
+        try
+        {
+            var response = await http.PostAsJsonAsync("api/backlog-registration/land-records", request);
+            return await ApiResultHelper.ReadResultAsync<bool>(response);
+        }
+        catch (Exception ex)
+        {
+            return Result<bool>.Failure($"Failed to save land records: {ex.Message}");
+        }
+    }
+
+    public async Task<Result<bool>> SaveHortiDetailsAsync(SaveHortiDetailsRequest request)
+    {
+        try
+        {
+            var response = await http.PostAsJsonAsync("api/backlog-registration/save-horti-details", request);
+            return await ApiResultHelper.ReadResultAsync<bool>(response);
+        }
+        catch (Exception ex)
+        {
+            return Result<bool>.Failure($"Failed to save details: {ex.Message}");
+        }
+    }
 
 }

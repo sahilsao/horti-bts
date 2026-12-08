@@ -8,6 +8,7 @@ using HortiBts.Api.Repositories.Bank;
 using HortiBts.Api.Repositories.Benefits;
 using HortiBts.Api.Repositories.Categories;
 using HortiBts.Api.Repositories.Components;
+using HortiBts.Api.Repositories.Crop;
 using HortiBts.Api.Repositories.Dashboard.Admin;
 using HortiBts.Api.Repositories.Dashboard.District;
 using HortiBts.Api.Repositories.Dashboard.RHEO;
@@ -16,6 +17,7 @@ using HortiBts.Api.Repositories.EndDate;
 using HortiBts.Api.Repositories.Farmers;
 using HortiBts.Api.Repositories.FinancialYears;
 using HortiBts.Api.Repositories.HPMIS;
+using HortiBts.Api.Repositories.Machinery;
 using HortiBts.Api.Repositories.MIDHComponents;
 using HortiBts.Api.Repositories.MIDHSchemes;
 using HortiBts.Api.Repositories.Notices;
@@ -79,6 +81,8 @@ builder.Services.AddScoped<IUsersRepository, UsersRepository>();
 builder.Services.AddScoped<ICategoriesRepository, CategoriesRepository>();
 builder.Services.AddScoped<IBankRepository, BankRepository>();
 builder.Services.AddScoped<IEndDateRepository, EndDateRepository>();
+builder.Services.AddScoped<IMachineryRepository, MachineryRepository>();
+builder.Services.AddScoped<ICropRepository, CropRepository>();
 
 // Dashboard Related
 builder.Services.AddScoped<IAdminDashboardRepository, AdminDashboardRepository>();
@@ -136,6 +140,8 @@ builder.Services.AddScoped<IApprovedApplicationsWithNoAddedBenefitsRepository, A
 
 // Registration Related
 builder.Services.AddScoped<IFarmerLandDetailsByHFIDRepository, FarmerLandDetailsByHFIDRepository>();
+builder.Services.AddScoped<IKhasraUsageRepository, KhasraUsageRepository>();
+builder.Services.AddScoped<IBacklogRegistrationRepository, BacklogRegistrationRepository>();
 
 // CORS: required because the Blazor client is a STANDALONE app (separate origin),
 // not hosted by this server project. Update the origin list for your actual client URLs.
