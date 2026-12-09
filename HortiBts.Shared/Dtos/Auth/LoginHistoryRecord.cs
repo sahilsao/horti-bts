@@ -1,4 +1,4 @@
-﻿namespace HortiBts.Api.Models.Auth
+﻿namespace HortiBts.Api.Dtos.Auth
 {
     public class LoginHistoryRecord
     {

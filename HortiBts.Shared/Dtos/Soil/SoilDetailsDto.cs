@@ -1,4 +1,4 @@
-namespace HortiBts.Shared.Models.Soil;
+namespace HortiBts.Shared.Dtos.Soil;
 
 public class SoilDetailsDto
 {

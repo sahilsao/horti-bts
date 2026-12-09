@@ -1,4 +1,4 @@
-﻿using HortiBts.Api.Models.Auth;
+﻿using HortiBts.Api.Dtos.Auth;
 using HortiBts.Api.Repositories.Auth;
 using HortiBts.Shared.Common;
 using Microsoft.AspNetCore.Mvc;

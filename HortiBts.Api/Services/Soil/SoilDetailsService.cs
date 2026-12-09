@@ -1,6 +1,6 @@
 
 using HortiBts.Shared.Common;
-using HortiBts.Shared.Models.Soil;
+using HortiBts.Shared.Dtos.Soil;
 using Microsoft.Extensions.Options;
 using System.Text;
 using System.Text.Json;

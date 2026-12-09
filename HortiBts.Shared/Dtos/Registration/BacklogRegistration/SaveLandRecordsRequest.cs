@@ -1,4 +1,4 @@
-using HortiBts.Shared.Models.Soil;
+using HortiBts.Shared.Dtos.Soil;
 
 namespace HortiBts.Shared.Dtos.Registration.BacklogRegistration;
 

@@ -1,6 +1,6 @@
 ﻿using Dapper;
 using HortiBts.Api.Data;
-using HortiBts.Api.Models.Auth;
+using HortiBts.Api.Dtos.Auth;
 using System.Security.Cryptography;
 using System.Text;
 

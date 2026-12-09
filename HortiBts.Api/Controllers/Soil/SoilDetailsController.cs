@@ -1,7 +1,7 @@
 
 using HortiBts.Api.Services.Soil;
 using HortiBts.Shared.Common;
-using HortiBts.Shared.Models.Soil;
+using HortiBts.Shared.Dtos.Soil;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.Soil;

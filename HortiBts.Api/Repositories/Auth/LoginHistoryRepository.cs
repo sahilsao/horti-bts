@@ -1,6 +1,6 @@
 ﻿using Dapper;
 using HortiBts.Api.Data;
-using HortiBts.Api.Models.Auth;
+using HortiBts.Api.Dtos.Auth;
 
 namespace HortiBts.Api.Repositories.Auth
 {

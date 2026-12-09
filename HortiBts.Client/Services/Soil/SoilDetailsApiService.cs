@@ -1,5 +1,5 @@
 using HortiBts.Shared.Common;
-using HortiBts.Shared.Models.Soil;
+using HortiBts.Shared.Dtos.Soil;
 
 namespace HortiBts.Client.Services.Soil;
 

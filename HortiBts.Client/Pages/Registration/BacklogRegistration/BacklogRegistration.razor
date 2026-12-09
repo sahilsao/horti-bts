@@ -35,7 +35,7 @@
 @using HortiBts.Shared.Dtos.SubDistricts
 @using HortiBts.Shared.Dtos.Units
 @using HortiBts.Shared.Dtos.Villages
-@using HortiBts.Shared.Models.Soil
+@using HortiBts.Shared.Dtos.Soil
 @inject BacklogRegistrationApiService BacklogRegistrationApiService
 @inject BankApiService BankApiService
 @inject CategoriesApiService CategoriesApiService
@@ -423,8 +423,9 @@
                     <MudTd>@((context.Area ?? 0).ToString("N2"))</MudTd>
                     <MudTd>@(((context.Area ?? 0) * 2.471m).ToString("N2"))</MudTd>
                     <MudTd>
-                        <MudIcon Icon="@(context.Verify == 1 ? Icons.Material.Filled.CheckBox : Icons.Material.Filled.Cancel)"
-                                 Color="@(context.Verify == 1 ? Color.Success : Color.Error)" />
+                        <MudIcon
+                        Icon="@(context.Verify == 1 ? Icons.Material.Filled.CheckBox : Icons.Material.Filled.Cancel)"
+                        Color="@(context.Verify == 1 ? Color.Success : Color.Error)" />
                     </MudTd>
                 </RowTemplate>
                 <NoRecordsContent>
@@ -470,7 +471,8 @@
                                 </MudSelect>
                             </MudItem>
                             <MudItem xs="12" sm="3">
-                                <MudSelect T="int?" Value="row.ItemCode" ValueChanged="@(v => OnMachineryItemChanged(row, v))"
+                                <MudSelect T="int?" Value="row.ItemCode"
+                                           ValueChanged="@(v => OnMachineryItemChanged(row, v))"
                                            Required Variant="Variant.Outlined" Label="@Lang.Text("Machinery", "उपकरण")">
                                     @foreach (var m in _machineryItems)
                                     {
@@ -534,8 +536,9 @@
                                 </MudSelect>
                             </MudItem>
                             <MudItem xs="12" sm="2">
-                                <MudSelect T="int?" Value="row.SchemeTypeId" ValueChanged="@(v => OnSchemeTypeChanged(row, v))"
-                                           Required Variant="Variant.Outlined" Label="@Lang.Text("Scheme type", "योजना का प्रकार")">
+                                <MudSelect T="int?" Value="row.SchemeTypeId"
+                                           ValueChanged="@(v => OnSchemeTypeChanged(row, v))" Required Variant="Variant.Outlined"
+                                           Label="@Lang.Text("Scheme type", "योजना का प्रकार")">
                                     @foreach (var s in _schemeTypes)
                                     {
                                         <MudSelectItem T="int?" Value="@((int?)s.SchemeTypeId)">@s.SchemeName</MudSelectItem>
@@ -567,7 +570,8 @@
                                            Label="@Lang.Text("Benefit type", "लाभ का प्रकार")">
                                     @foreach (var b in _benefitTypes)
                                     {
-                                        <MudSelectItem T="int?" Value="@((int?)b.BenefitTypeId)">@b.BenefitNameHi</MudSelectItem>
+                                        <MudSelectItem T="int?" Value="@((int?)b.BenefitTypeId)">@b.BenefitNameHi
+                                        </MudSelectItem>
                                     }
                                 </MudSelect>
                             </MudItem>
@@ -610,8 +614,8 @@
                                                  Variant="Variant.Outlined" Label="@Lang.Text("Quantity", "संख्या")" HideSpinButtons />
                             </MudItem>
                             <MudItem xs="12" sm="2">
-                                <MudNumericField T="decimal?" Value="row.Rakba" ValueChanged="@(v => OnRakbaChanged(row, v))" Min="0"
-                                                 Required="@row.RakbaRequired" Variant="Variant.Outlined"
+                                <MudNumericField T="decimal?" Value="row.Rakba"
+                                                 ValueChanged="@(v => OnRakbaChanged(row, v))" Min="0" Required="@row.RakbaRequired" Variant="Variant.Outlined"
                                                  Label="@Lang.Text("Area", "रकबा")" HideSpinButtons />
                             </MudItem>
                             <MudItem xs="12" sm="2">
@@ -641,7 +645,8 @@
                     <MudPaper Outlined Class="pa-3 mb-3">
                         <MudGrid Spacing="2">
                             <MudItem xs="12" sm="2">
-                                <MudSelect T="int?" @bind-Value="row.FinYear" Required Variant="Variant.Outlined" Label="@Lang.Text("Year", "वर्ष")">
+                                <MudSelect T="int?" @bind-Value="row.FinYear" Required Variant="Variant.Outlined"
+                                           Label="@Lang.Text("Year", "वर्ष")">
                                     @foreach (var f in _finyears)
                                     {
                                         <MudSelectItem T="int?" Value="@((int?)f.Id)">@f.FinancialYear</MudSelectItem>
@@ -649,7 +654,8 @@
                                 </MudSelect>
                             </MudItem>
                             <MudItem xs="12" sm="2">
-                                <MudSelect T="int?" Value="row.VillageCode" ValueChanged="@(v => { row.VillageCode = v; row.KhasraNo = null; })"
+                                <MudSelect T="int?" Value="row.VillageCode"
+                                           ValueChanged="@(v => { row.VillageCode = v; row.KhasraNo = null; })"
                                            Required Variant="Variant.Outlined" Label="@Lang.Text("Village", "ग्राम")">
                                     @foreach (var v in LandVillages)
                                     {
@@ -658,64 +664,76 @@
                                 </MudSelect>
                             </MudItem>
                             <MudItem xs="12" sm="2">
-                                <MudSelect T="int?" @bind-Value="row.Season" Required Variant="Variant.Outlined" Label="@Lang.Text("Season", "खरीफ़/रबी")">
+                                <MudSelect T="int?" @bind-Value="row.Season" Required Variant="Variant.Outlined"
+                                           Label="@Lang.Text("Season", "खरीफ़/रबी")">
                                     <MudSelectItem T="int?" Value="1">@Lang.Text("Kharif", "खरीफ़")</MudSelectItem>
                                     <MudSelectItem T="int?" Value="2">@Lang.Text("Rabi", "रबी")</MudSelectItem>
                                     <MudSelectItem T="int?" Value="3">@Lang.Text("Zaid", "ज़ायद")</MudSelectItem>
                                 </MudSelect>
                             </MudItem>
                             <MudItem xs="12" sm="3">
-                                <MudSelect T="string" @bind-Value="row.KhasraNo" Required Variant="Variant.Outlined" Label="@Lang.Text("Khasra", "खसरा")">
+                                <MudSelect T="string" @bind-Value="row.KhasraNo" Required Variant="Variant.Outlined"
+                                           Label="@Lang.Text("Khasra", "खसरा")">
                                     @foreach (var k in KhasrasFor(row))
                                     {
-                                        <MudSelectItem T="string" Value="@k.KhasraNo">@k.KhasraNo (@((k.Area ?? 0).ToString("N3")) ha)</MudSelectItem>
-                                    }
-                                </MudSelect>
-                            </MudItem>
-                            <MudItem xs="12" sm="3">
-                                <MudSelect T="int?" Value="row.CategoryCode" ValueChanged="@(v => OnCropCategoryChanged(row, v))"
-                                           Required Variant="Variant.Outlined" Label="@Lang.Text("Crop type", "फसल के प्रकार")">
-                                    @foreach (var c in _cropCategories)
-                                    {
-                                        <MudSelectItem T="int?" Value="@((int?)c.CropCategoryCode)">@c.CropCategory</MudSelectItem>
-                                    }
-                                </MudSelect>
-                            </MudItem>
+                                        <MudSelectItem T="string" Value="@k.KhasraNo">@k.KhasraNo (@((k.Area ??
+                                                                                0).ToString("N3")) ha)</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                </MudItem>
+                                <MudItem xs="12" sm="3">
+                                    <MudSelect T="int?" Value="row.CategoryCode"
+                                               ValueChanged="@(v => OnCropCategoryChanged(row, v))" Required Variant="Variant.Outlined"
+                                               Label="@Lang.Text("Crop type", "फसल के प्रकार")">
+                                        @foreach (var c in _cropCategories)
+                                        {
+                                            <MudSelectItem T="int?" Value="@((int?)c.CropCategoryCode)">@c.CropCategory
+                                            </MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                </MudItem>
 
-                            <MudItem xs="12" sm="3">
-                                <MudSelect T="int?" @bind-Value="row.CropCode" Required Variant="Variant.Outlined" Label="@Lang.Text("Crop", "फसल")">
-                                    @foreach (var c in row.Crops)
-                                    {
-                                        <MudSelectItem T="int?" Value="@((int?)c.CropCode)">@c.CropNameHi</MudSelectItem>
-                                    }
-                                </MudSelect>
-                            </MudItem>
-                            <MudItem xs="12" sm="3">
-                                <MudTextField T="string" @bind-Value="row.Variety" Required MaxLength="50" Variant="Variant.Outlined" Label="@Lang.Text("Variety", "किस्म")" />
-                            </MudItem>
-                            <MudItem xs="12" sm="2">
-                                <MudNumericField T="decimal?" Value="row.Area" ValueChanged="@(v => OnCropAreaChanged(row, v))" Min="0" Required
-                                                 Variant="Variant.Outlined" Label="@Lang.Text("Area (ha)", "रकबा (हेक्ट.)")" HideSpinButtons />
-                            </MudItem>
-                            <MudItem xs="6" sm="1">
-                                <MudCheckBox T="bool" @bind-Value="row.IsJoint" Label="@Lang.Text("Joint", "संयुक्त")" Color="Color.Primary" />
-                            </MudItem>
-                            <MudItem xs="6" sm="1">
-                                <MudCheckBox T="bool" @bind-Value="row.IsSeed" Label="@Lang.Text("Seed", "बीज")" Color="Color.Primary" />
-                            </MudItem>
-                            <MudItem xs="12" sm="2" Class="d-flex align-center justify-end">
-                                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
-                                               Disabled="@(_cropRows.Count == 1)" OnClick="@(() => RemoveCropRow(row))" />
-                            </MudItem>
-                        </MudGrid>
-                    </MudPaper>
-                }
+                                <MudItem xs="12" sm="3">
+                                    <MudSelect T="int?" @bind-Value="row.CropCode" Required Variant="Variant.Outlined"
+                                               Label="@Lang.Text("Crop", "फसल")">
+                                        @foreach (var c in row.Crops)
+                                        {
+                                            <MudSelectItem T="int?" Value="@((int?)c.CropCode)">@c.CropNameHi</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                </MudItem>
+                                <MudItem xs="12" sm="3">
+                                    <MudTextField T="string" @bind-Value="row.Variety" Required MaxLength="50"
+                                                  Variant="Variant.Outlined" Label="@Lang.Text("Variety", "किस्म")" />
+                                </MudItem>
+                                <MudItem xs="12" sm="2">
+                                    <MudNumericField T="decimal?" Value="row.Area"
+                                                     ValueChanged="@(v => OnCropAreaChanged(row, v))" Min="0" Required
+                                                     Variant="Variant.Outlined" Label="@Lang.Text("Area (ha)", "रकबा (हेक्ट.)")"
+                                                     HideSpinButtons />
+                                </MudItem>
+                                <MudItem xs="6" sm="1">
+                                    <MudCheckBox T="bool" @bind-Value="row.IsJoint" Label="@Lang.Text("Joint", "संयुक्त")"
+                                                 Color="Color.Primary" />
+                                </MudItem>
+                                <MudItem xs="6" sm="1">
+                                    <MudCheckBox T="bool" @bind-Value="row.IsSeed" Label="@Lang.Text("Seed", "बीज")"
+                                                 Color="Color.Primary" />
+                                </MudItem>
+                                <MudItem xs="12" sm="2" Class="d-flex align-center justify-end">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
+                                                   Disabled="@(_cropRows.Count == 1)" OnClick="@(() => RemoveCropRow(row))" />
+                                </MudItem>
+                            </MudGrid>
+                        </MudPaper>
+                    }
 
-                <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="AddCropRow">@Lang.Text("Add", "जोड़ें")</MudButton>
-            </MudForm>
-        </MudStep>
-    </MudStepper>
-</MudPaper>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="AddCropRow">@Lang.Text("Add",
+                                   "जोड़ें")</MudButton>
+                    </MudForm>
+                </MudStep>
+            </MudStepper>
+        </MudPaper>
 
 @code {
     // personal info form
@@ -743,7 +761,6 @@
     private int? _selectedBank;
     private int? _selectedBankBranch;
     private CurrentUserInfo _currentUser = new("", "", "", 0);
-    private bool _isLoading = false;
     private bool _isAadharClicked = false;
     private bool _isStateClicked = false;
     private bool _isOtherStateClicked = false;
@@ -768,7 +785,8 @@
     private string? _accountNo;
     private string? _confirmAccountNo;
     private string CleanAadhaar => _aadhaarNo?.Replace(" ", "") ?? string.Empty;
-    private bool IsAadhaarValid => CleanAadhaar.Length == 12 && CleanAadhaar[0] is >= '2' and <= '9' && Verhoeff.IsValid(CleanAadhaar);
+    private bool IsAadhaarValid => CleanAadhaar.Length == 12 && CleanAadhaar[0] is >= '2' and <= '9' &&
+Verhoeff.IsValid(CleanAadhaar);
     private string _dataSource = "HORTI";
     private int? _hfId;
     private int? _ufId;
@@ -815,7 +833,8 @@
         OwnerType = s.OwnerType,
         JodtDetails = s.jodtDetails,
         PatwariHalka = s.PatwariHalka,
-        BhuiyanLastUpdatedOn = DateTime.TryParse(s.LastUpdatedOn, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : null
+        BhuiyanLastUpdatedOn = DateTime.TryParse(s.LastUpdatedOn, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)
+? d : null
     };
 
     private List<CropCategoriesDto> _cropCategories = [];

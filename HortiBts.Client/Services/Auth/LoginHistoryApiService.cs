@@ -1,4 +1,4 @@
-﻿using HortiBts.Api.Models.Auth;
+﻿using HortiBts.Api.Dtos.Auth;
 using HortiBts.Shared.Common;
 
 namespace HortiBts.Client.Services.Auth
