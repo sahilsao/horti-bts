@@ -1,6 +1,7 @@
 ﻿@page "/"
 @using System.Net.Http.Json
 @using HortiBts.Client.Services.Schemes
+@using HortiBts.Client.Services.Ufp
 @using HortiBts.Shared.Dtos.Schemes
 @inject HttpClient Http
 @inject IDialogService DialogService
@@ -8,6 +9,7 @@
 @inject NavigationManager Navigation
 @inject SchemesApiService SchemesApiService
 
+@inject UfpApiService UfpApiService
 
 @layout EmptyLayout
 
@@ -28,10 +30,9 @@
                     "Easy farmer registration through HBTS — one registration for multiple schemes.",
                     "हॉर्टिकल्चर बेनेफिसियरी ट्रैकिंग सिस्टम (HBTS) के माध्यम से कृषकों का आसान एवं सुगम पंजीयन।")
             </MudText>
-            <MudStack Row  Spacing="3" Class="flex-wrap mb-4">
+            <MudStack Row Spacing="3" Class="flex-wrap mb-4">
                 <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Large"
-                           StartIcon="@Icons.Material.Filled.HowToReg"
-                           Href="new-registration" Target="_self">
+                           StartIcon="@Icons.Material.Filled.HowToReg" Href="new-registration" Target="_self">
                     @Lang.Text("Apply for the year 2026-27", "वर्ष 2026-27 हेतु आवेदन करे")
                 </MudButton>
                 @* <MudButton Variant="Variant.Filled" Color="Color.Info" Size="Size.Large"
@@ -49,7 +50,7 @@
 
 
 <!-- ============ QUICK NAV ============ -->
-<MudStack Row  Spacing="2" Class="mb-8 flex-wrap" Justify="Justify.Center">
+<MudStack Row Spacing="2" Class="mb-8 flex-wrap" Justify="Justify.Center">
     @foreach (var link in QuickNav)
     {
         <MudButton Variant="Variant.Text" Color="Color.Primary" Href="@link.Anchor" Size="Size.Small">
@@ -61,7 +62,7 @@
 <!-- ============ ABOUT ============ -->
 <MudPaper id="aboutus" Elevation="0" Class="pa-4 mb-10">
     <MudText Typo="Typo.h5" Class="mb-1" Color="Color.Primary"><b>@Lang.Text("About Chhattisgarh Horticulture",
-                   "छत्तीसगढ़ उद्यानिकी के बारे में")</b></MudText>
+                                           "छत्तीसगढ़ उद्यानिकी के बारे में")</b></MudText>
         <MudText Typo="Typo.body1" Class="mb-6" Align="Align.Justify" Style="max-width: 900px;">
             @Lang.Text(
                 "Chhattisgarh is known as the 'Rice Bowl' of central India. Alongside paddy, the state grows maize, small millets, pulses and oilseeds — and its climate is equally well suited to fruit, vegetables, spices and flowers, an opportunity the department is actively promoting given horticulture's higher returns over conventional field crops.",
@@ -80,10 +81,10 @@
                 </MudText>
                 <MudExpansionPanels>
                     <MudExpansionPanel Text="@Lang.Text("Centrally Sponsored Schemes", "केन्द्र प्रवर्तित योजनायेँ")"
-                                       Expanded >
+                                       Expanded>
                         @if (_schemesLoading)
                         {
-                            <MudProgressLinear Indeterminate  Color="Color.Primary" Class="my-2" />
+                            <MudProgressLinear Indeterminate Color="Color.Primary" Class="my-2" />
                         }
                         else if (!CentralSchemes.Any())
                         {
@@ -93,7 +94,7 @@
                         {
                             @foreach (var scheme in CentralSchemes)
                             {
-                                <MudStack Row  AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="py-2">
+                                <MudStack Row AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="py-2">
                                     <MudText Typo="Typo.body2">@SchemeDisplayName(scheme)</MudText>
                                     <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Size="Size.Small"
                                                    Color="Color.Primary" OnClick="@(() => OpenSchemeDialog(scheme, "SCHEME_NEW"))" />
@@ -105,7 +106,7 @@
                     <MudExpansionPanel Text="@Lang.Text("State Sponsored Schemes", "राज्य पोषित योजनायेँ")">
                         @if (_schemesLoading)
                         {
-                            <MudProgressLinear Indeterminate  Color="Color.Primary" Class="my-2" />
+                            <MudProgressLinear Indeterminate Color="Color.Primary" Class="my-2" />
                         }
                         else if (!StateSchemes.Any())
                         {
@@ -115,7 +116,7 @@
                         {
                             @foreach (var scheme in StateSchemes)
                             {
-                                <MudStack Row  AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="py-2">
+                                <MudStack Row AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="py-2">
                                     <MudText Typo="Typo.body2">@SchemeDisplayName(scheme)</MudText>
                                     <MudIconButton Icon="@Icons.Material.Filled.RemoveRedEye" Size="Size.Small"
                                                    Color="Color.Primary" OnClick="@(() => OpenSchemeDialog(scheme, "SCHEME"))" />
@@ -135,7 +136,7 @@
                     @foreach (var point in VisionPoints)
                     {
                         <MudItem xs="12" sm="6">
-                            <MudStack Row  Spacing="2">
+                            <MudStack Row Spacing="2">
                                 <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Class="mt-1" />
                                 <MudText Typo="Typo.body2">@Lang.Text(point.En, point.Hi)</MudText>
                             </MudStack>
@@ -147,7 +148,7 @@
 
         <!-- ============ USER MANUALS ============ -->
         <MudItem xs="12" md="5">
-            <MudPaper id="manual" Outlined  Class="pa-4 mb-10 rounded-lg">
+            <MudPaper id="manual" Outlined Class="pa-4 mb-10 rounded-lg">
                 <MudText Typo="Typo.h5" Class="mb-4" Color="Color.Primary">
                     <b>@Lang.Text("User Manuals", "यूजर मैनुअल्स")</b>
                 </MudText>
@@ -160,7 +161,7 @@
                 }
                 else
                 {
-                    <MudList T="Manual" Dense  Class="pa-0">
+                    <MudList T="Manual" Dense Class="pa-0">
                         @foreach (var manual in Manuals)
                         {
                             <MudListItem T="Manual" Value="@manual" OnClick="@(() => GetPdf(manual.File, "manual"))"
@@ -172,15 +173,15 @@
                 }
             </MudPaper>
             <!-- ============ IMAGE GALLERY ============ -->
-            <MudPaper id="gallery" Outlined  Class="pa-4 mb-10 rounded-lg">
+            <MudPaper id="gallery" Outlined Class="pa-4 mb-10 rounded-lg">
                 <MudText Typo="Typo.h5" Class="mb-4" Color="Color.Primary">
                     <b>@Lang.Text("Gallery", "गैलरी")</b>
                 </MudText>
 
                 @if (GalleryImages.Any())
                 {
-                    <MudCarousel Style="height:500px; background:#f5f5f5;" TData="SchemesGalleryDto" AutoCycle 
-                                 ShowArrows  ShowBullets  Class="rounded-lg">
+                    <MudCarousel Style="height:500px; background:#f5f5f5;" TData="SchemesGalleryDto" AutoCycle ShowArrows
+                                 ShowBullets Class="rounded-lg">
                         @foreach (var image in GalleryImages)
                         {
                             <MudCarouselItem Transition="Transition.Slide">
@@ -245,6 +246,8 @@
             LoadSchemes(type: 1, list => StateSchemes = list), // 1 = state sponsored
             LoadSchemeGallery()
         );
+
+        await GetUFP();
     }
 
     private async Task LoadSchemes(int type, Action<List<SchemeDto>> assign)
@@ -368,5 +371,19 @@ DialogPosition.Center
     };
         await DialogService.ShowAsync<GalleryImageDialog>("", parameters,
             new DialogOptions { MaxWidth = MaxWidth.Large, FullWidth = true, CloseOnEscapeKey = true });
+    }
+    
+    private async Task GetUFP()
+    {
+        var result = await UfpApiService.GetFarmerDataByAadhaarAsync("560131503864", CancellationToken.None);
+
+        if (result.IsSuccess)
+        {
+            var farmers = result.Data;
+        }
+        else
+        {
+            // Handle result.Error
+        }
     }
 }

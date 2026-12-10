@@ -38,6 +38,7 @@ using HortiBts.Client.Services.Schemes;
 using HortiBts.Client.Services.Soil;
 using HortiBts.Client.Services.SubDistricts;
 using HortiBts.Client.Services.Target;
+using HortiBts.Client.Services.Ufp;
 using HortiBts.Client.Services.Units;
 using HortiBts.Client.Services.Users;
 using HortiBts.Client.Services.Villages;
@@ -172,6 +173,7 @@ builder.Services.AddScoped<ApprovedApplicationsWithNoAddedBenefitsApiService>();
 builder.Services.AddScoped<BacklogRegistrationApiService>();
 builder.Services.AddScoped<FarmerLandDetailsByHfidApiService>();
 builder.Services.AddScoped<KhasraUsageApiService>();
+builder.Services.AddScoped<UfpApiService>();
 
 builder.Logging.AddFilter("Microsoft.AspNetCore.Authorization.DefaultAuthorizationService", LogLevel.Warning);
 

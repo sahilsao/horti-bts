@@ -39,6 +39,7 @@ using HortiBts.Api.Repositories.Units;
 using HortiBts.Api.Repositories.Users;
 using HortiBts.Api.Repositories.Villages;
 using HortiBts.Api.Services.Soil;
+using HortiBts.Api.Services.Ufp;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
@@ -61,6 +62,7 @@ builder.Services.AddScoped<IDbConnectionFactory, MySqlConnectionFactory>();
 
 // ── Services
 builder.Services.AddHttpClient<ISoilDetailsService, SoilDetailsService>();
+builder.Services.AddHttpClient<IUfpService, UfpService>();
 
 // Authentication and Authorization Related
 builder.Services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
