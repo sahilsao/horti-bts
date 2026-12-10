@@ -1,9 +1,9 @@
-﻿using HortiBts.Api.Dtos.Auth;
-using HortiBts.Api.Repositories.Auth;
+﻿using HortiBts.Api.Dtos.Authentication;
+using HortiBts.Api.Repositories.Authentication;
 using HortiBts.Shared.Common;
 using Microsoft.AspNetCore.Mvc;
 
-namespace HortiBts.Api.Controllers.Auth
+namespace HortiBts.Api.Controllers.Authentication
 {
     [Route("api/login-history")]
     [ApiController]

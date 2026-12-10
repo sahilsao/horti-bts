@@ -1,8 +1,8 @@
 ﻿using Dapper;
 using HortiBts.Api.Data;
-using HortiBts.Api.Dtos.Auth;
+using HortiBts.Api.Dtos.Authentication;
 
-namespace HortiBts.Api.Repositories.Auth
+namespace HortiBts.Api.Repositories.Authentication
 {
     public interface ILoginHistoryRepository
     {

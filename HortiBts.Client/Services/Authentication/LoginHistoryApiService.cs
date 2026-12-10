@@ -1,7 +1,7 @@
-﻿using HortiBts.Api.Dtos.Auth;
+﻿using HortiBts.Api.Dtos.Authentication;
 using HortiBts.Shared.Common;
 
-namespace HortiBts.Client.Services.Auth
+namespace HortiBts.Client.Services.Authentication
 {
     public class LoginHistoryApiService(HttpClient http)
     {

@@ -1,4 +1,4 @@
-﻿namespace HortiBts.Api.Dtos.Auth
+﻿namespace HortiBts.Api.Dtos.Authentication
 {
     public class PasswordPolicyResult
     {

@@ -1,6 +1,6 @@
-﻿using HortiBts.Shared.Enums.Auth;
+﻿using HortiBts.Shared.Enums.Authentication;
 
-namespace HortiBts.Api.Dtos.Auth
+namespace HortiBts.Api.Dtos.Authentication
 {
     public class RefreshTokenRecord
     {

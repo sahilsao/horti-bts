@@ -3,7 +3,7 @@ using HortiBts.Client.MultiLanguage;
 using Microsoft.AspNetCore.Components.Authorization;
 using System.Security.Claims;
 
-namespace HortiBts.Client.Services.Auth
+namespace HortiBts.Client.Services.Authentication
 {
     public interface IUserContextService
     {

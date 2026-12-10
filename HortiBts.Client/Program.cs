@@ -4,7 +4,7 @@ using HortiBts.Client.MultiLanguage;
 using HortiBts.Client.Services.AddBeneficiaryGrant;
 using HortiBts.Client.Services.ApplicationVerification.NewApplication;
 using HortiBts.Client.Services.ApplicationVerification.OldApplication;
-using HortiBts.Client.Services.Auth;
+using HortiBts.Client.Services.Authentication;
 using HortiBts.Client.Services.Bank;
 using HortiBts.Client.Services.Benefits;
 using HortiBts.Client.Services.Categories;
@@ -71,14 +71,14 @@ builder.Services.AddApexCharts(e =>
     };
 });
 
-// ── Auth
+// ── Authentication
 
 builder.Services.AddScoped<TokenAuthenticationStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<TokenAuthenticationStateProvider>());
 builder.Services.AddAuthorizationCore();
 builder.Services.AddTransient<AuthorizationMessageHandler>();
 builder.Services.AddTransient<RefreshTokenDelegatingHandler>();
-builder.Services.AddScoped<AuthApiService>();
+builder.Services.AddScoped<AuthenticationApiService>();
 builder.Services.AddScoped<IUserContextService, UserContextService>();
 builder.Services.AddScoped<LocalStorageService>();
 

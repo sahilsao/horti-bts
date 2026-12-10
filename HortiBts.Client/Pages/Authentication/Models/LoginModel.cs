@@ -1,7 +1,7 @@
-﻿using HortiBts.Shared.Enums.Auth;
+﻿using HortiBts.Shared.Enums.Authentication;
 using System.ComponentModel.DataAnnotations;
 
-namespace HortiBts.Client.Pages.Auth.Models
+namespace HortiBts.Client.Pages.Authentication.Models
 {
     public class LoginModel
     {

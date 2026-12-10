@@ -1,13 +1,13 @@
-﻿using HortiBts.Api.Repositories.Auth;
-using HortiBts.Shared.Dtos.Auth;
+﻿using HortiBts.Api.Repositories.Authentication;
+using HortiBts.Shared.Dtos.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace HortiBts.Api.Controllers.Auth;
+namespace HortiBts.Api.Controllers.Authentication;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AuthController(IAuthRepository authRepository, ILogger<AuthController> logger) : ControllerBase
+public class AuthenticationController(IAuthenticationRepository AuthenticationRepository, ILogger<AuthenticationController> logger) : ControllerBase
 {
     [HttpPost("login")]
     [AllowAnonymous]
@@ -17,7 +17,7 @@ public class AuthController(IAuthRepository authRepository, ILogger<AuthControll
     {
         try
         {
-            var result = await authRepository.LoginAsync(
+            var result = await AuthenticationRepository.LoginAsync(
                 request.LoginType,
                 request.UserId,
                 request.Password);
@@ -41,7 +41,7 @@ public class AuthController(IAuthRepository authRepository, ILogger<AuthControll
     {
         try
         {
-            var result = await authRepository.RefreshTokenAsync(dto.RefreshToken);
+            var result = await AuthenticationRepository.RefreshTokenAsync(dto.RefreshToken);
 
             return result.IsSuccess
                 ? Ok(result.Data)
@@ -62,7 +62,7 @@ public class AuthController(IAuthRepository authRepository, ILogger<AuthControll
     {
         try
         {
-            await authRepository.LogoutAsync(dto?.RefreshToken);
+            await AuthenticationRepository.LogoutAsync(dto?.RefreshToken);
 
             return Ok();
         }
@@ -81,7 +81,7 @@ public class AuthController(IAuthRepository authRepository, ILogger<AuthControll
     {
         try
         {
-            var result = await authRepository.ChangeAdminPasswordAsync(
+            var result = await AuthenticationRepository.ChangeAdminPasswordAsync(
                 request.CurrentPassword,
                 request.NewPassword);
 
@@ -104,7 +104,7 @@ public class AuthController(IAuthRepository authRepository, ILogger<AuthControll
     {
         try
         {
-            var result = await authRepository.ChangeDistrictPasswordAsync(
+            var result = await AuthenticationRepository.ChangeDistrictPasswordAsync(
                 request.CurrentPassword,
                 request.NewPassword);
 
@@ -127,7 +127,7 @@ public class AuthController(IAuthRepository authRepository, ILogger<AuthControll
     {
         try
         {
-            var result = await authRepository.ResetAdminPasswordAsync(
+            var result = await AuthenticationRepository.ResetAdminPasswordAsync(
                 request.UserId,
                 request.NewPassword);
 

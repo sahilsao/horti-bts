@@ -1,11 +1,11 @@
 ﻿using HortiBts.Shared.Common;
-using HortiBts.Shared.Dtos.Auth;
-using HortiBts.Shared.Enums.Auth;
+using HortiBts.Shared.Dtos.Authentication;
+using HortiBts.Shared.Enums.Authentication;
 using Microsoft.AspNetCore.Components.Authorization;
 
-namespace HortiBts.Client.Services.Auth
+namespace HortiBts.Client.Services.Authentication
 {
-    public class AuthApiService(HttpClient http, AuthenticationStateProvider authStateProvider)
+    public class AuthenticationApiService(HttpClient http, AuthenticationStateProvider authStateProvider)
     {
         private readonly TokenAuthenticationStateProvider _authStateProvider = (TokenAuthenticationStateProvider)authStateProvider;
 

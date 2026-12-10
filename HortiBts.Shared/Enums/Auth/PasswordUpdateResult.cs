@@ -1,4 +1,4 @@
-﻿namespace HortiBts.Shared.Enums.Auth
+﻿namespace HortiBts.Shared.Enums.Authentication
 {
     public enum PasswordUpdateResult
     {

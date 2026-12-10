@@ -1,7 +1,7 @@
-﻿using HortiBts.Shared.Dtos.Auth;
+﻿using HortiBts.Shared.Dtos.Authentication;
 using System.Net;
 
-namespace HortiBts.Client.Services.Auth
+namespace HortiBts.Client.Services.Authentication
 {
     public class RefreshTokenDelegatingHandler(
         TokenAuthenticationStateProvider authStateProvider,

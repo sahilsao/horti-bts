@@ -1,14 +1,14 @@
 ﻿@page "/login"
 
-@using HortiBts.Shared.Enums.Auth
+@using HortiBts.Shared.Enums.Authentication
 @using HortiBts.Shared.Dtos.Districts
 @using HortiBts.Client.Shared
 @using HortiBts.Client.Services.Districts
-@using HortiBts.Client.Services.Auth
-@using HortiBts.Client.Pages.Auth.Models
+@using HortiBts.Client.Services.Authentication
+@using HortiBts.Client.Pages.Authentication.Models
 @using HortiBts.Client.MultiLanguage
 @inject DistrictsApiService DistrictsService
-@inject AuthApiService AuthService
+@inject AuthenticationApiService AuthService
 @inject LoginHistoryApiService LoginHistoryService
 @inject NavigationManager Nav
 

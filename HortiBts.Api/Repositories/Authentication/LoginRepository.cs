@@ -1,9 +1,9 @@
 ﻿using Dapper;
 using HortiBts.Api.Data;
-using HortiBts.Api.Dtos.Auth;
-using HortiBts.Shared.Enums.Auth;
+using HortiBts.Api.Dtos.Authentication;
+using HortiBts.Shared.Enums.Authentication;
 
-namespace HortiBts.Api.Repositories.Auth
+namespace HortiBts.Api.Repositories.Authentication
 {
     internal interface ILoginRepository
     {

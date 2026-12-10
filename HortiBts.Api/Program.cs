@@ -3,7 +3,7 @@ using HortiBts.Api.Data;
 using HortiBts.Api.Repositories.AddBeneficiaryGrant;
 using HortiBts.Api.Repositories.ApplicationVerification.NewApplication;
 using HortiBts.Api.Repositories.ApplicationVerification.OldApplication;
-using HortiBts.Api.Repositories.Auth;
+using HortiBts.Api.Repositories.Authentication;
 using HortiBts.Api.Repositories.Bank;
 using HortiBts.Api.Repositories.Benefits;
 using HortiBts.Api.Repositories.Categories;
@@ -63,7 +63,7 @@ builder.Services.AddScoped<IDbConnectionFactory, MySqlConnectionFactory>();
 builder.Services.AddHttpClient<ISoilDetailsService, SoilDetailsService>();
 
 // Authentication and Authorization Related
-builder.Services.AddScoped<IAuthRepository, AuthRepository>();
+builder.Services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
 builder.Services.AddScoped<ILoginRepository, LoginRepository>();
 builder.Services.AddScoped<IPasswordPolicyRepository, PasswordPolicyRepository>();
 builder.Services.AddScoped<ILoginHistoryRepository, LoginHistoryRepository>();

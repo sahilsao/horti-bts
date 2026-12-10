@@ -1,11 +1,11 @@
 ﻿using HortiBts.Api.Helpers;
 using HortiBts.Shared.Common;
-using HortiBts.Shared.Dtos.Auth;
-using HortiBts.Shared.Enums.Auth;
+using HortiBts.Shared.Dtos.Authentication;
+using HortiBts.Shared.Enums.Authentication;
 
-namespace HortiBts.Api.Repositories.Auth
+namespace HortiBts.Api.Repositories.Authentication
 {
-    public interface IAuthRepository
+    public interface IAuthenticationRepository
     {
         Task<Result<LoginResponseDto>> LoginAsync(LoginType loginType, string loginId, string password);
         Task<Result<LoginResponseDto>> RefreshTokenAsync(string refreshToken);
@@ -15,13 +15,13 @@ namespace HortiBts.Api.Repositories.Auth
         Task LogoutAsync(string? refreshToken = null);
     }
 
-    internal class AuthRepository(
+    internal class AuthenticationRepository(
         ILoginRepository loginRepository,
         ILoginHistoryRepository loginHistoryRepository,
         IPasswordRepository passwordRepository,
         IJwtTokenRepository jwtTokenRepository,
         IRefreshTokenRepository refreshTokenRepository,
-        IHttpContextAccessor httpContextAccessor) : IAuthRepository
+        IHttpContextAccessor httpContextAccessor) : IAuthenticationRepository
     {
 
         public async Task<Result<LoginResponseDto>> LoginAsync(LoginType loginType, string loginId, string password)
