@@ -19,7 +19,7 @@ public sealed class UfpController(IUfpService ufpService) : ControllerBase
         if (string.IsNullOrWhiteSpace(request.AadhaarNo))
         {
             return BadRequest(
-                Result<List<UfpFarmerDto>>.Failure("Aadhaar number is required."));
+                Result<List<UfpFarmerDetailsByAadhaarDto>>.Failure("Aadhaar number is required."));
         }
 
         var result = await ufpService.GetFarmerDataByAadhaarAsync(

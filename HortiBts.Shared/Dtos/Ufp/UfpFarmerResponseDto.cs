@@ -9,5 +9,5 @@ public record UfpFarmerResponseDto
     public string? Error { get; set; }
 
     [JsonPropertyName("data")]
-    public List<UfpFarmerDto> Data { get; set; } = [];
+    public List<UfpFarmerDetailsByAadhaarDto> Data { get; set; } = [];
 }

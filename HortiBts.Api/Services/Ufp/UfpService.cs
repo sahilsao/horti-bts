@@ -9,7 +9,7 @@ namespace HortiBts.Api.Services.Ufp;
 
 public interface IUfpService
 {
-    Task<Result<List<UfpFarmerDto>>> GetFarmerDataByAadhaarAsync(string aadhaarNumber, CancellationToken ct);
+    Task<Result<List<UfpFarmerDetailsByAadhaarDto>>> GetFarmerDataByAadhaarAsync(string aadhaarNumber, CancellationToken ct);
 }
 
 public sealed class UfpService(HttpClient http, ILogger<UfpService> logger) : IUfpService
@@ -26,13 +26,13 @@ public sealed class UfpService(HttpClient http, ILogger<UfpService> logger) : IU
         PropertyNameCaseInsensitive = true
     };
 
-    public async Task<Result<List<UfpFarmerDto>>> GetFarmerDataByAadhaarAsync(string aadhaarNumber, CancellationToken ct)
+    public async Task<Result<List<UfpFarmerDetailsByAadhaarDto>>> GetFarmerDataByAadhaarAsync(string aadhaarNumber, CancellationToken ct)
     {
         try
         {
             if (string.IsNullOrWhiteSpace(aadhaarNumber))
             {
-                return Result<List<UfpFarmerDto>>.Failure("Aadhaar number is required.");
+                return Result<List<UfpFarmerDetailsByAadhaarDto>>.Failure("Aadhaar number is required.");
             }
 
             var credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{Username}:{Password}"));
@@ -54,7 +54,7 @@ public sealed class UfpService(HttpClient http, ILogger<UfpService> logger) : IU
             {
                 logger.LogError("UFP New API returned {StatusCode}", (int)response.StatusCode);
 
-                return Result<List<UfpFarmerDto>>.Failure($"UFP service returned {(int)response.StatusCode}.");
+                return Result<List<UfpFarmerDetailsByAadhaarDto>>.Failure($"UFP service returned {(int)response.StatusCode}.");
             }
 
             var result =
@@ -62,15 +62,15 @@ public sealed class UfpService(HttpClient http, ILogger<UfpService> logger) : IU
 
             if (result is null)
             {
-                return Result<List<UfpFarmerDto>>.Failure("UFP service returned an invalid response.");
+                return Result<List<UfpFarmerDetailsByAadhaarDto>>.Failure("UFP service returned an invalid response.");
             }
 
             if (!string.IsNullOrWhiteSpace(result.Error))
             {
-                return Result<List<UfpFarmerDto>>.Failure(result.Error);
+                return Result<List<UfpFarmerDetailsByAadhaarDto>>.Failure(result.Error);
             }
 
-            return Result<List<UfpFarmerDto>>.Success(result.Data ?? []);
+            return Result<List<UfpFarmerDetailsByAadhaarDto>>.Success(result.Data ?? []);
         }
         catch (OperationCanceledException)
         {
@@ -80,7 +80,7 @@ public sealed class UfpService(HttpClient http, ILogger<UfpService> logger) : IU
         {
             logger.LogError(ex, "UFP farmer lookup failed.");
 
-            return Result<List<UfpFarmerDto>>.Failure("UFP farmer lookup failed.");
+            return Result<List<UfpFarmerDetailsByAadhaarDto>>.Failure("UFP farmer lookup failed.");
         }
     }
 }

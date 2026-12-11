@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace HortiBts.Shared.Dtos.Ufp;
 
-public record UfpFarmerDto
+public record UfpFarmerDetailsByAadhaarDto
 {
     [JsonPropertyName("aadhar_number")]
     public string? AadhaarNumber { get; set; }

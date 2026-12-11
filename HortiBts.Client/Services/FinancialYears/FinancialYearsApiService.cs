@@ -9,7 +9,7 @@ namespace HortiBts.Client.Services.FinancialYears
         {
             try
             {
-                var response = await http.GetAsync("api/financial-years/fyears-for-report");
+                var response = await http.GetAsync("api/financial-years/all-fyears");
                 return await ApiResultHelper.ReadResultAsync<List<FinancialYearDto>>(response);
             }
             catch (Exception ex)
