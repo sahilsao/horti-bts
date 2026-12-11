@@ -7,7 +7,7 @@ namespace HortiBts.Api.Controllers.FinancialYears
     [ApiController]
     public class FinancialYearsController(IFinancialYearsRepository repository, ILogger<FinancialYearsController> logger) : ControllerBase
     {
-        [HttpGet("all-fyears")]
+        [HttpGet("all")]
         [EndpointSummary("Get all financial years")]
         [EndpointDescription("Retrieves the all financial years.")]
         public async Task<IActionResult> GetForReport()

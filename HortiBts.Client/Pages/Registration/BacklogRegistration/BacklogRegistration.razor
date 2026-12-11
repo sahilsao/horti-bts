@@ -121,9 +121,9 @@
                     @if (_isAadharClicked)
                     {
                         <MudDivider Class="mb-4" />
-                        <MudText Typo="Typo.subtitle1" HtmlTag="u" Class="pa-4">
-                            <strong>@Lang.Text("Farmer Information", "किसान की जानकारी")</strong>
-                        </MudText>
+                        <MudChip T="string" Color="Color.Primary">
+                            @Lang.Text("Farmer Information", "किसान की जानकारी")
+                        </MudChip>
                         <MudGrid Spacing="3">
 
                             <MudItem xs="12" sm="6">
@@ -211,9 +211,9 @@
                                               Variant="Variant.Outlined" MaxLength="20" ReadOnly="@Locked("membership")" Immediate />
                             </MudItem>
                         </MudGrid>
-                        <MudText Typo="Typo.subtitle1" HtmlTag="u" Class="pa-4">
-                            <strong>@Lang.Text("Residential Details", "निवास का विवरण")</strong>
-                        </MudText>
+                        <MudChip T="string" Color="Color.Primary">
+                            @Lang.Text("Residential Details", "निवास का विवरण")
+                        </MudChip>
                         <MudGrid Spacing="3">
                             <MudItem xs="12" sm="4">
                                 <MudSelect T="int?" Value="_selectedDistrictCensus" Label="@Lang.Text("District", "जिला")"
@@ -292,9 +292,9 @@
                                               Validation="@V.SecondaryMobile(()=> _primaryMobile)" />
                             </MudItem>
                         </MudGrid>
-                        <MudText Typo="Typo.subtitle1" HtmlTag="u" Class="pa-4">
-                            <strong>@Lang.Text("Bank Details", "बैंक का विवरण")</strong>
-                        </MudText>
+                        <MudChip T="string" Color="Color.Primary">
+                            @Lang.Text("Bank Details", "बैंक का विवरण")
+                        </MudChip>
                         <MudGrid Spacing="3">
                             <MudItem xs="12" sm="6">
 
@@ -445,9 +445,9 @@
         </MudStep>
         <MudStep Title="@Lang.Text("Horticultural Details", "उद्यानिकी विवरण")">
             <MudForm @ref="_hortiForm">
-                <MudText Typo="Typo.subtitle1" HtmlTag="u" Class="mb-2">
-                    <strong>@Lang.Text("Machinery owned by the farmer (self purchased)", "उपकरण का विवरण (कृषक के पास स्वयं के क्रय से उपलब्ध)")</strong>
-                </MudText>
+                <MudChip T="string" Color="Color.Primary">
+                    @Lang.Text("Machinery owned by the farmer (self purchased)", "उपकरण का विवरण (कृषक के पास स्वयं के क्रय से उपलब्ध)")
+                </MudChip>
 
                 @foreach (var row in _machineryRows)
                 {
@@ -510,9 +510,9 @@
                     @Lang.Text("Add", "जोड़ें")
                 </MudButton>
                 <MudDivider Class="my-4" />
-                <MudText Typo="Typo.subtitle1" HtmlTag="u" Class="mb-2">
-                    <strong>@Lang.Text("Benefits taken by the farmer from government schemes", "कृषक द्वारा शासकीय योजनाओं से लिए गए लाभ का विवरण")</strong>
-                </MudText>
+                <MudChip T="string" Color="Color.Primary">
+                    @Lang.Text("Benefits taken by the farmer from government schemes", "कृषक द्वारा शासकीय योजनाओं से लिए गए लाभ का विवरण")
+                </MudChip>
 
                 @foreach (var row in _schemeRows)
                 {
@@ -637,9 +637,9 @@
                 </MudButton>
 
                 <MudDivider Class="my-4" />
-                <MudText Typo="Typo.subtitle1" HtmlTag="u" Class="mb-2">
-                    <strong>@Lang.Text("Crop details", "फसल विवरण")</strong>
-                </MudText>
+                <MudChip T="string" Color="Color.Primary">
+                    @Lang.Text("Crop details", "फसल विवरण")
+                </MudChip>
 
                 @foreach (var row in _cropRows)
                 {
@@ -678,7 +678,7 @@
                                     @foreach (var k in KhasrasFor(row))
                                     {
                                         <MudSelectItem T="string" Value="@k.KhasraNo">@k.KhasraNo (@((k.Area ??
-                                                                                0).ToString("N3")) ha)</MudSelectItem>
+                                                                                                                            0).ToString("N3")) ha)</MudSelectItem>
                                         }
                                     </MudSelect>
                                 </MudItem>
@@ -730,7 +730,7 @@
                     }
 
                     <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="AddCropRow">@Lang.Text("Add",
-                                   "जोड़ें")</MudButton>
+                                                           "जोड़ें")</MudButton>
                     </MudForm>
                 </MudStep>
             </MudStepper>

@@ -7,14 +7,38 @@ namespace HortiBts.Api.Repositories.Bank
 {
     public interface IBankRepository
     {
+        
+        Task<Result<List<BankDto>>> GetAllBanksAsync();
         Task<Result<List<BankDto>>> GetAllBanksFromStateAsync();
         Task<Result<List<BankDto>>> GetBanksByDistrictCodeAsync(int districtCode);
         Task<Result<List<BankBranchDto>>> GetAllBankBranchesFromStateByBankCodeAsync(int bankCode);
         Task<Result<List<BankBranchDto>>> GetBankBranchesByDistrictCodeAndBankCodeAsync(int districtCode, int bankCode);
+
+        // all banks from mas_bank
     }
 
     public class BankRepository(IDbConnectionFactory dbFactory) : IBankRepository
     {
+        public async Task<Result<List<BankDto>>> GetAllBanksAsync()
+        {
+            try
+            {
+                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+                const string sql = """
+                SELECT 
+                    m.bank_code AS BankCode,
+                    m.bank_name AS BankName
+                FROM mas_bank m
+                ORDER BY m.bank_name
+                """;
+                var result = await connection.QueryAsync<BankDto>(sql);
+                return Result<List<BankDto>>.Success(result.ToList());
+            }
+            catch (Exception ex)
+            {
+                return Result<List<BankDto>>.Failure($"Failed to fetch all banks: {ex.Message}");
+            }
+        }
         public async Task<Result<List<BankDto>>> GetAllBanksFromStateAsync()
         {
             try

@@ -7,10 +7,31 @@ namespace HortiBts.Api.Controllers.Bank
     [ApiController]
     public class BankController(IBankRepository bankRepository, ILogger<BankController> logger) : ControllerBase
     {
+        [HttpGet("all")]
+        [EndpointSummary("Get all banks")]
+        [EndpointDescription("Retrieves the list of all banks available in the system.")]
+        public async Task<IActionResult> GetAllBanks()
+        {
+            try
+            {
+                var result = await bankRepository.GetAllBanksAsync();
+
+                if (!result.IsSuccess)
+                    return Problem(detail: result.Error, statusCode: 500);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "An error occurred while retrieving banks.");
+                return Problem(detail: "An unexpected error occurred.", statusCode: 500);
+            }
+        }
+
         [HttpGet("banks-from-state")]
         [EndpointSummary("Get all banks from state")]
         [EndpointDescription("Retrieves the list of all banks from state available in the system.")]
-        public async Task<IActionResult> GetAllBanks()
+        public async Task<IActionResult> GetAllBanksFromState()
         {
             try
             {

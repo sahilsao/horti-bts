@@ -41,6 +41,9 @@ public record PublicAddressOption
     public string? BranchName { get; init; }
     public string? IfscCode { get; init; }
     public string? AccountNo { get; init; }
+    public string? MembershipNo { get; init; }
+    public string? FarmerCode { get; init; }
+
 }
 
 public record PublicFarmerSelection(PublicFarmerBasic Basic, PublicAddressOption? Address);  // Address null = "enter my own"

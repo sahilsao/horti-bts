@@ -12,9 +12,11 @@ public sealed class UfpApiService(HttpClient http)
         if (string.IsNullOrWhiteSpace(aadhaarNumber))
             return Result<List<UfpFarmerDetailsByAadhaarDto>>.Failure("Aadhaar number is required.");
 
+        var encodedAadhar = AadhaarEncoder.Encode(long.Parse(aadhaarNumber));
+
         using var response = await http.PostAsJsonAsync("api/ufp/farmer-details-by-aadhaar", new UfpAadhaarRequestDto
         {
-            AadhaarNo = aadhaarNumber
+            AadhaarNo = Uri.EscapeDataString(encodedAadhar)
         }, ct);
 
         return await ApiResultHelper.ReadResultAsync<List<UfpFarmerDetailsByAadhaarDto>>(response);

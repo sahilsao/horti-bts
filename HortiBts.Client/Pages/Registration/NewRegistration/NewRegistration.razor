@@ -4,14 +4,19 @@
 @layout EmptyLayout
 @attribute [AllowAnonymous]
 
+@using HortiBts.Client.Services.Bank
 @using HortiBts.Client.Services.Categories
 @using HortiBts.Client.Services.Districts
 @using HortiBts.Client.Services.FinancialYears
+@using HortiBts.Client.Services.SubDistricts
+@using HortiBts.Client.Services.Ufp
+@using HortiBts.Client.Services.Villages
 @using HortiBts.Shared.Common
 @using HortiBts.Shared.Dtos.Bank
 @using HortiBts.Shared.Dtos.Categories
 @using HortiBts.Shared.Dtos.Districts
 @using HortiBts.Shared.Dtos.FinancialYear
+@using HortiBts.Shared.Dtos.Registration.NewRegistration
 @using HortiBts.Shared.Dtos.SubDistricts
 @using HortiBts.Shared.Dtos.Ufp
 @using HortiBts.Shared.Dtos.Villages
@@ -19,7 +24,11 @@
 @inject ISnackbar Snackbar
 @inject FinancialYearsApiService FinancialYearsApiService
 @inject DistrictsApiService DistrictsApiService
+@inject SubDistrictsApiService SubDistrictsApiService
+@inject VillagesApiService VillagesApiService
 @inject CategoriesApiService CategoriesApiService
+@inject BankApiService BankApiService
+@inject UfpApiService UfpApiService
 
 <PageTitle>@Lang.Text("Farmer Registration", "किसान पंजीकरण")</PageTitle>
 <MudDivider Class="mb-4" />
@@ -74,11 +83,14 @@
                     {
                         <MudAlert Severity="Severity.Info" Variant="Variant.Filled" NoIcon>
                             @Lang.Text(
-                                                "Upon entering the Aadhaar number, the system will first search for the farmer's details on the Integrated Farmer Portal and display them in a pop-up. If the information is not found there, it will search the Horticulture Farmer Portal and display the details in a pop-up. In the event that the information is unavailable on either portal, the farmer will be required to enter the details themselves.",
-                                                "आधार नंबर प्रविष्ट करने पर सर्वप्रथम एकिकृत कृषक पोर्टल पर कृषक की जानकारी खोज कर पॉपअप मे दिखाएगा। जानकारी नहीं मिलने की स्थिति मे उद्यानिकी कृषक पोर्टल पर कृषक की जानकारी खोजकर पॉपअप मे दिखाएगा। दोनों पोर्टल मे जानकारी उपलब्ध नही होने की स्थिति मे कृषक को जानकारी स्वयं भरना होगा।")
+                            "Upon entering the Aadhaar number, the system will first search for the farmer's details on the Integrated Farmer Portal and display them in a pop-up. If the information is not found there, it will search the Horticulture Farmer Portal and display the details in a pop-up. In the event that the information is unavailable on either portal, the farmer will be required to enter the details themselves.",
+                            "आधार नंबर प्रविष्ट करने पर सर्वप्रथम एकिकृत कृषक पोर्टल पर कृषक की जानकारी खोज कर पॉपअप मे दिखाएगा। जानकारी नहीं मिलने की स्थिति मे उद्यानिकी कृषक पोर्टल पर कृषक की जानकारी खोजकर पॉपअप मे दिखाएगा। दोनों पोर्टल मे जानकारी उपलब्ध नही होने की स्थिति मे कृषक को जानकारी स्वयं भरना होगा।")
                                     
                         </MudAlert>
-                        <MudDivider Class="mt-4 mb-4" />
+                        <MudDivider Class="mt-4 mb-2">
+                            <MudIcon Icon="@(_formLocked ? Icons.Material.Filled.Lock : Icons.Material.Filled.LockOpen)"
+                                     Color="Color.Primary" />
+                        </MudDivider>
                         <MudChip T="string" Color="Color.Primary">
                             @Lang.Text("Farmer Information", "किसान की जानकारी")
                         </MudChip>
@@ -163,19 +175,14 @@
                                     </MudSelect>
                                 </MudItem>
                             }
-                            <MudItem xs="12" sm="3">
-                                <MudTextField T="string" @bind-Value="_membershipNo"
-                                              Label="@Lang.Text("Membership Number", "सदस्यता संख्या")"
-                                              Variant="Variant.Outlined" MaxLength="20" ReadOnly="@Locked("membership")" Immediate />
-                            </MudItem>
                         </MudGrid>
-                        <MudText Typo="Typo.subtitle1" HtmlTag="u" Class="pa-4">
-                            <strong>@Lang.Text("Residential Details", "निवास का विवरण")</strong>
-                        </MudText>
+                        <MudChip T="string" Color="Color.Primary">
+                            @Lang.Text("Residential Details", "निवास का विवरण")
+                        </MudChip>
                         <MudGrid Spacing="3">
                             <MudItem xs="12" sm="4">
                                 <MudSelect T="int?" Value="_selectedDistrictCensus" Label="@Lang.Text("District", "जिला")"
-                                           Variant="Variant.Outlined" ValueChanged="OnDistrictChanged" ReadOnly Required>
+                                           Variant="Variant.Outlined" ValueChanged="OnDistrictChanged" Required>
 
                                     @foreach (var d in _districts)
                                     {
@@ -188,7 +195,7 @@
                             <MudItem xs="12" sm="4">
                                 <MudSelect T="int?" Value="_selectedSubDistrictCode"
                                            Label="@Lang.Text("Block", "विकासखण्ड")" Variant="Variant.Outlined"
-                                           ValueChanged="OnSubDistrictChanged" ReadOnly Required>
+                                           ValueChanged="OnSubDistrictChanged" Required>
 
                                     @foreach (var s in _subdistricts)
                                     {
@@ -211,10 +218,16 @@
                                     }
                                 </MudSelect>
                             </MudItem>
+                            <MudItem xs="12" sm="12">
+                                <MudAlert Severity="Severity.Info" Dense Variant="Variant.Filled">
+                                    @Lang.Text("Enter village name in case of absence of house number/street and 0 in case of absence of ward number.", "मकान नंबर/ गली न होने की स्थिति मे ग्राम का नाम तथा वार्ड नंबर न होने की स्थिति मे 0 प्रविष्ट करें")
+                                </MudAlert>
+                            </MudItem>
                             <MudItem xs="12" sm="4">
                                 <MudTextField T="string" @bind-Value="_houseNo"
                                               Label="@Lang.Text("House No. / Lane", "मकान नंबर / गली")"
                                               MaxLength="50" Variant="Variant.Outlined" Validation="@V.HouseNo" ReadOnly="@Locked("houseNo")"
+                                              HelperText="@Lang.Text("Enter 0 in case of absence of house number/street.","मकान नंबर/ गली न होने की स्थिति मे 0 प्रविष्ट करें।")"
                                               Required />
                             </MudItem>
 
@@ -222,12 +235,14 @@
                                 <MudTextField T="string" @bind-Value="_wardNo"
                                               Label="@Lang.Text("Ward No.", "वार्ड संख्या")" MaxLength="5"
                                               InputMode="InputMode.numeric" Variant="Variant.Outlined" Validation="@V.WardNo"
-                                              ReadOnly="@Locked("wardNo")" Required />
+                                              ReadOnly="@Locked("wardNo")"
+                                              HelperText="@Lang.Text("Enter 0 in case of absence of ward number.","वार्ड नंबर न होने की स्थिति मे 0 प्रविष्ट करें।")"
+                                              Required />
                             </MudItem>
 
                             <MudItem xs="12" sm="4">
                                 <MudTextField T="string" @bind-Value="_address"
-                                              Label="@Lang.Text("Village / City", "गाँव / शहर")" MaxLength="70"
+                                              Label="@Lang.Text("Village / City", "गाँव / शहर")" MaxLength="15"
                                               Variant="Variant.Outlined" Validation="@V.Address" ReadOnly="@Locked("address")"
                                               Required />
                             </MudItem>
@@ -250,9 +265,9 @@
                                               Validation="@V.SecondaryMobile(()=> _primaryMobile)" />
                             </MudItem>
                         </MudGrid>
-                        <MudText Typo="Typo.subtitle1" HtmlTag="u" Class="pa-4">
-                            <strong>@Lang.Text("Bank Details", "बैंक का विवरण")</strong>
-                        </MudText>
+                        <MudChip T="string" Color="Color.Primary">
+                            @Lang.Text("Bank Details", "बैंक का विवरण")
+                        </MudChip>
                         <MudGrid Spacing="3">
                             <MudItem xs="12" sm="6">
 
@@ -300,19 +315,22 @@
                                         }
                                     </MudSelect>
                                 </MudItem>
-                                <MudItem xs="12" sm="4">
-                                    <MudSelect T="int?" Value="_selectedBankBranch" ValueChanged="OnBankBranchChanged"
-                                               Label="@Lang.Text("Bank Branch", "बैंक ब्रांच")" Variant="Variant.Outlined" Required
-                                               ReadOnly="@Locked("bankBranch")">
+                                @if (!_isOtherStateClicked)
+                                {
+                                    <MudItem xs="12" sm="4">
+                                        <MudSelect T="int?" Value="_selectedBankBranch" ValueChanged="OnBankBranchChanged"
+                                                   Label="@Lang.Text("Bank Branch", "बैंक ब्रांच")" Variant="Variant.Outlined" Required
+                                                   ReadOnly="@Locked("bankBranch")">
 
-                                        @foreach (var bb in _banksBranches)
-                                        {
-                                            <MudSelectItem T="int?" Value="@((int?)bb.BranchCode)">
-                                                @bb.BranchName
-                                            </MudSelectItem>
-                                        }
-                                    </MudSelect>
-                                </MudItem>
+                                            @foreach (var bb in _banksBranches)
+                                            {
+                                                <MudSelectItem T="int?" Value="@((int?)bb.BranchCode)">
+                                                    @bb.BranchName
+                                                </MudSelectItem>
+                                            }
+                                        </MudSelect>
+                                    </MudItem>
+                                }
                                 <MudItem xs="12" sm="4">
                                     <MudTextField T="string" @bind-Value="_ifscCode" Immediate
                                                   Label="@Lang.Text("IFSC Code", "आईएफएससी कोड")" Variant="Variant.Outlined" Required
@@ -335,6 +353,11 @@
                                 </MudItem>
                             }
                         </MudGrid>
+                        
+                        <MudDivider Class="mt-4 mb-2">
+                            <MudIcon Icon="@(_formLocked ? Icons.Material.Filled.Lock : Icons.Material.Filled.LockOpen)"
+                                     Color="Color.Primary" />
+                        </MudDivider>
                     }
                 </fieldset>
             </MudForm>
@@ -382,6 +405,14 @@
     private readonly DateTime _maxDate = new(2010, 12, 31);
     private readonly DateTime _minDate = new(1910, 12, 31);
     private string? _gender;
+
+    // other
+    private string _dataSource = "HORTI";
+    private int? _hfId;
+    private bool IsExistingHortiFarmer => _hfId is > 0;
+    private int? _ufId;
+    private int? _fsId;
+    private int? _fdId;
     private string? _membershipNo;
 
     // 5. Residential information
@@ -487,6 +518,97 @@
     // 11. Stepper methods
     private async Task OnStepPreview(StepperInteractionEventArgs args)
     {
+        Snackbar.Clear();
+
+        // Clicking Next
+        if (args.Action == StepAction.Complete)
+        {
+            if (args.StepIndex == 0)
+            {
+                await ValidatePersonalInformationAsync(args);
+            }
+            else
+            {
+                args.Cancel = true;
+            }
+            return;
+        }
+    }
+
+    private async Task ValidatePersonalInformationAsync(StepperInteractionEventArgs args)
+    {
+
+        if (!_isAadharClicked)
+        {
+            args.Cancel = true;
+
+            Snackbar.Add(
+            Lang.Text("Please accept Aadhaar consent.", "कृपया आधार सहमति स्वीकार करें।"),
+            Severity.Warning);
+
+            return;
+        }
+
+        if (_personalInfoForm is not null)
+            await _personalInfoForm.ValidateAsync();
+
+        var isValid =
+        _personalInfoForm?.IsValid == true &&
+        !string.IsNullOrWhiteSpace(_aadhaarNo) &&
+        _aadhaarNo.Replace(" ", "").Length == 12 &&
+        IsAadhaarValid &&
+        !string.IsNullOrWhiteSpace(_farmerNameEng) &&
+        !string.IsNullOrWhiteSpace(_farmerNameHi) &&
+        !string.IsNullOrWhiteSpace(_relation) &&
+        !string.IsNullOrWhiteSpace(_fatherName) &&
+        _dob is not null &&
+        !string.IsNullOrWhiteSpace(_gender) &&
+        _selectedCategory is not null &&
+        (_selectedCategory != 3 || _selectedSubCategory is not null) &&
+        _selectedDistrictCensus is not null &&
+        _selectedSubDistrictCode is not null &&
+        _selectedVillageCode is not null &&
+        !string.IsNullOrWhiteSpace(_pinCode) &&
+        !string.IsNullOrWhiteSpace(_primaryMobile) &&
+        !string.IsNullOrWhiteSpace(_houseNo) &&
+        !string.IsNullOrWhiteSpace(_wardNo) &&
+        !string.IsNullOrWhiteSpace(_address) &&
+        !string.IsNullOrWhiteSpace(_bankState) &&
+        (_bankState == "2" || _selectedBankDistrictCensus is not null) &&
+        _selectedBank is not null &&
+        _selectedBankBranch is not null &&
+        !string.IsNullOrWhiteSpace(_ifscCode) &&
+        !string.IsNullOrWhiteSpace(_accountNo) &&
+        _accountNo == _confirmAccountNo;
+
+        if (!isValid)
+        {
+            args.Cancel = true;
+            Snackbar.Add(
+            Lang.Text("Please fill all required personal information fields.",
+            "कृपया सभी आवश्यक व्यक्तिगत जानकारी भरें।"),
+            Severity.Warning);
+            return;
+        }
+        else
+        {
+            var ok = await DialogService.ShowMessageBoxAsync(
+                Lang.Text("Validated", "Validated"),
+                Lang.Text("The details you entered are complete. Please proceed.",
+                        "आपके द्वारा इंद्राज की गई जानकारी पूर्ण है, कृपया आगे बढ़ें।"),
+                yesText: Lang.Text("Yes", "हाँ"), noText: Lang.Text("No", "नहीं"));
+            if (ok == true)
+            {
+                LockPersonalDetailsFields();
+                LockAddressDetailsFields();
+                LockBankDetailsFields();
+            }
+            else
+            {
+                args.Cancel = true;
+            }
+        }
+
     }
 
     // 12. Aadhaar methods
@@ -503,7 +625,188 @@
         }
 
         ResetFarmerFields();
+        _ufpFarmerDetailsByAadhaar = [];
+
+        try
+        {
+            var aadhaar = long.Parse(CleanAadhaar);
+            var result = await UfpApiService.GetFarmerDataByAadhaarAsync(aadhaar.ToString());
+            _ufpFarmerDetailsByAadhaar = result.Data!.ToList();
+
+            if (result.Data is { Count: > 0 } rows)
+            {
+                var f = rows[0];
+                var basic = new PublicFarmerBasic
+                {
+                    DataSource = "RGKNY",
+                    UfId = Convert.ToInt32(f.UfId),
+                    NameEng = f.FarmerNameAadhaar,
+                    NameHi = f.FarmerNameHi,
+                    Relation = ToRelationCode(f.Relation),
+                    FatherName = f.FatherName,
+                    MobileNo = f.MobileNo,
+                    Dob = f.Dob?.ToLocalTime(),
+                    Gender = f.Gender,
+                    Category = f.Category,
+                    Subcategory = f.SubcasteCode
+                };
+                var addresses = rows.Select(r => new PublicAddressOption
+                {
+                    FsId = Convert.ToInt32(r.FsId),
+                    MembershipNo = r.MembershipNo,
+                    FarmerCode = r.FarmerCode,
+                    VillageName = r.Villcdname,
+                    VillageCode = r.VillageCode,
+                    DistrictCode = r.DistrictCode,
+                    SubdistrictCode = r.SubdistrictCode,
+                    Address = r.Address,
+                    Pincode = r.Pincode?.ToString(),
+                    IfscCode = r.IfscCode,
+                    AccountNo = r.AccountNo,
+                    BankName = r.BankName,
+                    BranchName = r.BranchName,
+                    BankCode = r.BankCode,
+                    BankDistrict = r.BankDistrict,
+                    BranchCode = r.BranchCode,
+                    BankState = r.BankDistrict is not null ? 22 : 2
+                }).ToList();
+
+                await ShowSourceDialogAsync(basic, addresses);
+                return;
+            }
+        }
+        catch (Exception)
+        {
+            Snackbar.Add(Lang.Text("Aadhaar lookup failed.", "आधार जाँच विफल।"), Severity.Error);
+        }
     }
+
+    private async Task ShowSourceDialogAsync(PublicFarmerBasic basic, List<PublicAddressOption> addresses)
+    {
+        var dialog = await DialogService.ShowAsync<UfpFarmerDetailsDialog>(
+            Lang.Text("Farmer details", "आधारभुत जानकारी"),
+            new DialogParameters { ["Basic"] = basic, ["Addresses"] = addresses },
+            new DialogOptions { BackdropClick = false, CloseOnEscapeKey = false, MaxWidth = MaxWidth.Large, FullWidth = true });
+
+        var result = await dialog.Result;
+        if (result is { Canceled: false, Data: PublicFarmerSelection sel })
+            await ApplySelectionAsync(sel);
+    }
+
+    private async Task ApplySelectionAsync(PublicFarmerSelection sel)
+    {
+
+        var b = sel.Basic;
+        _dataSource = b.DataSource;
+        _hfId = b.HfId;
+        _ufId = b.UfId;
+        _farmerNameEng = b.NameEng;
+        _farmerNameHi = b.NameHi;
+        _relation = b.Relation;
+        _fatherName = b.FatherName;
+        _primaryMobile = b.MobileNo;
+        _secondaryMobile = b.MobileNo1;
+        _gender = b.Gender;
+        _membershipNo = b.MembershipNo;
+        _dob = b.Dob?.Year == 1900 ? null : b.Dob;
+
+        await OnCategoryChanged(b.Category == 4 ? 1 : b.Category);
+        if (b.Category == 3) _selectedSubCategory = b.Subcategory;
+        if (!ContainsDevanagari(_farmerNameHi)) _farmerNameHi = null;
+
+        if (sel.Address is { } a)
+        {
+            if (a.BankState is int state)
+            {
+                await OnBankStateChanged(state.ToString());
+                if (state == 22 && a.BankDistrict is int bd) await OnBankDistrictChanged(bd);
+                if (a.BankCode is int bc) await OnBankChanged(bc);
+                if (a.BranchCode is int br) OnBankBranchChanged(br);
+                _accountNo = a.AccountNo;
+                _confirmAccountNo = a.AccountNo;
+            }
+
+
+            _fdId = a.FdId;
+            _fsId = a.FsId;
+            await OnDistrictChanged(a.DistrictCode);
+            await OnSubDistrictChanged(a.SubdistrictCode);
+            _selectedVillageCode = a.VillageCode;
+            _houseNo = a.HouseNo;
+            _wardNo = a.WardNo;
+            _address = a.Address;
+            _pinCode = a.Pincode is "NA" ? null : a.Pincode;
+            // bank restore: same block as before (OnBankStateChanged → district → bank → branch → account no).
+            _formLocked = true;
+            LockPersonalDetailsFields();
+            LockAddressDetailsFields();
+            LockBankDetailsFields();
+        }
+        else
+        {
+            LockPersonalDetailsFields();
+        }
+    }
+
+    private void LockPersonalDetailsFields()
+    {
+        _locked.Clear();
+
+        void Add(string key, string? value)
+        {
+            if (!string.IsNullOrWhiteSpace(value)) _locked.Add(key);
+        }
+
+        Add("nameEng", _farmerNameEng);
+        if (ContainsDevanagari(_farmerNameHi)) _locked.Add("nameHi");
+        Add("relation", _relation);
+        Add("fatherName", _fatherName);
+        Add("gender", _gender);
+        Add("membership", _membershipNo);
+        Add("mobile", _primaryMobile);
+        
+        if (_dob is not null) _locked.Add("dob");
+        if (_selectedCategory is not null) _locked.Add("category");
+        if (_selectedSubCategory is not null) _locked.Add("subcategory");
+    }
+
+    private void LockAddressDetailsFields()
+    {
+        _locked.Clear();
+
+        void Add(string key, string? value)
+        {
+            if (!string.IsNullOrWhiteSpace(value)) _locked.Add(key);
+        }
+        
+        Add("houseNo", _houseNo);
+        Add("wardNo", _wardNo);
+        Add("village", _selectedVillageCode?.ToString());
+        Add("address", _address);
+        Add("pinCode", _pinCode);
+
+    }
+
+    private void LockBankDetailsFields()
+    {
+        _locked.Clear();
+
+        void Add(string key, string? value)
+        {
+            if (!string.IsNullOrWhiteSpace(value)) _locked.Add(key);
+        }
+        
+        Add("bankState", _bankState);
+        Add("bankDistrict", _selectedBankDistrictCensus?.ToString());
+        Add("bank", _selectedBank?.ToString());
+        Add("bankBranch", _selectedBankBranch?.ToString());
+        Add("ifscCode", _ifscCode);
+        Add("accountNo", _accountNo);
+        Add("confirmAccountField", _confirmAccountNo);
+    }
+
+    private static bool ContainsDevanagari(string? s) =>
+     !string.IsNullOrWhiteSpace(s) && s.Any(c => c is >= '\u0900' and <= '\u097F');
 
     private void ResetFarmerFields()
     {
@@ -512,7 +815,6 @@
         _relation = null;
         _fatherName = null;
         _gender = null;
-        _membershipNo = null;
         _dob = null;
 
         _selectedCategory = null;
@@ -547,32 +849,199 @@
     // 13. Category methods
     private async Task OnCategoryChanged(int? casteCode)
     {
+        _selectedCategory = casteCode;
+
+        _selectedSubCategory = null;
+        _subcategories = [];
+
+        if (casteCode != 3)
+            return;
+
+        var result = await CategoriesApiService.GetSubCategoriesAsync(casteCode.Value);
+
+        if (result.IsSuccess && result.Data is not null)
+        {
+            _subcategories = result.Data;
+        }
     }
 
     // 14. Geography methods
     private async Task OnDistrictChanged(int? districtId)
     {
+        _selectedDistrictCensus = districtId;
+
+        // reset everything that depends on district
+        _selectedSubDistrictCode = null;
+        _selectedVillageCode = null;
+
+        _subdistricts.Clear();
+        _villages.Clear();
+
+        if (districtId is null) return;
+
+        try
+        {
+            var result = await SubDistrictsApiService.GetSubDistrictsAsync(districtId.Value);
+            if (result.IsSuccess && result.Data is not null)
+                _subdistricts = result.Data;
+        }
+        catch
+        {
+            Snackbar.Add(Lang.Text("Failed to load subdistricts.", "उपजिलों को लोड करने में विफल।"), Severity.Error);
+        }
     }
 
     private async Task OnSubDistrictChanged(int? subDistrictCode)
     {
+        _selectedSubDistrictCode = subDistrictCode;
+
+        // reset everything that depends on sub-district
+        _selectedVillageCode = null;
+        _villages.Clear();
+
+        if (subDistrictCode is null) return;
+
+        try
+        {
+            var result = await VillagesApiService.GetVillagesAsync(_selectedSubDistrictCode!.Value);
+            if (result.IsSuccess && result.Data is not null)
+                _villages = result.Data;
+        }
+        catch
+        {
+            Snackbar.Add(Lang.Text("Failed to load villages.", "ग्राम लोड करने में विफल।"), Severity.Error);
+        }
     }
 
     // 15. Bank methods
     private async Task OnBankStateChanged(string value)
     {
+        _bankState = value;
+
+        _isStateClicked = true;
+        _isOtherStateClicked = value == "2";
+
+        _selectedBankDistrictCensus = null;
+        _selectedBank = null;
+        _selectedBankBranch = null;
+
+        _bankDistricts = [];
+        _banks = [];
+        _banksBranches = [];
+
+        _ifscCode = null;
+        _accountNo = null;
+        _confirmAccountNo = null;
+
+        if (value == "22")
+        {
+            await Task.WhenAll(LoadBankDistrictsAsync(), LoadAllBanksAsync());
+        }
+        else if (value == "2")
+        {
+            await LoadAllBanksAsync();
+        }
+    }
+
+    private async Task LoadBankDistrictsAsync()
+    {
+        var result = await DistrictsApiService.GetDistrictsAsync();
+
+        if (result.IsSuccess)
+        {
+            _bankDistricts = result.Data!;
+        }
+        else
+        {
+            Snackbar.Add(
+            Lang.Text("Failed to load Bank districts.", "बैंक जिले लोड करने में विफल।"),
+            Severity.Warning);
+        }
     }
 
     private async Task OnBankDistrictChanged(int? districtCode)
     {
+        _selectedBankDistrictCensus = districtCode;
+
+        _selectedBank = null;
+        _banksBranches = [];
+        _selectedBankBranch = null;
+        _ifscCode = null;
+        _accountNo = null;
+        _confirmAccountNo = null;
+
+        if (districtCode is null)
+            return;
+
+        await LoadAllBanksAsync();
+    }
+
+    private async Task LoadAllBanksAsync()
+    {
+
+        var result = await BankApiService.GetAllBanksAsync();
+
+        if (result.IsSuccess)
+        {
+            _banks = result.Data!;
+        }
+        
+        else
+        {
+            Snackbar.Add(
+            Lang.Text("Failed to load Bank.", "बैंक लोड करने में विफल।"),
+            Severity.Warning);
+        }
     }
 
     private async Task OnBankChanged(int? bankCode)
     {
+        _selectedBank = bankCode;
+
+        _selectedBankBranch = null;
+        _banksBranches = [];
+        _ifscCode = null;
+        _accountNo = null;
+        _confirmAccountNo = null;
+
+        if (bankCode is null)
+            return;
+
+        if (_bankState == "22")
+        {
+            if (_selectedBankDistrictCensus is null)
+                return;
+
+            var result = await BankApiService.GetBankBranchesByDistrictCodeAndBankCodeAsync(
+            _selectedBankDistrictCensus.Value, bankCode.Value);
+
+            if (result.IsSuccess && result.Data is not null)
+                _banksBranches = result.Data;
+        }
+        else if (_bankState == "2")
+        {
+            //var result = await BankApiService.GetBankBranchesFromStateByBankCodeAsync(bankCode.Value);
+
+            //if (result.IsSuccess && result.Data is not null)
+            // _banksBranches = result.Data;
+
+            //do nothing
+        }
+
+        if (_banksBranches.Count == 0 && _bankState != "2")
+        {
+            Snackbar.Add(
+            Lang.Text("Failed to load bank branches.", "बैंक शाखाएँ लोड करने में विफल।"),
+            Severity.Warning);
+        }
     }
 
     private void OnBankBranchChanged(int? branchCode)
     {
+        _accountNo = null;
+        _confirmAccountNo = null;
+        _selectedBankBranch = branchCode;
+        _ifscCode = _banksBranches.FirstOrDefault(b => b.BranchCode == branchCode)?.IfscCode;
     }
 
     // 16. Account validation

@@ -12,19 +12,17 @@ public sealed class UfpController(IUfpService ufpService) : ControllerBase
     [HttpPost("farmer-details-by-aadhaar")]
     [EndpointSummary("Get farmer details by Aadhaar")]
     [EndpointDescription("Fetches farmer details from the UFP API using Aadhaar number.")]
-    public async Task<IActionResult> GetFarmerDataByAadhaar(
-        [FromBody] FarmerAadhaarRequest request,
-        CancellationToken ct)
+    public async Task<IActionResult> GetFarmerDataByAadhaar([FromBody] FarmerAadhaarRequest request, CancellationToken ct)
     {
+        if (!AadhaarEncoder.TryDecode(request.AadhaarNo, out var aadhaar))
+            return BadRequest("Invalid Aadhaar number.");
+
         if (string.IsNullOrWhiteSpace(request.AadhaarNo))
         {
-            return BadRequest(
-                Result<List<UfpFarmerDetailsByAadhaarDto>>.Failure("Aadhaar number is required."));
+            return BadRequest(Result<List<UfpFarmerDetailsByAadhaarDto>>.Failure("Aadhaar number is required."));
         }
 
-        var result = await ufpService.GetFarmerDataByAadhaarAsync(
-            request.AadhaarNo,
-            ct);
+        var result = await ufpService.GetFarmerDataByAadhaarAsync(aadhaar.ToString(), ct);
 
         if (result.IsSuccess)
             return Ok(result);

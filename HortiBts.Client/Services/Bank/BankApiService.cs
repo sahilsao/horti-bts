@@ -3,8 +3,22 @@ using HortiBts.Shared.Dtos.Bank;
 
 namespace HortiBts.Client.Services.Bank
 {
+
     public class BankApiService(HttpClient http)
     {
+        public async Task<Result<List<BankDto>>> GetAllBanksAsync()
+        {
+            try
+            {
+                var response = await http.GetAsync($"api/bank/all");
+                return await ApiResultHelper.ReadResultAsync<List<BankDto>>(response);
+            }
+            catch (Exception ex)
+            {
+                return Result<List<BankDto>>.Failure($"Failed to fetch all banks: {ex.Message}");
+            }
+        }
+
         public async Task<Result<List<BankDto>>> GetBanksFromStateAsync()
         {
             try
