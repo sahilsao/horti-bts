@@ -26,7 +26,7 @@ namespace HortiBts.Api.Controllers.FinancialYears
                 logger.LogError(ex, "An error occurred while retrieving financial years for reports.");
                 return Problem(detail: "An unexpected error occurred.", statusCode: 500);
             }
-        }
+        }        
     }
 
 }

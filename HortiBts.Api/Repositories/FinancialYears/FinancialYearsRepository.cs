@@ -31,6 +31,6 @@ namespace HortiBts.Api.Repositories.FinancialYears
             {
                 return Result<List<FinancialYearDto>>.Failure($"Failed to fetch financial years: {ex.Message}");
             }
-        }
+        }        
     }
 }

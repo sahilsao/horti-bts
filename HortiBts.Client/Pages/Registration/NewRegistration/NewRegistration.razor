@@ -21,6 +21,7 @@
 @using HortiBts.Client.Services.Schemes
 @using HortiBts.Client.Services.Soil
 @using HortiBts.Client.Services.SubDistricts
+@using HortiBts.Client.Services.Ufp
 @using HortiBts.Client.Services.Units
 @using HortiBts.Client.Services.Villages
 @using HortiBts.Shared.Common
@@ -35,10 +36,14 @@
 @using HortiBts.Shared.Dtos.Officers
 @using HortiBts.Shared.Dtos.Registration.BacklogRegistration
 @using HortiBts.Shared.Dtos.Schemes
+@using HortiBts.Shared.Dtos.Soil
 @using HortiBts.Shared.Dtos.SubDistricts
+@using HortiBts.Shared.Dtos.Ufp
 @using HortiBts.Shared.Dtos.Units
 @using HortiBts.Shared.Dtos.Villages
-@using HortiBts.Shared.Dtos.Soil
+@using MudBlazor.Charts
+
+@inject UfpApiService UfpApiService
 @inject BacklogRegistrationApiService BacklogRegistrationApiService
 @inject BankApiService BankApiService
 @inject CategoriesApiService CategoriesApiService
@@ -69,7 +74,7 @@
 <MudDivider Class="mb-4" />
 <MudStack AlignItems="AlignItems.Center" Spacing="2" Class="text-center">
     <MudText Typo="Typo.h5" Class="fw-bold">
-        @Lang.Text("Application Form", "आवेदन पत्र")
+        @Lang.Text("Application Form (2026-27)", "आवेदन पत्र (2026-27)")
     </MudText>
 
     <MudText Typo="Typo.body1" Color="Color.Secondary">
@@ -124,7 +129,7 @@
                         </MudAlert>
                         <MudDivider Class="mt-4 mb-4" />
                         <MudChip T="string" Color="Color.Primary">
-                            @Lang.Text("Farmer Information", "किसान की जानकारी")
+                            <strong>@Lang.Text("Farmer Information", "किसान की जानकारी")</strong>
                         </MudChip>
                         <MudGrid Spacing="3">
 
@@ -208,9 +213,10 @@
                                 </MudItem>
                             }
                         </MudGrid>
-                        <MudText Typo="Typo.subtitle1" HtmlTag="u" Class="pa-4">
-                            <strong>@Lang.Text("Residential Details", "निवास का विवरण")</strong>
-                        </MudText>
+                        <MudDivider Class="mt-4 mb-4" />
+                        <MudChip T="string" Color="Color.Primary">
+                            <strong> @Lang.Text("Residential Details", "निवास का विवरण")</strong>
+                        </MudChip>
                         <MudGrid Spacing="3">
                             <MudItem xs="12" sm="4">
                                 <MudSelect T="int?" Value="_selectedDistrictCensus" Label="@Lang.Text("District", "जिला")"
@@ -289,9 +295,10 @@
                                               Validation="@V.SecondaryMobile(()=> _primaryMobile)" />
                             </MudItem>
                         </MudGrid>
-                        <MudText Typo="Typo.subtitle1" HtmlTag="u" Class="pa-4">
+                        <MudDivider Class="mt-4 mb-4" />
+                        <MudChip T="string" Color="Color.Primary">
                             <strong>@Lang.Text("Bank Details", "बैंक का विवरण")</strong>
-                        </MudText>
+                        </MudChip>
                         <MudGrid Spacing="3">
                             <MudItem xs="12" sm="6">
 
@@ -381,7 +388,7 @@
         <MudStep Title="@Lang.Text("Land Details", "भूमि विवरण")">
             <MudForm @ref="_landForm">
                 <MudGrid Spacing="3" Class="mb-4">
-                    <MudChip T="string">@Lang.Text("Verification from Bhuiyan","भुइयाँ से सत्यापन")</MudChip>
+                    <MudChip T="string">@Lang.Text("Verification from Bhuiyan", "भुइयाँ से सत्यापन")</MudChip>
                     <MudItem xs="12" sm="4">
                         <MudItem xs="12" sm="4">
                             <MudSelect T="int?" Value="_selectedDistrictCensus" Label="@Lang.Text("District", "जिला")"
@@ -707,7 +714,7 @@
                                     @foreach (var k in KhasrasFor(row))
                                     {
                                         <MudSelectItem T="string" Value="@k.KhasraNo">@k.KhasraNo (@((k.Area ??
-                                                                                                                                                                                                                                                                                                                                                                                                    0).ToString("N3")) ha)</MudSelectItem>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            0).ToString("N3")) ha)</MudSelectItem>
                                         }
                                     </MudSelect>
                                 </MudItem>
@@ -759,7 +766,7 @@
                     }
 
                     <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="AddCropRow">@Lang.Text("Add",
-                                                                                                                                                                                                           "जोड़ें")</MudButton>
+                                                                                                                                                                                                                                                           "जोड़ें")</MudButton>
                     </MudForm>
                 </MudStep>
             </MudStepper>
@@ -768,6 +775,7 @@
 @code {
     // personal info form
     private MudForm? _hortiForm;
+    private List<UfpFarmerDto> _farmerDetailsByUfpAadhaar = [];
     private List<FarmerDetailsByAadhaarDto> _farmerDetailsByAadhaar = [];
     private List<FarmerDetailsFromAgriSocietyByAadhaarDto> _farmerDetailsFromAgriSocietyByAadhaar = [];
     private List<FinancialYearDto> _finyears = [];
@@ -1178,27 +1186,30 @@ Verhoeff.IsValid(CleanAadhaar);
         }
 
         ResetFarmerFields();
+        _farmerDetailsByUfpAadhaar = [];
         _farmerDetailsByAadhaar = [];
         _farmerDetailsFromAgriSocietyByAadhaar = [];
 
         try
         {
             var aadhaar = long.Parse(CleanAadhaar);
-
+            var ufpTask = UfpApiService.GetFarmerDataByAadhaarAsync(aadhaar.ToString());
             var hortiTask = FarmerDetailsByAadhaarApiService.GetFarmersDetailsByAadhaarAsync(aadhaar);
             var agriTask = FarmerDetailsByAadhaarApiService.GetFarmersDetailsFromAgriSocietyByAadhaarAsync(aadhaar);
-            await Task.WhenAll(hortiTask, agriTask);
+            await Task.WhenAll(ufpTask, hortiTask, agriTask);
 
+            var ufp = await ufpTask;
             var horti = await hortiTask;
             var agri = await agriTask;
 
             // A failed call is an error. An empty list just means "not found".
-            if (!horti.IsSuccess || !agri.IsSuccess)
+            if (!ufp.IsSuccess || !horti.IsSuccess || !agri.IsSuccess)
             {
-                Snackbar.Add(horti.Error ?? agri.Error ?? Lang.Text("Lookup failed.", "जाँच विफल।"), Severity.Error);
+                Snackbar.Add(ufp.Error ?? horti.Error ?? agri.Error ?? Lang.Text("Lookup failed.", "जाँच विफल।"), Severity.Error);
                 return;
             }
 
+            _farmerDetailsByUfpAadhaar = ufp.Data ?? [];  
             _farmerDetailsByAadhaar = horti.Data ?? [];
             _farmerDetailsFromAgriSocietyByAadhaar = agri.Data ?? [];
 
