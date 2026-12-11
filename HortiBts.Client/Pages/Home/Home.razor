@@ -62,7 +62,7 @@
 <!-- ============ ABOUT ============ -->
 <MudPaper id="aboutus" Elevation="0" Class="pa-4 mb-10">
     <MudText Typo="Typo.h5" Class="mb-1" Color="Color.Primary"><b>@Lang.Text("About Chhattisgarh Horticulture",
-                                           "छत्तीसगढ़ उद्यानिकी के बारे में")</b></MudText>
+                                                   "छत्तीसगढ़ उद्यानिकी के बारे में")</b></MudText>
         <MudText Typo="Typo.body1" Class="mb-6" Align="Align.Justify" Style="max-width: 900px;">
             @Lang.Text(
                 "Chhattisgarh is known as the 'Rice Bowl' of central India. Alongside paddy, the state grows maize, small millets, pulses and oilseeds — and its climate is equally well suited to fruit, vegetables, spices and flowers, an opportunity the department is actively promoting given horticulture's higher returns over conventional field crops.",
@@ -247,7 +247,6 @@
             LoadSchemeGallery()
         );
 
-        await GetUFP();
     }
 
     private async Task LoadSchemes(int type, Action<List<SchemeDto>> assign)
@@ -373,17 +372,4 @@ DialogPosition.Center
             new DialogOptions { MaxWidth = MaxWidth.Large, FullWidth = true, CloseOnEscapeKey = true });
     }
     
-    private async Task GetUFP()
-    {
-        var result = await UfpApiService.GetFarmerDataByAadhaarAsync("560131503864", CancellationToken.None);
-
-        if (result.IsSuccess)
-        {
-            var farmers = result.Data;
-        }
-        else
-        {
-            // Handle result.Error
-        }
-    }
 }
