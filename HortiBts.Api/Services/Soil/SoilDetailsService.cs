@@ -1,9 +1,12 @@
 
+using HortiBts.Api.Repositories.InvalidWords;
 using HortiBts.Shared.Common;
+using HortiBts.Shared.Dtos.InvalidWords;
 using HortiBts.Shared.Dtos.Soil;
 using Microsoft.Extensions.Options;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 namespace HortiBts.Api.Services.Soil;
@@ -33,6 +36,7 @@ public interface ISoilDetailsService
 public sealed class SoilDetailsService(
     HttpClient http,
     IOptions<SoilServiceOptions> options,
+    IInvalidWordsRepository invalidWordsRepository,
     ILogger<SoilDetailsService> logger) : ISoilDetailsService
 {
     private const string SoilOperation = "GetSoilDetailsWSJSon";
@@ -172,14 +176,40 @@ public sealed class SoilDetailsService(
                     $"{operation} returned an empty result.");
             }
 
-            var records =
-                JsonSerializer.Deserialize<List<SoilDetailsDto>>(
-                    json,
-                    JsonOptions) ?? [];
+            var records = JsonSerializer.Deserialize<List<SoilDetailsDto>>(json, JsonOptions) ?? [];
 
-            // Existing no-record handling
             if (records.Count > 0 && records[0].Status == "0")
                 records = [];
+
+            // Validate owner names only for the soil-details operation.
+            if (operation == SoilOperation && records.Count > 0)
+            {
+                var wordsResult = await invalidWordsRepository.GetInvalidWordsAsync();
+
+                if (!wordsResult.IsSuccess || wordsResult.Data is null)
+                {
+                    logger.LogError(
+                        "Unable to retrieve invalid words for owner-name validation: {Error}",
+                        wordsResult.Error);
+
+                    return Result<List<SoilDetailsDto>>.Failure(
+                        "Unable to validate owner names.");
+                }
+
+                foreach (var record in records)
+                {
+                    var validation = await ValidateOwnerAsync(
+                        record, wordsResult.Data);
+
+                    if (!validation.IsSuccess)
+                    {
+                        return Result<List<SoilDetailsDto>>.Failure(
+                            validation.Error ?? "Owner-name validation failed.");
+                    }
+
+                    record.isValid = validation.Data;
+                }
+            }
 
             return Result<List<SoilDetailsDto>>.Success(records);
         }
@@ -198,6 +228,66 @@ public sealed class SoilDetailsService(
 
             return Result<List<SoilDetailsDto>>.Failure(
                 $"{operation} lookup failed: {ex.Message}");
+        }
+    }
+
+    private async Task<Result<bool>> ValidateOwnerAsync(
+    SoilDetailsDto record,
+    List<InvalidWordsDto> invalidWords)
+    {
+        var allowedOwnerTypes = new[] { 0, 1, 3, 4, 6 };
+
+        if (!int.TryParse(record.OwnerTypeCode, out var ownerType) ||
+            !allowedOwnerTypes.Contains(ownerType) ||
+            record.jodtId == "3")
+        {
+            return Result<bool>.Success(false);
+        }
+
+        if (ownerType == 0)
+        {
+            return Result<bool>.Success(record.MutationReasonId == "26");
+        }
+
+        var ownerName = record.OwnerName ?? string.Empty;
+
+        try
+        {
+            var validPatterns = invalidWords
+                .Where(x => !string.IsNullOrWhiteSpace(x.ValidWords))
+                .SelectMany(x => x.ValidWords!.Split(','))
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .ToList();
+
+            var invalidPatterns = invalidWords
+                .Where(x => !string.IsNullOrWhiteSpace(x.InvalidWords))
+                .SelectMany(x => x.InvalidWords!.Split(','))
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .ToList();
+
+            // Valid words take precedence over invalid words.
+            if (validPatterns.Any(pattern =>
+                    Regex.IsMatch(ownerName, pattern, RegexOptions.None,
+                        TimeSpan.FromSeconds(2))))
+            {
+                return Result<bool>.Success(true);
+            }
+
+            var isInvalid = invalidPatterns.Any(pattern =>
+                Regex.IsMatch(ownerName, pattern, RegexOptions.None,
+                    TimeSpan.FromSeconds(2)));
+
+            return Result<bool>.Success(!isInvalid);
+        }
+        catch (RegexMatchTimeoutException ex)
+        {
+            logger.LogError(ex, "Owner-name validation regex timed out.");
+            return Result<bool>.Failure("Owner-name validation timed out.");
+        }
+        catch (ArgumentException ex)
+        {
+            logger.LogError(ex, "Invalid regex pattern in mas_invalid_words.");
+            return Result<bool>.Failure("Invalid owner-name validation pattern.");
         }
     }
 }

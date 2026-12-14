@@ -65,6 +65,7 @@ public class SoilDetailsDto
     public string? CropSeason { get; set; }
     public string? UpdateDate { get; set; }
     public string? kafiyat { get; set; }
+    public bool isValid { get; set; }
 
 }
 

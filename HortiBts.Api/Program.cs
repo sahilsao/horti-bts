@@ -17,6 +17,8 @@ using HortiBts.Api.Repositories.EndDate;
 using HortiBts.Api.Repositories.Farmers;
 using HortiBts.Api.Repositories.FinancialYears;
 using HortiBts.Api.Repositories.HPMIS;
+using HortiBts.Api.Repositories.InvalidWords;
+using HortiBts.Api.Repositories.Khasra;
 using HortiBts.Api.Repositories.Machinery;
 using HortiBts.Api.Repositories.MIDHComponents;
 using HortiBts.Api.Repositories.MIDHSchemes;
@@ -144,6 +146,7 @@ builder.Services.AddScoped<IApprovedApplicationsWithNoAddedBenefitsRepository, A
 builder.Services.AddScoped<IFarmerLandDetailsByHFIDRepository, FarmerLandDetailsByHFIDRepository>();
 builder.Services.AddScoped<IKhasraUsageRepository, KhasraUsageRepository>();
 builder.Services.AddScoped<IBacklogRegistrationRepository, BacklogRegistrationRepository>();
+builder.Services.AddScoped<IInvalidWordsRepository, InvalidWordsRepository>();
 
 // CORS: required because the Blazor client is a STANDALONE app (separate origin),
 // not hosted by this server project. Update the origin list for your actual client URLs.

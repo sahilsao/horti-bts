@@ -118,4 +118,5 @@ public record UfpFarmerDetailsByAadhaarDto
 
     [JsonPropertyName("subdistrict_code")]
     public int? SubdistrictCode { get; set; }
+
 }

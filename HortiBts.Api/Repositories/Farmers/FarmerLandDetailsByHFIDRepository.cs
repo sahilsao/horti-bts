@@ -1,9 +1,9 @@
 using Dapper;
 using HortiBts.Api.Data;
 using HortiBts.Shared.Common;
-using HortiBts.Shared.Dtos.Registration.BacklogRegistration;
+using HortiBts.Shared.Dtos.Farmers;
 
-namespace HortiBts.Api.Repositories.Registration.BacklogRegistration;
+namespace HortiBts.Api.Repositories.Farmers;
 
 public interface IFarmerLandDetailsByHFIDRepository
 {

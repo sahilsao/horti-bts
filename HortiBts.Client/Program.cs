@@ -19,6 +19,8 @@ using HortiBts.Client.Services.EndDate;
 using HortiBts.Client.Services.Farmers;
 using HortiBts.Client.Services.FinancialYears;
 using HortiBts.Client.Services.HPMIS;
+using HortiBts.Client.Services.InvalidWords;
+using HortiBts.Client.Services.Khasra;
 using HortiBts.Client.Services.Machinery;
 using HortiBts.Client.Services.MIDHComponents;
 using HortiBts.Client.Services.MIDHSchemes;
@@ -54,7 +56,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Services.AddMudServices(config =>
 {
-    config.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.BottomCenter;
+    config.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.BottomRight;
     config.SnackbarConfiguration.ClearAfterNavigation = true;
     
 });
@@ -175,6 +177,7 @@ builder.Services.AddScoped<BacklogRegistrationApiService>();
 builder.Services.AddScoped<FarmerLandDetailsByHfidApiService>();
 builder.Services.AddScoped<KhasraUsageApiService>();
 builder.Services.AddScoped<UfpApiService>();
+builder.Services.AddScoped<InvalidWordsApiService>();
 
 builder.Logging.AddFilter("Microsoft.AspNetCore.Authorization.DefaultAuthorizationService", LogLevel.Warning);
 

@@ -1,4 +1,4 @@
-namespace HortiBts.Shared.Dtos.Registration.BacklogRegistration;
+namespace HortiBts.Shared.Dtos.Khasra;
 
 public class KhasraUsageDto
 {

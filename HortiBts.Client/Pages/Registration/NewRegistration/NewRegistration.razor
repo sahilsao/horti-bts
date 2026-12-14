@@ -4,10 +4,13 @@
 @layout EmptyLayout
 @attribute [AllowAnonymous]
 
+@using System.Globalization
 @using HortiBts.Client.Services.Bank
 @using HortiBts.Client.Services.Categories
 @using HortiBts.Client.Services.Districts
 @using HortiBts.Client.Services.FinancialYears
+@using HortiBts.Client.Services.Khasra
+@using HortiBts.Client.Services.Soil
 @using HortiBts.Client.Services.SubDistricts
 @using HortiBts.Client.Services.Ufp
 @using HortiBts.Client.Services.Villages
@@ -17,6 +20,7 @@
 @using HortiBts.Shared.Dtos.Districts
 @using HortiBts.Shared.Dtos.FinancialYear
 @using HortiBts.Shared.Dtos.Registration.NewRegistration
+@using HortiBts.Shared.Dtos.Soil
 @using HortiBts.Shared.Dtos.SubDistricts
 @using HortiBts.Shared.Dtos.Ufp
 @using HortiBts.Shared.Dtos.Villages
@@ -29,6 +33,8 @@
 @inject CategoriesApiService CategoriesApiService
 @inject BankApiService BankApiService
 @inject UfpApiService UfpApiService
+@inject KhasraUsageApiService KhasraUsageApiService
+@inject SoilDetailsApiService SoilDetailsApiService
 
 <PageTitle>@Lang.Text("Farmer Registration", "किसान पंजीकरण")</PageTitle>
 <MudDivider Class="mb-4" />
@@ -78,293 +84,343 @@
                     }
                 </MudGrid>
                 
-                <fieldset disabled="@_formLocked" style="border:0;padding:0;margin:0;">
-                    @if (_isAadharClicked)
-                    {
-                        <MudAlert Severity="Severity.Info" Variant="Variant.Filled" NoIcon>
-                            @Lang.Text(
-                            "Upon entering the Aadhaar number, the system will first search for the farmer's details on the Integrated Farmer Portal and display them in a pop-up. If the information is not found there, it will search the Horticulture Farmer Portal and display the details in a pop-up. In the event that the information is unavailable on either portal, the farmer will be required to enter the details themselves.",
-                            "आधार नंबर प्रविष्ट करने पर सर्वप्रथम एकिकृत कृषक पोर्टल पर कृषक की जानकारी खोज कर पॉपअप मे दिखाएगा। जानकारी नहीं मिलने की स्थिति मे उद्यानिकी कृषक पोर्टल पर कृषक की जानकारी खोजकर पॉपअप मे दिखाएगा। दोनों पोर्टल मे जानकारी उपलब्ध नही होने की स्थिति मे कृषक को जानकारी स्वयं भरना होगा।")
+                @if (_isAadharClicked)
+                {
+                    <MudAlert Severity="Severity.Info" Variant="Variant.Filled" NoIcon>
+                        @Lang.Text(
+                        "Upon entering the Aadhaar number, the system will first search for the farmer's details on the Integrated Farmer Portal and display them in a pop-up. If the information is not found there, it will search the Horticulture Farmer Portal and display the details in a pop-up. In the event that the information is unavailable on either portal, the farmer will be required to enter the details themselves.",
+                        "आधार नंबर प्रविष्ट करने पर सर्वप्रथम एकिकृत कृषक पोर्टल पर कृषक की जानकारी खोज कर पॉपअप मे दिखाएगा। जानकारी नहीं मिलने की स्थिति मे उद्यानिकी कृषक पोर्टल पर कृषक की जानकारी खोजकर पॉपअप मे दिखाएगा। दोनों पोर्टल मे जानकारी उपलब्ध नही होने की स्थिति मे कृषक को जानकारी स्वयं भरना होगा।")
                                     
-                        </MudAlert>
-                        <MudDivider Class="mt-4 mb-2">
-                            <MudIcon Icon="@(_formLocked ? Icons.Material.Filled.Lock : Icons.Material.Filled.LockOpen)"
-                                     Color="Color.Primary" />
-                        </MudDivider>
-                        <MudChip T="string" Color="Color.Primary">
+                    </MudAlert>
+                    <MudDivider Class="mt-4 mb-2" />
+                    <MudStack AlignItems="AlignItems.Start">
+                        <MudChip T="string" Color="Color.Primary" Label="true" Icon="@Icons.Material.Filled.Person">
                             @Lang.Text("Farmer Information", "किसान की जानकारी")
                         </MudChip>
-                        <MudGrid Spacing="3">
+                    </MudStack>
+                    <MudGrid Spacing="3">
 
-                            <MudItem xs="12" sm="6">
-                                <MudTextField @bind-Value="_farmerNameEng"
-                                              Label="@Lang.Text("Name of the farmer (as per Aadhaar card, in English)", "कृषक का नाम(आधार कार्ड के अनुसार,अंग्रेजी में)")"
-                                              Variant="Variant.Outlined" HelperText=@Lang.Text("Type in English","अंग्रेजी में टाइप करे")
-                                              Required ReadOnly="@Locked("nameEng")" Validation="@V.EnglishName" Immediate />
-                            </MudItem>
-                            <MudItem xs="12" sm="6">
-                                <MudTextField @bind-Value="_farmerNameHi"
-                                              Label="@Lang.Text("Name of the farmer (as per Aadhaar card, in Hindi)", "कृषक का नाम(आधार कार्ड के अनुसार,हिंदी में)")"
-                                              Variant="Variant.Outlined" HelperText=@Lang.Text("Type in Hindi","हिंदी में टाइप करे")
-                                              Required ReadOnly="@Locked("nameHi")" Validation="@V.HindiName" Immediate />
-                            </MudItem>
-                            <MudItem xs="12" sm="4">
-                                <MudSelect T="string" @bind-Value="_relation" Label="@Lang.Text("Relation", "संबंध")"
-                                           Variant="Variant.Outlined" ReadOnly="@Locked("relation")" Clearable Required>
-                                    <MudSelectItem T="string" Value="@("F")">पिता</MudSelectItem>
-                                    <MudSelectItem T="string" Value="@("M")">माता</MudSelectItem>
-                                    <MudSelectItem T="string" Value="@("H")">पति</MudSelectItem>
-                                </MudSelect>
-                            </MudItem>
-                            <MudItem xs="12" sm="4">
-                                <MudTextField T="string" @bind-Value="_fatherName"
-                                              Label="@Lang.Text("Father/Mother/Husband Name", "पिता/माता/पति का नाम")"
-                                              Variant="Variant.Outlined" MaxLength="200" Validation="@V.EnglishHindiName"
-                                              HelperText=@Lang.Text("Type in English or Hindi","अंग्रेज़ी या हिंदी में टाइप करे")
-                                              ReadOnly="@Locked("fatherName")" Immediate Required />
-                            </MudItem>
-                            <MudItem xs="12" sm="4">
-                                <MudDatePicker @bind-Date="_dob" Label="@Lang.Text("Date of Birth", "जन्म तिथि")"
-                                               Variant="Variant.Outlined" DateFormat="dd/MM/yyyy" PickerMonth="@_maxDate"
-                                               MinDate="@_minDate" MaxDate="@_maxDate" ReadOnly="@Locked("dob")" Clearable Required />
-                            </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="_farmerNameEng"
+                                          Label="@Lang.Text("Name of the farmer (as per Aadhaar card, in English)", "कृषक का नाम(आधार कार्ड के अनुसार,अंग्रेजी में)")"
+                                          Variant="Variant.Outlined" HelperText=@Lang.Text("Type in English","अंग्रेजी में टाइप करे")
+                                          Required ReadOnly="@Locked("nameEng")" Validation="@V.EnglishName" Immediate />
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="_farmerNameHi"
+                                          Label="@Lang.Text("Name of the farmer (as per Aadhaar card, in Hindi)", "कृषक का नाम(आधार कार्ड के अनुसार,हिंदी में)")"
+                                          Variant="Variant.Outlined" HelperText=@Lang.Text("Type in Hindi","हिंदी में टाइप करे")
+                                          Required ReadOnly="@Locked("nameHi")" Validation="@V.HindiName" Immediate />
+                        </MudItem>
+                        <MudItem xs="12" sm="4">
+                            <MudSelect T="string" @bind-Value="_relation" Label="@Lang.Text("Relation", "संबंध")"
+                                       Variant="Variant.Outlined" ReadOnly="@Locked("relation")" Clearable Required>
+                                <MudSelectItem T="string" Value="@("F")">पिता</MudSelectItem>
+                                <MudSelectItem T="string" Value="@("M")">माता</MudSelectItem>
+                                <MudSelectItem T="string" Value="@("H")">पति</MudSelectItem>
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="4">
+                            <MudTextField T="string" @bind-Value="_fatherName"
+                                          Label="@Lang.Text("Father/Mother/Husband Name", "पिता/माता/पति का नाम")"
+                                          Variant="Variant.Outlined" MaxLength="200" Validation="@V.EnglishHindiName"
+                                          HelperText=@Lang.Text("Type in English or Hindi","अंग्रेज़ी या हिंदी में टाइप करे")
+                                          ReadOnly="@Locked("fatherName")" Immediate Required />
+                        </MudItem>
+                        <MudItem xs="12" sm="4">
+                            <MudDatePicker @bind-Date="_dob" Label="@Lang.Text("Date of Birth", "जन्म तिथि")"
+                                           Variant="Variant.Outlined" DateFormat="dd/MM/yyyy" PickerMonth="@_maxDate"
+                                           MinDate="@_minDate" MaxDate="@_maxDate" ReadOnly="@Locked("dob")" Clearable Required />
+                        </MudItem>
+                        <MudItem xs="12" sm="3">
+                            <MudSelect T="string" @bind-Value="_gender" Label="@Lang.Text("Gender", "लिंग")"
+                                       Variant="Variant.Outlined" FullWidth ReadOnly="@Locked("gender")" Required>
+
+                                <MudSelectItem T="string" Value="@("M")">
+                                    @Lang.Text("Male", "पुरुष")
+                                </MudSelectItem>
+
+                                <MudSelectItem T="string" Value="@("F")">
+                                    @Lang.Text("Female", "महिला")
+                                </MudSelectItem>
+
+                                <MudSelectItem T="string" Value="@("T")">
+                                    @Lang.Text("Transgender", "ट्रांसजेंडर")
+                                </MudSelectItem>
+
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="3">
+                            <MudSelect T="int?" Label="@Lang.Text("Category", "वर्ग")" Value="_selectedCategory"
+                                       ValueChanged="OnCategoryChanged" Variant="Variant.Outlined" ReadOnly="@Locked("category")"
+                                       FullWidth Required>
+
+                                @foreach (var c in _categories)
+                                {
+                                    <MudSelectItem T="int?" Value="@((int?)c.CasteCode)">
+                                        @c.CasteName
+                                    </MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        @if (_selectedCategory == 3 && _subcategories.Any())
+                        {
                             <MudItem xs="12" sm="3">
-                                <MudSelect T="string" @bind-Value="_gender" Label="@Lang.Text("Gender", "लिंग")"
-                                           Variant="Variant.Outlined" FullWidth ReadOnly="@Locked("gender")" Required>
+                                <MudSelect T="int?" @bind-Value="_selectedSubCategory"
+                                           Label="@Lang.Text("Select Subcategory", "उपवर्ग चुने")" Variant="Variant.Outlined"
+                                           ReadOnly="@Locked("subcategory")" FullWidth Required>
 
-                                    <MudSelectItem T="string" Value="@("M")">
-                                        @Lang.Text("Male", "पुरुष")
-                                    </MudSelectItem>
-
-                                    <MudSelectItem T="string" Value="@("F")">
-                                        @Lang.Text("Female", "महिला")
-                                    </MudSelectItem>
-
-                                    <MudSelectItem T="string" Value="@("T")">
-                                        @Lang.Text("Transgender", "ट्रांसजेंडर")
-                                    </MudSelectItem>
-
-                                </MudSelect>
-                            </MudItem>
-                            <MudItem xs="12" sm="3">
-                                <MudSelect T="int?" Label="@Lang.Text("Category", "वर्ग")" Value="_selectedCategory"
-                                           ValueChanged="OnCategoryChanged" Variant="Variant.Outlined" ReadOnly="@Locked("category")"
-                                           FullWidth Required>
-
-                                    @foreach (var c in _categories)
+                                    @foreach (var sub in _subcategories)
                                     {
-                                        <MudSelectItem T="int?" Value="@((int?)c.CasteCode)">
-                                            @c.CasteName
+                                        <MudSelectItem T="int?" Value="@((int?)sub.SubCasteCode)">
+                                            @sub.SubCasteName
                                         </MudSelectItem>
                                     }
                                 </MudSelect>
                             </MudItem>
-                            @if (_selectedCategory == 3 && _subcategories.Any())
-                            {
-                                <MudItem xs="12" sm="3">
-                                    <MudSelect T="int?" @bind-Value="_selectedSubCategory"
-                                               Label="@Lang.Text("Select Subcategory", "उपवर्ग चुने")" Variant="Variant.Outlined"
-                                               ReadOnly="@Locked("subcategory")" FullWidth Required>
-
-                                        @foreach (var sub in _subcategories)
-                                        {
-                                            <MudSelectItem T="int?" Value="@((int?)sub.SubCasteCode)">
-                                                @sub.SubCasteName
-                                            </MudSelectItem>
-                                        }
-                                    </MudSelect>
-                                </MudItem>
-                            }
-                        </MudGrid>
-                        <MudChip T="string" Color="Color.Primary">
+                        }
+                    </MudGrid>
+                    <MudStack AlignItems="AlignItems.Start">
+                        <MudChip T="string" Color="Color.Primary" Label="true" Icon="@Icons.Material.Filled.LocationCity">
                             @Lang.Text("Residential Details", "निवास का विवरण")
                         </MudChip>
-                        <MudGrid Spacing="3">
-                            <MudItem xs="12" sm="4">
-                                <MudSelect T="int?" Value="_selectedDistrictCensus" Label="@Lang.Text("District", "जिला")"
-                                           Variant="Variant.Outlined" ValueChanged="OnDistrictChanged" Required>
+                    </MudStack>
+                    <MudGrid Spacing="3">
+                        <MudItem xs="12" sm="4">
+                            <MudSelect T="int?" Value="_selectedDistrictCensus" Label="@Lang.Text("District", "जिला")"
+                                       Variant="Variant.Outlined" ValueChanged="OnDistrictChanged" ReadOnly="@Locked("district")"
+                                       Required>
 
-                                    @foreach (var d in _districts)
-                                    {
-                                        <MudSelectItem T="int?" Value="@((int?)d.DistrictCensus)">
-                                            @(Lang.IsHindi ? d.DistrictNameHindi : d.DistrictName)
-                                        </MudSelectItem>
-                                    }
-                                </MudSelect>
-                            </MudItem>
-                            <MudItem xs="12" sm="4">
-                                <MudSelect T="int?" Value="_selectedSubDistrictCode"
-                                           Label="@Lang.Text("Block", "विकासखण्ड")" Variant="Variant.Outlined"
-                                           ValueChanged="OnSubDistrictChanged" Required>
+                                @foreach (var d in _districts)
+                                {
+                                    <MudSelectItem T="int?" Value="@((int?)d.DistrictCensus)">
+                                        @(Lang.IsHindi ? d.DistrictNameHindi : d.DistrictName)
+                                    </MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="4">
+                            <MudSelect T="int?" Value="_selectedSubDistrictCode" Label="@Lang.Text("Block", "विकासखण्ड")"
+                                       Variant="Variant.Outlined" ValueChanged="OnSubDistrictChanged"
+                                       ReadOnly="@Locked("subDistrict")" Required>
 
-                                    @foreach (var s in _subdistricts)
-                                    {
-                                        <MudSelectItem T="int?" Value="@((int?)s.SubDistrictCode)">
-                                            @(Lang.IsHindi ? s.SubDistrictNameHi : s.SubDistrictName)
-                                        </MudSelectItem>
-                                    }
-                                </MudSelect>
-                            </MudItem>
-                            <MudItem xs="12" sm="4">
-                                <MudSelect T="int?" @bind-Value="_selectedVillageCode"
-                                           Label="@Lang.Text("Village", "ग्राम")" Variant="Variant.Outlined"
-                                           ReadOnly="@Locked("village")" Required>
+                                @foreach (var s in _subdistricts)
+                                {
+                                    <MudSelectItem T="int?" Value="@((int?)s.SubDistrictCode)">
+                                        @(Lang.IsHindi ? s.SubDistrictNameHi : s.SubDistrictName)
+                                    </MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="4">
+                            <MudSelect T="int?" @bind-Value="_selectedVillageCode" Label="@Lang.Text("Village", "ग्राम")"
+                                       Variant="Variant.Outlined" ReadOnly="@Locked("village")" Required>
 
-                                    @foreach (var v in _villages)
-                                    {
-                                        <MudSelectItem T="int?" Value="@((int?)v.VillageCode)">
-                                            @v.VillageName
-                                        </MudSelectItem>
-                                    }
-                                </MudSelect>
-                            </MudItem>
-                            <MudItem xs="12" sm="12">
-                                <MudAlert Severity="Severity.Info" Dense Variant="Variant.Filled">
-                                    @Lang.Text("Enter village name in case of absence of house number/street and 0 in case of absence of ward number.", "मकान नंबर/ गली न होने की स्थिति मे ग्राम का नाम तथा वार्ड नंबर न होने की स्थिति मे 0 प्रविष्ट करें")
-                                </MudAlert>
-                            </MudItem>
-                            <MudItem xs="12" sm="4">
-                                <MudTextField T="string" @bind-Value="_houseNo"
-                                              Label="@Lang.Text("House No. / Lane", "मकान नंबर / गली")"
-                                              MaxLength="50" Variant="Variant.Outlined" Validation="@V.HouseNo" ReadOnly="@Locked("houseNo")"
-                                              HelperText="@Lang.Text("Enter 0 in case of absence of house number/street.","मकान नंबर/ गली न होने की स्थिति मे 0 प्रविष्ट करें।")"
-                                              Required />
-                            </MudItem>
+                                @foreach (var v in _villages)
+                                {
+                                    <MudSelectItem T="int?" Value="@((int?)v.VillageCode)">
+                                        @v.VillageName
+                                    </MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="12">
+                            <MudAlert Severity="Severity.Info" Dense Variant="Variant.Filled">
+                                @Lang.Text("Enter village name in case of absence of house number/street and 0 in case of absence of ward number.", "मकान नंबर/ गली न होने की स्थिति मे ग्राम का नाम तथा वार्ड नंबर न होने की स्थिति मे 0 प्रविष्ट करें")
+                            </MudAlert>
+                        </MudItem>
+                        <MudItem xs="12" sm="4">
+                            <MudTextField T="string" @bind-Value="_houseNo"
+                                          Label="@Lang.Text("House No. / Lane", "मकान नंबर / गली")" MaxLength="50"
+                                          Variant="Variant.Outlined" Validation="@V.HouseNo" ReadOnly="@Locked("houseNo")"
+                                          HelperText="@Lang.Text("Enter 0 in case of absence of house number/street.","मकान नंबर/ गली न होने की स्थिति मे 0 प्रविष्ट करें।")"
+                                          Required />
+                        </MudItem>
 
-                            <MudItem xs="12" sm="4">
-                                <MudTextField T="string" @bind-Value="_wardNo"
-                                              Label="@Lang.Text("Ward No.", "वार्ड संख्या")" MaxLength="5"
-                                              InputMode="InputMode.numeric" Variant="Variant.Outlined" Validation="@V.WardNo"
-                                              ReadOnly="@Locked("wardNo")"
-                                              HelperText="@Lang.Text("Enter 0 in case of absence of ward number.","वार्ड नंबर न होने की स्थिति मे 0 प्रविष्ट करें।")"
-                                              Required />
-                            </MudItem>
+                        <MudItem xs="12" sm="4">
+                            <MudTextField T="string" @bind-Value="_wardNo" Label="@Lang.Text("Ward No.", "वार्ड संख्या")"
+                                          MaxLength="5" InputMode="InputMode.numeric" Variant="Variant.Outlined"
+                                          Validation="@V.WardNo" ReadOnly="@Locked("wardNo")"
+                                          HelperText="@Lang.Text("Enter 0 in case of absence of ward number.","वार्ड नंबर न होने की स्थिति मे 0 प्रविष्ट करें।")"
+                                          Required />
+                        </MudItem>
 
-                            <MudItem xs="12" sm="4">
-                                <MudTextField T="string" @bind-Value="_address"
-                                              Label="@Lang.Text("Village / City", "गाँव / शहर")" MaxLength="15"
-                                              Variant="Variant.Outlined" Validation="@V.Address" ReadOnly="@Locked("address")"
-                                              Required />
-                            </MudItem>
-                            <MudItem xs="12" sm="4">
-                                <MudTextField T="string" @bind-Value="_pinCode" Label="@Lang.Text("Pincode", "पिनकोड")"
-                                              MaxLength="6" Variant="Variant.Outlined" Validation="@V.Pincode"
-                                              ReadOnly="@Locked("pinCode")" Required />
-                            </MudItem>
+                        <MudItem xs="12" sm="4">
+                            <MudTextField T="string" @bind-Value="_address"
+                                          Label="@Lang.Text("Village / City", "गाँव / शहर")" MaxLength="15" Variant="Variant.Outlined"
+                                          Validation="@V.Address" ReadOnly="@Locked("address")" Required />
+                        </MudItem>
+                        <MudItem xs="12" sm="4">
+                            <MudTextField T="string" @bind-Value="_pinCode" Label="@Lang.Text("Pincode", "पिनकोड")"
+                                          MaxLength="6" Variant="Variant.Outlined" Validation="@V.Pincode"
+                                          ReadOnly="@Locked("pinCode")" Required />
+                        </MudItem>
 
-                            <MudItem xs="12" sm="4">
-                                <MudTextField T="string" @bind-Value="_primaryMobile" Immediate
-                                              Label="@Lang.Text("Primary Mobile Number", "मोबाइल नंबर")"
-                                              Variant="Variant.Outlined" InputType="InputType.Telephone" MaxLength="10" Required
-                                              Validation="@V.PrimaryMobile" ReadOnly="@Locked("mobile")" />
-                            </MudItem>
-                            <MudItem xs="12" sm="4">
-                                <MudTextField T="string" @bind-Value="_secondaryMobile" Immediate
-                                              Label="@Lang.Text("Alternate Mobile Number", "अन्य मोबाइल नंबर")"
-                                              Variant="Variant.Outlined" InputType="InputType.Telephone" MaxLength="10"
-                                              Validation="@V.SecondaryMobile(()=> _primaryMobile)" />
-                            </MudItem>
-                        </MudGrid>
-                        <MudChip T="string" Color="Color.Primary">
+                        <MudItem xs="12" sm="4">
+                            <MudTextField T="string" @bind-Value="_primaryMobile" Immediate
+                                          Label="@Lang.Text("Primary Mobile Number", "मोबाइल नंबर")" Variant="Variant.Outlined"
+                                          InputType="InputType.Telephone" MaxLength="10" Required Validation="@V.PrimaryMobile"
+                                          ReadOnly="@Locked("mobile")" />
+                        </MudItem>
+                        <MudItem xs="12" sm="4">
+                            <MudTextField T="string" @bind-Value="_secondaryMobile" Immediate
+                                          Label="@Lang.Text("Alternate Mobile Number", "अन्य मोबाइल नंबर")" Variant="Variant.Outlined"
+                                          InputType="InputType.Telephone" MaxLength="10"
+                                          Validation="@V.SecondaryMobile(()=> _primaryMobile)" ReadOnly="@Locked("mobile2")" />
+                        </MudItem>
+                    </MudGrid>
+                    <MudStack AlignItems="AlignItems.Start">
+                        <MudChip T="string" Color="Color.Primary" Label="true" Icon="@Icons.Material.Filled.AccountBalance">
                             @Lang.Text("Bank Details", "बैंक का विवरण")
                         </MudChip>
-                        <MudGrid Spacing="3">
-                            <MudItem xs="12" sm="6">
+                    </MudStack>
+                    <MudGrid Spacing="3">
+                        <MudItem xs="12" sm="6">
 
-                                <MudRadioGroup T="string" Value="_bankState" ValueChanged="OnBankStateChanged"
-                                               ReadOnly="@Locked("bankState")">
-                                    <MudRadio T="string" Value="@("22")" Color="Color.Primary">
-                                        @Lang.Text("Chhattisgarh", "छत्तीसगढ़")
-                                    </MudRadio>
+                            <MudRadioGroup T="string" Value="_bankState" ValueChanged="OnBankStateChanged"
+                                           ReadOnly="@Locked("bankState")">
+                                <MudRadio T="string" Value="@("22")" Color="Color.Primary">
+                                    @Lang.Text("Chhattisgarh", "छत्तीसगढ़")
+                                </MudRadio>
 
-                                    <MudRadio T="string" Value="@("2")" Color="Color.Primary">
-                                        @Lang.Text("Other State", "अन्य राज्य")
-                                    </MudRadio>
+                                <MudRadio T="string" Value="@("2")" Color="Color.Primary">
+                                    @Lang.Text("Other State", "अन्य राज्य")
+                                </MudRadio>
 
-                                </MudRadioGroup>
-                            </MudItem>
-                            <MudFlexBreak />
-                            @if (_isStateClicked)
+                            </MudRadioGroup>
+                        </MudItem>
+                        <MudFlexBreak />
+                        @if (_isStateClicked)
+                        {
+                            @if (!_isOtherStateClicked)
                             {
-                                @if (!_isOtherStateClicked)
-                                {
-                                    <MudItem xs="12" sm="4">
-                                        <MudSelect T="int?" Value="_selectedBankDistrictCensus" ValueChanged="OnBankDistrictChanged"
-                                                   Label="@Lang.Text("Bank District", "बैंक जिला")" Variant="Variant.Outlined" Required
-                                                   ReadOnly="@Locked("bankDistrict")">
-
-                                            @foreach (var bd in _bankDistricts)
-                                            {
-                                                <MudSelectItem T="int?" Value="@((int?)bd.DistrictCensus)">
-                                                    @(Lang.IsHindi ? bd.DistrictNameHindi : bd.DistrictName)
-                                                </MudSelectItem>
-                                            }
-                                        </MudSelect>
-                                    </MudItem>
-                                }
                                 <MudItem xs="12" sm="4">
-                                    <MudSelect T="int?" Value="_selectedBank" ValueChanged="OnBankChanged"
-                                               Label="@Lang.Text("Bank", "बैंक")" Variant="Variant.Outlined" Required
-                                               ReadOnly="@Locked("bank")">
+                                    <MudSelect T="int?" Value="_selectedBankDistrictCensus" ValueChanged="OnBankDistrictChanged"
+                                               Label="@Lang.Text("Bank District", "बैंक जिला")" Variant="Variant.Outlined" Required
+                                               ReadOnly="@Locked("bankDistrict")">
 
-                                        @foreach (var b in _banks)
+                                        @foreach (var bd in _bankDistricts)
                                         {
-                                            <MudSelectItem T="int?" Value="@((int?)b.BankCode)">
-                                                @b.BankName
+                                            <MudSelectItem T="int?" Value="@((int?)bd.DistrictCensus)">
+                                                @(Lang.IsHindi ? bd.DistrictNameHindi : bd.DistrictName)
                                             </MudSelectItem>
                                         }
                                     </MudSelect>
                                 </MudItem>
-                                @if (!_isOtherStateClicked)
-                                {
-                                    <MudItem xs="12" sm="4">
-                                        <MudSelect T="int?" Value="_selectedBankBranch" ValueChanged="OnBankBranchChanged"
-                                                   Label="@Lang.Text("Bank Branch", "बैंक ब्रांच")" Variant="Variant.Outlined" Required
-                                                   ReadOnly="@Locked("bankBranch")">
+                            }
+                            <MudItem xs="12" sm="4">
+                                <MudSelect T="int?" Value="_selectedBank" ValueChanged="OnBankChanged"
+                                           Label="@Lang.Text("Bank", "बैंक")" Variant="Variant.Outlined" Required
+                                           ReadOnly="@Locked("bank")">
 
-                                            @foreach (var bb in _banksBranches)
-                                            {
-                                                <MudSelectItem T="int?" Value="@((int?)bb.BranchCode)">
-                                                    @bb.BranchName
-                                                </MudSelectItem>
-                                            }
-                                        </MudSelect>
-                                    </MudItem>
-                                }
+                                    @foreach (var b in _banks)
+                                    {
+                                        <MudSelectItem T="int?" Value="@((int?)b.BankCode)">
+                                            @b.BankName
+                                        </MudSelectItem>
+                                    }
+                                </MudSelect>
+                            </MudItem>
+                            @if (!_isOtherStateClicked)
+                            {
                                 <MudItem xs="12" sm="4">
-                                    <MudTextField T="string" @bind-Value="_ifscCode" Immediate
-                                                  Label="@Lang.Text("IFSC Code", "आईएफएससी कोड")" Variant="Variant.Outlined" Required
-                                                  ReadOnly="@Locked("ifscCode")" />
-                                </MudItem>
-                                <MudItem xs="12" sm="4">
-                                    <MudTextField T="string" @bind-Value="_accountNo" Immediate
-                                                  Label="@Lang.Text("Account Number", "खाता क्रमांक")" MaxLength="17"
-                                                  InputMode="InputMode.numeric" Variant="Variant.Outlined" Validation="@V.AccountNo" Required
-                                                  ReadOnly="@Locked("accountNo")" TextChanged="OnAccountNoChanged" />
-                                </MudItem>
+                                    <MudSelect T="int?" Value="_selectedBankBranch" ValueChanged="OnBankBranchChanged"
+                                               Label="@Lang.Text("Bank Branch", "बैंक ब्रांच")" Variant="Variant.Outlined" Required
+                                               ReadOnly="@Locked("bankBranch")">
 
-                                <MudItem xs="12" sm="4">
-                                    <MudTextField T="string" @ref="_confirmAccountField" @bind-Value="_confirmAccountNo" Immediate
-                                                  Label="@Lang.Text("Confirm Account Number", "खाता क्रमांक की पुष्टि करें")"
-                                                  MaxLength="17" InputMode="InputMode.numeric" Variant="Variant.Outlined"
-                                                  Validation="@V.ConfirmAccountNo(() => _accountNo)"
-                                                  ReadOnly="@Locked("confirmAccountField")" Required onpaste="return false"
-                                                  oncopy="return false" />
+                                        @foreach (var bb in _banksBranches)
+                                        {
+                                            <MudSelectItem T="int?" Value="@((int?)bb.BranchCode)">
+                                                @bb.BranchName
+                                            </MudSelectItem>
+                                        }
+                                    </MudSelect>
                                 </MudItem>
                             }
-                        </MudGrid>
+                            <MudItem xs="12" sm="4">
+                                <MudTextField T="string" @bind-Value="_ifscCode" Immediate
+                                              Label="@Lang.Text("IFSC Code", "आईएफएससी कोड")" Variant="Variant.Outlined" Required
+                                              ReadOnly="@Locked("ifscCode")" />
+                            </MudItem>
+                            <MudItem xs="12" sm="4">
+                                <MudTextField T="string" @bind-Value="_accountNo" Immediate
+                                              Label="@Lang.Text("Account Number", "खाता क्रमांक")" MaxLength="17"
+                                              InputMode="InputMode.numeric" Variant="Variant.Outlined" Validation="@V.AccountNo" Required
+                                              ReadOnly="@Locked("accountNo")" TextChanged="OnAccountNoChanged" />
+                            </MudItem>
+
+                            <MudItem xs="12" sm="4">
+                                <MudTextField T="string" @ref="_confirmAccountField" @bind-Value="_confirmAccountNo" Immediate
+                                              Label="@Lang.Text("Confirm Account Number", "खाता क्रमांक की पुष्टि करें")" MaxLength="17"
+                                              InputMode="InputMode.numeric" Variant="Variant.Outlined"
+                                              Validation="@V.ConfirmAccountNo(() => _accountNo)" ReadOnly="@Locked("confirmAccountField")"
+                                              Required onpaste="return false" oncopy="return false" />
+                            </MudItem>
+                        }
+                    </MudGrid>
                         
-                        <MudDivider Class="mt-4 mb-2">
-                            <MudIcon Icon="@(_formLocked ? Icons.Material.Filled.Lock : Icons.Material.Filled.LockOpen)"
-                                     Color="Color.Primary" />
-                        </MudDivider>
-                    }
-                </fieldset>
+                    <MudDivider Class="mt-4 mb-2" />
+                }
             </MudForm>
         </MudStep>
         <MudStep Title="@Lang.Text("Land Details", "भूमि विवरण")">
             <MudForm @ref="_landForm">
-                
+                <MudStack AlignItems="AlignItems.Start">
+                    <MudChip T="string" Color="Color.Primary" Label="true" Icon="@Icons.Material.Filled.Grass">
+                        @Lang.Text("Verification from Bhuiyan", "भुइयाँ से सत्यापन")
+                    </MudChip>
+                </MudStack>
+                <MudGrid Spacing="3">
+                    <MudItem xs="12" sm="4">
+                        <MudSelect T="int?" Value="_selectedBhuiyanDistrictCensus"
+                                   Label="@Lang.Text("District", "जिला")" Variant="Variant.Outlined" Disabled="true">
+
+                            @foreach (var d in _districts.Where(d =>
+                                d.DistrictCensus == _selectedBhuiyanDistrictCensus))
+                            {
+                                <MudSelectItem T="int?" Value="@((int?)d.DistrictCensus)">
+                                    @(Lang.IsHindi ? d.DistrictNameHindi : d.DistrictName)
+                                </MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" sm="4">
+                        <MudSelect T="int?" Value="_selectedBhuiyanSubDistrictCode"
+                                   Label="@Lang.Text("Block", "विकासखण्ड")" Variant="Variant.Outlined"
+                                   ValueChanged="OnBhuiyanSubDistrictChanged" Required>
+
+                            @foreach (var s in _subBhuiyanDistricts)
+                            {
+                                <MudSelectItem T="int?" Value="@((int?)s.SubDistrictCode)">
+                                    @(Lang.IsHindi ? s.SubDistrictNameHi : s.SubDistrictName)
+                                </MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" sm="4">
+                        <MudSelect T="int?" @bind-Value="_selectedBhuiyanLandVillageCode"
+                                   Label="@Lang.Text("Land Village", "भूमि ग्राम")" Variant="Variant.Outlined" Required>
+
+                            @foreach (var v in _bhuiyanVillages)
+                            {
+                                <MudSelectItem T="int?" Value="@((int?)v.VillageCode)">
+                                    @v.VillageName
+                                </MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" sm="4">
+                        <MudTextField T="string" @bind-Value="_khasraNo" Required MaxLength="20" Immediate
+                                      Label="@Lang.Text("Khasra No.", "खसरा नं.")" Variant="Variant.Outlined"
+                                      Validation="@V.Khasra" />
+                    </MudItem>
+                    <MudItem xs="12" sm="4" Class="d-flex align-center">
+                        <MudButton Variant="Variant.Filled" Color="Color.Success" Disabled="_isVerifying"
+                                   OnClick="VerifyKhasraAsync">
+                            @Lang.Text("Verify from Bhuiyan", "भुइयां से सत्यापित करें")
+                        </MudButton>
+                    </MudItem>
+                </MudGrid>
             </MudForm>
             
         </MudStep>
@@ -384,13 +440,11 @@
 
     // 2. Stepper and form state
     private int _activeStepIndex;
-    private bool _formLocked;
 
     // 3. Aadhaar state
     private bool _isAadharClicked;
     private string CleanAadhaar => _aadhaarNo?.Replace(" ", "") ?? string.Empty;
-    private bool IsAadhaarValid => CleanAadhaar.Length == 12 && CleanAadhaar[0] is >= '2' and <= '9' &&
-    Verhoeff.IsValid(CleanAadhaar);
+    private bool IsAadhaarValid => CleanAadhaar.Length == 12 && Verhoeff.IsValid(CleanAadhaar);
     private string? _aadhaarNo;
     private readonly HashSet<string> _locked = [];
 
@@ -444,6 +498,15 @@
     private string? _accountNo;
     private string? _confirmAccountNo;
 
+    // Bhuiyan Information
+
+    private int? _selectedBhuiyanDistrictCensus;
+    private int? _selectedBhuiyanSubDistrictCode;
+    private int? _selectedBhuiyanLandVillageCode;
+    private string? _khasraNo;
+    private bool _isVerifying;
+    private string KhasraForApi => (_khasraNo ?? "").Trim().Replace('-', '/');
+
     // 8. Collections
     private List<UfpFarmerDetailsByAadhaarDto> _ufpFarmerDetailsByAadhaar = [];
     private List<FinancialYearDto> _finyears = [];
@@ -457,6 +520,10 @@
     private List<DistrictsDto> _bankDistricts = [];
     private List<BankDto> _banks = [];
     private List<BankBranchDto> _banksBranches = [];
+
+    private List<DistrictsDto> _bhuiyanDistricts = [];
+    private List<SubDistrictsDto> _subBhuiyanDistricts = [];
+    private List<VillagesDto> _bhuiyanVillages = [];
 
     // 9. Validators
     private FormValidators V = default!;
@@ -485,7 +552,7 @@
 
         if (result.IsSuccess)
         {
-            _districts = result.Data!;
+            _districts = result.Data! ?? [];
 
         }
         else
@@ -501,7 +568,7 @@
         var result = await CategoriesApiService.GetCategoriesAsync();
 
         if (result.IsSuccess && result.Data is not null)
-            _categories = result.Data;
+            _categories = result.Data ?? [];
         else
             Snackbar.Add(Lang.Text("Failed to load categories.", "वर्ग' लोड करने में विफल।"), Severity.Warning);
 
@@ -526,6 +593,8 @@
             if (args.StepIndex == 0)
             {
                 await ValidatePersonalInformationAsync(args);
+                if (!args.Cancel)
+                    await LoadLandLocationAsync();
             }
             else
             {
@@ -599,9 +668,7 @@
                 yesText: Lang.Text("Yes", "हाँ"), noText: Lang.Text("No", "नहीं"));
             if (ok == true)
             {
-                LockPersonalDetailsFields();
-                LockAddressDetailsFields();
-                LockBankDetailsFields();
+                LockFilledFields();
             }
             else
             {
@@ -631,7 +698,7 @@
         {
             var aadhaar = long.Parse(CleanAadhaar);
             var result = await UfpApiService.GetFarmerDataByAadhaarAsync(aadhaar.ToString());
-            _ufpFarmerDetailsByAadhaar = result.Data!.ToList();
+            _ufpFarmerDetailsByAadhaar = result.Data!.ToList() ?? [];
 
             if (result.Data is { Count: > 0 } rows)
             {
@@ -737,76 +804,91 @@
             _address = a.Address;
             _pinCode = a.Pincode is "NA" ? null : a.Pincode;
             // bank restore: same block as before (OnBankStateChanged → district → bank → branch → account no).
-            _formLocked = true;
-            LockPersonalDetailsFields();
-            LockAddressDetailsFields();
-            LockBankDetailsFields();
         }
         else
         {
-            LockPersonalDetailsFields();
+            ResetAddressAndBankFields();
         }
-    }
 
-    private void LockPersonalDetailsFields()
+        LockFilledFields();
+        
+    }
+    private void LockFilledFields()
     {
         _locked.Clear();
 
-        void Add(string key, string? value)
+        void Add<T>(string key, T? value)
         {
-            if (!string.IsNullOrWhiteSpace(value)) _locked.Add(key);
+            if (value is not null &&
+                !string.IsNullOrWhiteSpace(value.ToString()))
+                _locked.Add(key);
         }
 
+        // Personal details
         Add("nameEng", _farmerNameEng);
-        if (ContainsDevanagari(_farmerNameHi)) _locked.Add("nameHi");
+        if (ContainsDevanagari(_farmerNameHi)) Add("nameHi", _farmerNameHi);
         Add("relation", _relation);
         Add("fatherName", _fatherName);
         Add("gender", _gender);
         Add("membership", _membershipNo);
         Add("mobile", _primaryMobile);
-        
-        if (_dob is not null) _locked.Add("dob");
-        if (_selectedCategory is not null) _locked.Add("category");
-        if (_selectedSubCategory is not null) _locked.Add("subcategory");
-    }
+        Add("mobile2", _secondaryMobile);
+        Add("dob", _dob);
+        Add("category", _selectedCategory);
+        Add("subcategory", _selectedSubCategory);
 
-    private void LockAddressDetailsFields()
-    {
-        _locked.Clear();
 
-        void Add(string key, string? value)
-        {
-            if (!string.IsNullOrWhiteSpace(value)) _locked.Add(key);
-        }
-        
+        // Address details
+        Add("district", _selectedDistrictCensus);
+        Add("subDistrict", _selectedSubDistrictCode);
+        Add("village", _selectedVillageCode);
         Add("houseNo", _houseNo);
         Add("wardNo", _wardNo);
-        Add("village", _selectedVillageCode?.ToString());
         Add("address", _address);
         Add("pinCode", _pinCode);
 
-    }
-
-    private void LockBankDetailsFields()
-    {
-        _locked.Clear();
-
-        void Add(string key, string? value)
-        {
-            if (!string.IsNullOrWhiteSpace(value)) _locked.Add(key);
-        }
-        
+        // Bank details
         Add("bankState", _bankState);
-        Add("bankDistrict", _selectedBankDistrictCensus?.ToString());
-        Add("bank", _selectedBank?.ToString());
-        Add("bankBranch", _selectedBankBranch?.ToString());
-        Add("ifscCode", _ifscCode);
+        Add("bankDistrict", _selectedBankDistrictCensus);
+        Add("bank", _selectedBank);
+        Add("bankBranch", _selectedBankBranch);
         Add("accountNo", _accountNo);
+        Add("ifscCode", _ifscCode);
         Add("confirmAccountField", _confirmAccountNo);
     }
 
     private static bool ContainsDevanagari(string? s) =>
      !string.IsNullOrWhiteSpace(s) && s.Any(c => c is >= '\u0900' and <= '\u097F');
+
+    private void ResetAddressAndBankFields()
+    {
+        // Address
+        _fdId = null;
+        _fsId = null;
+        _selectedDistrictCensus = null;
+        _selectedSubDistrictCode = null;
+        _selectedVillageCode = null;
+        _subdistricts = [];
+        _villages = [];
+        _houseNo = null;
+        _wardNo = null;
+        _address = null;
+        _pinCode = null;
+
+        // Bank
+        _bankState = null;
+        _isStateClicked = false;
+        _isOtherStateClicked = false;
+        _selectedBankDistrictCensus = null;
+        _selectedBank = null;
+        _selectedBankBranch = null;
+        _bankDistricts = [];
+        _banks = [];
+        _banksBranches = [];
+        _ifscCode = null;
+        _accountNo = null;
+        _confirmAccountNo = null;
+    }
 
     private void ResetFarmerFields()
     {
@@ -841,7 +923,6 @@
         _accountNo = null;
         _confirmAccountNo = null;
 
-        _formLocked = false;
         _locked.Clear();
 
     }
@@ -861,7 +942,7 @@
 
         if (result.IsSuccess && result.Data is not null)
         {
-            _subcategories = result.Data;
+            _subcategories = result.Data ?? [];
         }
     }
 
@@ -883,7 +964,7 @@
         {
             var result = await SubDistrictsApiService.GetSubDistrictsAsync(districtId.Value);
             if (result.IsSuccess && result.Data is not null)
-                _subdistricts = result.Data;
+                _subdistricts = result.Data ?? [];
         }
         catch
         {
@@ -905,7 +986,7 @@
         {
             var result = await VillagesApiService.GetVillagesAsync(_selectedSubDistrictCode!.Value);
             if (result.IsSuccess && result.Data is not null)
-                _villages = result.Data;
+                _villages = result.Data ?? [];
         }
         catch
         {
@@ -949,7 +1030,7 @@
 
         if (result.IsSuccess)
         {
-            _bankDistricts = result.Data!;
+            _bankDistricts = result.Data! ?? [];
         }
         else
         {
@@ -983,7 +1064,7 @@
 
         if (result.IsSuccess)
         {
-            _banks = result.Data!;
+            _banks = result.Data! ?? [];
         }
         
         else
@@ -1016,9 +1097,9 @@
             _selectedBankDistrictCensus.Value, bankCode.Value);
 
             if (result.IsSuccess && result.Data is not null)
-                _banksBranches = result.Data;
+                _banksBranches = result.Data ?? [];
         }
-        else if (_bankState == "2")
+        else if (_bankState == "2" || _selectedBankBranch is not null)
         {
             //var result = await BankApiService.GetBankBranchesFromStateByBankCodeAsync(bankCode.Value);
 
@@ -1053,4 +1134,194 @@
             await _confirmAccountField.ValidateAsync();
         }
     }
+
+    private async Task LoadLandLocationAsync()
+    {
+        _selectedBhuiyanDistrictCensus = _selectedDistrictCensus;
+
+        _selectedBhuiyanSubDistrictCode = null;
+        _selectedBhuiyanLandVillageCode = null;
+
+        _subBhuiyanDistricts = [];
+        _bhuiyanVillages = [];
+
+        if (_selectedBhuiyanDistrictCensus is not int districtCode)
+            return;
+
+        var result = await SubDistrictsApiService.GetSubDistrictsAsync(districtCode);
+
+        if (result.IsSuccess && result.Data is not null)
+            _subBhuiyanDistricts = result.Data;
+    }
+
+    private async Task OnBhuiyanSubDistrictChanged(int? subDistrictCode)
+    {
+        _selectedBhuiyanSubDistrictCode = subDistrictCode;
+
+        _selectedBhuiyanLandVillageCode = null;
+        _bhuiyanVillages = [];
+
+        if (subDistrictCode is null)
+            return;
+
+        var result = await VillagesApiService.GetVillagesAsync(subDistrictCode.Value);
+
+        if (result.IsSuccess && result.Data is not null)
+            _bhuiyanVillages = result.Data;
+    }
+
+    private async Task VerifyKhasraAsync()
+    {
+
+        if (_landForm is not null)
+        {
+            await _landForm.ValidateAsync();
+            if (!_landForm.IsValid) return;
+        }
+
+        if (_selectedBhuiyanLandVillageCode is not int villageCode || string.IsNullOrWhiteSpace(_khasraNo))
+        {
+            Snackbar.Add(Lang.Text("Please enter village and khasra no.", "कृपया ग्राम एवं खसरा न. दर्ज करें।"), Severity.Error);
+            return;
+        }
+
+        if (_isVerifying) return;
+        _isVerifying = true;
+
+        try
+        {
+            var usage = await KhasraUsageApiService.GetKhasraUsageForNewRegistrationAsync(villageCode,
+KhasraForApi, _finyears.FirstOrDefault()!.Id);
+            if (!usage.IsSuccess)
+            {
+                Snackbar.Add(usage.Error ?? Lang.Text("Khasra check failed.", "खसरा जाँच विफल।"), Severity.Error);
+                return;
+            }
+
+            if (usage.Data is { Count: > 0 } taken)
+            {
+                await DialogService.ShowMessageBoxAsync(
+                Lang.Text("Khasra already saved", "खसरा पहले से सुरक्षित"),
+                Lang.Text($"This khasra is already saved for {taken[0].Fname} (UF ID {taken[0].UfId}). Please choose another khasra or village.",
+                $"यह खसरा पूर्व में {taken[0].Fname} जिनका UF ID {taken[0].UfId} पर सुरक्षित हो गया है। कृपया कोई अन्य खसरा नम्बर, ग्राम चयन करें।"));
+                _khasraNo = null;
+                return;
+            }
+
+            // Angular sent '/' as '-'
+            var result = await SoilDetailsApiService.GetSoilDetailsAsync(villageCode.ToString(), KhasraForApi);
+          
+            if (!result.IsSuccess)
+            {
+                Snackbar.Add(Lang.Text("Problem on the Bhuiyan server, please try later.",
+                "भुइया के सर्वर में समस्या है कृपया कुछ समय पश्चात प्रयास करें।"), Severity.Error);
+                return;
+            }
+
+            // Angular showed only rows with area > 0
+            var raw = result.Data ?? [];
+            var records = raw
+                .Select(ToLandRecord)
+                .Where(r => r.FarmSize > 0)
+                .ToList();
+
+            if (records.Count == 0)
+            {
+                Snackbar.Add(Lang.Text($"Khasra {_khasraNo} does not exist under the selected village.",
+                $"दर्ज किये ग्राम के अंतर्गत खसरा न. {_khasraNo} मौजूद नहीं है।"), Severity.Error);
+                _khasraNo = null;
+                return;
+            }
+
+            var dialog = await DialogService.ShowAsync<KhasraRecordDialog>(
+            Lang.Text("Land record", "भू-अभिलेख"),
+            new DialogParameters
+            {
+                ["Records"] = records,
+                ["FarmerName"] = _farmerNameEng ?? ""
+            },
+            new DialogOptions
+            {
+                BackdropClick = false,
+                CloseOnEscapeKey = false,
+                MaxWidth = MaxWidth.ExtraLarge,
+                FullWidth = true
+            });
+
+            var dialogResult = await dialog.Result;
+            if (dialogResult is { Canceled: false })
+                await SaveLandRecordsAsync(villageCode, records, raw); // step C
+        }
+        finally
+        {
+            _isVerifying = false;
+        }
+    }
+
+    private static BhuiyanLandRecordDto ToLandRecord(SoilDetailsDto s) => new()
+    {
+        Status = s.Status,
+        OwnerName = s.OwnerName,
+        FatherName = s.FatherName,
+        MobileNo = s.MobileNo,
+        Address = s.Address,
+        VillageName = s.VillageName,
+        KhasraNo = s.Khasra_No,
+        FarmSize = decimal.TryParse(s.FarmSize, NumberStyles.Any, CultureInfo.InvariantCulture, out var size) ? size : 0,
+        OwnerType = s.OwnerType,
+        JodtDetails = s.jodtDetails,
+        PatwariHalka = s.PatwariHalka,
+        BhuiyanLastUpdatedOn = DateTime.TryParse(s.LastUpdatedOn, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)
+? d : null,
+        IsValid = s.isValid
+    };
+
+    private async Task SaveLandRecordsAsync(int villageCode, List<BhuiyanLandRecordDto> records, List<SoilDetailsDto> raw)
+    {
+        @* if (_hfId is not > 0 || _ufId is null || _fdId is not > 0 || _selectedFinancialYear is null)
+        {
+            Snackbar.Add(
+                Lang.Text("Farmer details or address details are missing.",
+                          "कृषक अथवा पते की जानकारी उपलब्ध नहीं है।"),
+                Severity.Warning);
+            return;
+        }
+
+        var confirmed = await DialogService.ShowMessageBoxAsync(
+        Lang.Text("Confirm", "पुष्टि करें"),
+        Lang.Text("Save the land details after verifying with the land record? Changes are not possible after saving.",
+        "क्या आप भू-अभिलेख से सत्यापित करने पश्चात् भूमि का विवरण सुरक्षित करना चाहते हैं? नोट: सुरक्षित होने के पश्चात् सुधार संभव नहीं है।"),
+        yesText: Lang.Text("Yes", "हाँ"), noText: Lang.Text("Cancel", "रद्द करें"));
+        if (confirmed != true) return;
+
+        var request = new SaveLandRecordsRequest
+        {
+            HfId = _hfId.Value,
+            UfId = _ufId.Value,
+            FdId = _fdId!.Value,
+            FinancialYear = _selectedFinancialYear.Value,
+            VillageCode = villageCode,
+            SearchedKhasraNo = KhasraForApi,
+            Records = records,
+            ApiRecords = raw
+        };
+
+        var result = await BacklogRegistrationApiService.SaveLandRecordsAsync(request);
+      
+
+        if (!result.IsSuccess)
+        {
+            Snackbar.Add(result.Error ?? Lang.Text("Problem saving the khasra details, please try again later.",
+            "खसरा विवरण सहेजने में समस्या है, कृपया कुछ समय बाद पुनः प्रयास करें।"), Severity.Error);
+            return;
+        }
+
+        Snackbar.Add(Lang.Text("The farmer's land details were saved successfully.",
+        "कृषक का भूमि का विवरण सफलतापूर्वक सुरक्षित कर दिया गया है।"), Severity.Success);
+
+        _khasraNo = null;
+        await _landForm!.ResetValidationAsync();
+        await LoadLandHoldingAsync(); // refresh the table *@
+    }
+    
 }

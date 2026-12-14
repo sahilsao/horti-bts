@@ -1,7 +1,7 @@
-using HortiBts.Api.Repositories.Registration.BacklogRegistration;
+using HortiBts.Api.Repositories.Farmers;
 using Microsoft.AspNetCore.Mvc;
 
-namespace HortiBts.Api.Controllers.Registration.BacklogRegistration
+namespace HortiBts.Api.Controllers.Farmers
 {
     [Route("api/farmers-land-details-by-hfid")]
     [ApiController]

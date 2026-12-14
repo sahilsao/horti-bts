@@ -1,7 +1,7 @@
 using HortiBts.Shared.Common;
-using HortiBts.Shared.Dtos.Registration.BacklogRegistration;
+using HortiBts.Shared.Dtos.Farmers;
 
-namespace HortiBts.Client.Services.Registration.BacklogRegistration;
+namespace HortiBts.Client.Services.Farmers;
 
 public class FarmerLandDetailsByHfidApiService(HttpClient http)
 {

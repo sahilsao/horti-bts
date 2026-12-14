@@ -1,4 +1,4 @@
-namespace HortiBts.Shared.Dtos.Registration.BacklogRegistration;
+namespace HortiBts.Shared.Dtos.Farmers;
 
 public class FarmerLandDetailsByHFIDDto
 {
