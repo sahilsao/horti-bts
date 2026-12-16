@@ -422,7 +422,40 @@
                     </MudItem>
                 </MudGrid>
             </MudForm>
-            
+            <MudTable T="BhuiyanLandRecordDto" Items="_landHoldings" Dense Hover Bordered Outlined Elevation="0"
+                      Class="mt-4">
+                <HeaderContent>
+                    <MudTh>@Lang.Text("No.", "क्र.")</MudTh>
+                    <MudTh>@Lang.Text("Village", "ग्राम")</MudTh>
+                    <MudTh>@Lang.Text("Khasra", "खसरा न.")</MudTh>
+                    <MudTh>@Lang.Text("Area (ha)", "रकबा (हेक्ट.)")</MudTh>
+                    <MudTh>@Lang.Text("Area (acre)", "रकबा (एकड़)")</MudTh>
+                    <MudTh></MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd>@(_landHoldings.IndexOf(context) + 1)</MudTd>
+                    <MudTd>@context.VillageName</MudTd>
+                    <MudTd>@context.KhasraNo</MudTd>
+                    <MudTd>@context.FarmSize.ToString("0.###")</MudTd>
+                    <MudTd>@((context.FarmSize * 2.471m).ToString("0.###"))</MudTd>
+                    <MudTd>
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
+                                       OnClick="@(() => RemoveLandHolding(context))" />
+                    </MudTd>
+                </RowTemplate>
+                <NoRecordsContent>
+                    <MudText Color="Color.Error">@Lang.Text("No data entered.", "डाटा इन्द्राज नहीं हैं।")</MudText>
+                </NoRecordsContent>
+                <FooterContent>
+                    @if (IsLandHoldingAvail)
+                    {
+                        <MudTd colspan="3"><b>@Lang.Text("Total area", "कुल रकबा")</b></MudTd>
+                        <MudTd><b>@_landHoldings.Sum(x => x.FarmSize).ToString("0.###")</b></MudTd>
+                        <MudTd><b>@((_landHoldings.Sum(x => x.FarmSize) * 2.471m).ToString("0.###"))</b></MudTd>
+                        <MudTd></MudTd>
+                    }
+                </FooterContent>
+            </MudTable>
         </MudStep>
         <MudStep Title="@Lang.Text("Horticultural Details", "उद्यानिकी विवरण")">
             <MudForm @ref="_hortiForm">
@@ -525,6 +558,10 @@
     private List<SubDistrictsDto> _subBhuiyanDistricts = [];
     private List<VillagesDto> _bhuiyanVillages = [];
 
+    private readonly List<BhuiyanLandRecordDto> _landHoldings = []; // shown in the table, sent at final submit
+    private readonly List<SoilDetailsDto> _landApiRaw = []; // full Bhuiyan rows for the audit table
+    private bool IsLandHoldingAvail => _landHoldings.Count > 0;
+
     // 9. Validators
     private FormValidators V = default!;
 
@@ -595,7 +632,7 @@
                 await ValidatePersonalInformationAsync(args);
                 if (!args.Cancel)
                     await LoadLandLocationAsync();
-            }
+            }           
             else
             {
                 args.Cancel = true;
@@ -1190,6 +1227,11 @@
 
         try
         {
+            if (_finyears.Count == 0)
+            {
+                Snackbar.Add(Lang.Text("financial years not found.", "वित्त वर्ष प्राप्त नहीं हुआ"), Severity.Error);
+                return;
+            }
             var usage = await KhasraUsageApiService.GetKhasraUsageForNewRegistrationAsync(villageCode,
 KhasraForApi, _finyears.FirstOrDefault()!.Id);
             if (!usage.IsSuccess)
@@ -1217,40 +1259,40 @@ KhasraForApi, _finyears.FirstOrDefault()!.Id);
                 "भुइया के सर्वर में समस्या है कृपया कुछ समय पश्चात प्रयास करें।"), Severity.Error);
                 return;
             }
-
-            // Angular showed only rows with area > 0
+            
             var raw = result.Data ?? [];
-            var records = raw
-                .Select(ToLandRecord)
-                .Where(r => r.FarmSize > 0)
-                .ToList();
+            var all = raw.Select(ToLandRecord).ToList();
 
-            if (records.Count == 0)
+            var eligible = all.Where(r => r.FarmSize > 0 && r.IsValid).ToList();
+            var ineligible = all.Where(r => !r.IsValid).ToList();
+
+            if (eligible.Count == 0 && ineligible.Count == 0)
             {
                 Snackbar.Add(Lang.Text($"Khasra {_khasraNo} does not exist under the selected village.",
-                $"दर्ज किये ग्राम के अंतर्गत खसरा न. {_khasraNo} मौजूद नहीं है।"), Severity.Error);
+                    $"दर्ज किये ग्राम के अंतर्गत खसरा न. {_khasraNo} मौजूद नहीं है।"), Severity.Error);
                 _khasraNo = null;
                 return;
             }
 
             var dialog = await DialogService.ShowAsync<KhasraRecordDialog>(
-            Lang.Text("Land record", "भू-अभिलेख"),
-            new DialogParameters
-            {
-                ["Records"] = records,
-                ["FarmerName"] = _farmerNameEng ?? ""
-            },
-            new DialogOptions
-            {
-                BackdropClick = false,
-                CloseOnEscapeKey = false,
-                MaxWidth = MaxWidth.ExtraLarge,
-                FullWidth = true
-            });
+                Lang.Text("Land record", "भू-अभिलेख"),
+                new DialogParameters
+                {
+                    ["Eligible"] = eligible,
+                    ["Ineligible"] = ineligible,
+                    ["FarmerName"] = _farmerNameEng ?? ""
+                },
+                new DialogOptions
+                {
+                    BackdropClick = false,
+                    CloseOnEscapeKey = false,
+                    MaxWidth = MaxWidth.ExtraLarge,
+                    FullWidth = true
+                });
 
             var dialogResult = await dialog.Result;
-            if (dialogResult is { Canceled: false })
-                await SaveLandRecordsAsync(villageCode, records, raw); // step C
+            if (dialogResult is { Canceled: false, Data: List<BhuiyanLandRecordDto> chosen })
+                await AddLandHoldingsAsync(villageCode, chosen, raw);
         }
         finally
         {
@@ -1271,57 +1313,52 @@ KhasraForApi, _finyears.FirstOrDefault()!.Id);
         OwnerType = s.OwnerType,
         JodtDetails = s.jodtDetails,
         PatwariHalka = s.PatwariHalka,
+        SinchitArea = s.SinchitArea,
+        ASinchitArea = s.ASinchitArea,
+        LoanBook = s.loanbook,
         BhuiyanLastUpdatedOn = DateTime.TryParse(s.LastUpdatedOn, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)
-? d : null,
+?
+d : null,
         IsValid = s.isValid
     };
-
-    private async Task SaveLandRecordsAsync(int villageCode, List<BhuiyanLandRecordDto> records, List<SoilDetailsDto> raw)
+    
+    private async Task AddLandHoldingsAsync(int villageCode, List<BhuiyanLandRecordDto> chosen, List<SoilDetailsDto> raw)
     {
-        @* if (_hfId is not > 0 || _ufId is null || _fdId is not > 0 || _selectedFinancialYear is null)
-        {
-            Snackbar.Add(
-                Lang.Text("Farmer details or address details are missing.",
-                          "कृषक अथवा पते की जानकारी उपलब्ध नहीं है।"),
-                Severity.Warning);
-            return;
-        }
-
         var confirmed = await DialogService.ShowMessageBoxAsync(
-        Lang.Text("Confirm", "पुष्टि करें"),
-        Lang.Text("Save the land details after verifying with the land record? Changes are not possible after saving.",
-        "क्या आप भू-अभिलेख से सत्यापित करने पश्चात् भूमि का विवरण सुरक्षित करना चाहते हैं? नोट: सुरक्षित होने के पश्चात् सुधार संभव नहीं है।"),
-        yesText: Lang.Text("Yes", "हाँ"), noText: Lang.Text("Cancel", "रद्द करें"));
+            Lang.Text("Confirm", "पुष्टि करें"),
+            Lang.Text("Add this land record after verifying with Bhuiyan?",
+                      "क्या आप भू-अभिलेख से सत्यापित करने पश्चात् भूमि का विवरण जोड़ना चाहते हैं?"),
+            yesText: Lang.Text("Yes", "हाँ"), noText: Lang.Text("Cancel", "रद्द करें"));
         if (confirmed != true) return;
 
-        var request = new SaveLandRecordsRequest
+        var added = 0;
+        foreach (var r in chosen)
         {
-            HfId = _hfId.Value,
-            UfId = _ufId.Value,
-            FdId = _fdId!.Value,
-            FinancialYear = _selectedFinancialYear.Value,
-            VillageCode = villageCode,
-            SearchedKhasraNo = KhasraForApi,
-            Records = records,
-            ApiRecords = raw
-        };
+            var duplicate = _landHoldings.Any(x => x.VillageCode == villageCode && x.KhasraNo == r.KhasraNo);
+            if (duplicate) continue;
 
-        var result = await BacklogRegistrationApiService.SaveLandRecordsAsync(request);
-      
+            r.VillageCode = villageCode;
+            _landHoldings.Add(r);
+            added++;
+        }
 
-        if (!result.IsSuccess)
+        if (added == 0)
         {
-            Snackbar.Add(result.Error ?? Lang.Text("Problem saving the khasra details, please try again later.",
-            "खसरा विवरण सहेजने में समस्या है, कृपया कुछ समय बाद पुनः प्रयास करें।"), Severity.Error);
+            Snackbar.Add(Lang.Text("This khasra is already added.", "यह खसरा पहले से जोड़ा जा चुका है।"), Severity.Warning);
             return;
         }
 
-        Snackbar.Add(Lang.Text("The farmer's land details were saved successfully.",
-        "कृषक का भूमि का विवरण सफलतापूर्वक सुरक्षित कर दिया गया है।"), Severity.Success);
+        _landApiRaw.AddRange(raw); // raw rows go to land_api_horti at final submit
+        Snackbar.Add(Lang.Text("Land details added.", "भूमि का विवरण जोड़ दिया गया है।"), Severity.Success);
 
         _khasraNo = null;
         await _landForm!.ResetValidationAsync();
-        await LoadLandHoldingAsync(); // refresh the table *@
     }
     
+    private void RemoveLandHolding(BhuiyanLandRecordDto row)
+    {
+        _landHoldings.Remove(row);
+        _landApiRaw.RemoveAll(s => s.Khasra_No?.Trim() == row.KhasraNo?.Trim()
+                                && s.VillageCensus == row.VillageCode.ToString());
+    }
 }
