@@ -64,7 +64,8 @@
 
     private bool _checked;
 
-    private RenderFragment<List<BhuiyanLandRecordDto>> RecordsTable => items => @<MudTable T="BhuiyanLandRecordDto" Items="items" Dense Hover Bordered Outlined Elevation="0" Class="mb-2">
+    private RenderFragment<List<BhuiyanLandRecordDto>> RecordsTable => items => @<MudTable T="BhuiyanLandRecordDto"
+                                                                                       Items="items" Dense Hover Bordered Outlined Elevation="0" Class="mb-2">
         <HeaderContent>
             <MudTh>@Lang.Text("No.", "क्र.")</MudTh>
             <MudTh>@Lang.Text("Owner", "भुइयां में कृषक का नाम")</MudTh>
@@ -81,6 +82,8 @@
             <MudTh>@Lang.Text("Unirrigated", "असिंचित")</MudTh>
             <MudTh>@Lang.Text("Loan book", "ऋण पुस्तिका")</MudTh>
             <MudTh>@Lang.Text("Owner type", "भू-स्वामी का प्रकार")</MudTh>
+            <MudTh>@Lang.Text("Kafiyat", "कैफियत")</MudTh>
+            <MudTh>@Lang.Text("Verified", "सत्यापित")</MudTh>
         </HeaderContent>
         <RowTemplate>
             <MudTd>@(items.IndexOf(context) + 1)</MudTd>
@@ -98,16 +101,27 @@
             <MudTd>@context.ASinchitArea</MudTd>
             <MudTd>@context.LoanBook</MudTd>
             <MudTd>@context.OwnerType</MudTd>
+            <MudTd>@context.Kafiyat</MudTd>
+            <MudTd>
+                @if (context.IsValid)
+                {
+                    <MudIcon Icon="@Icons.Material.Filled.CheckBox" Color="Color.Success" />
+                }
+                else
+                {
+                    <MudIcon Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" />
+                }
+            </MudTd>
         </RowTemplate>
     </MudTable>;
 
     private void Save()
     {
-        // One row per khasra, first owner wins (same as Angular's Set filter)
         var distinct = Eligible
-            .GroupBy(r => r.KhasraNo?.Trim())
-            .Select(g => g.First())
+            .Where(x => !string.IsNullOrWhiteSpace(x.ID_MasterKey_Khasra))
+            .DistinctBy(x => x.ID_MasterKey_Khasra)
             .ToList();
+
         MudDialog.Close(DialogResult.Ok(distinct));
     }
 

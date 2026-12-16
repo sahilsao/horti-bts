@@ -422,40 +422,123 @@
                     </MudItem>
                 </MudGrid>
             </MudForm>
-            <MudTable T="BhuiyanLandRecordDto" Items="_landHoldings" Dense Hover Bordered Outlined Elevation="0"
-                      Class="mt-4">
+            <MudTable T="BhuiyanLandRecordDto" Items="_landHoldings" Dense Hover Bordered Striped
+                      Breakpoint="Breakpoint.None" RowsPerPage="10" Class="mt-4">
+                <ToolBarContent>
+                    <MudText Typo="Typo.h6"> @Lang.Text("Land Details", "भूमि विवरण")</MudText>
+                </ToolBarContent>
                 <HeaderContent>
-                    <MudTh>@Lang.Text("No.", "क्र.")</MudTh>
+                    <MudTh>@Lang.Text("No.", "क्रमांक")</MudTh>
                     <MudTh>@Lang.Text("Village", "ग्राम")</MudTh>
-                    <MudTh>@Lang.Text("Khasra", "खसरा न.")</MudTh>
+                    <MudTh>@Lang.Text("Sinchit/Sinchit", "सिंचित/असिंचित")</MudTh>
+                    <MudTh>@Lang.Text("Kafiyat", "कैफियत")</MudTh>
+                    <MudTh>@Lang.Text("Loan Book", "ऋण पुस्तिका")</MudTh>
+                    <MudTh>@Lang.Text("Halka", "पटवारी हल्का")</MudTh>
+                    <MudTh>@Lang.Text("Khasra No.", "खसरा नं.")</MudTh>
                     <MudTh>@Lang.Text("Area (ha)", "रकबा (हेक्ट.)")</MudTh>
                     <MudTh>@Lang.Text("Area (acre)", "रकबा (एकड़)")</MudTh>
-                    <MudTh></MudTh>
+                    <MudTh>@Lang.Text("Owner Type", "भू-स्वामी का प्रकार")</MudTh>
+                    <MudTh>@Lang.Text("Verified", "सत्यापित")</MudTh>
+                    <MudTh>@Lang.Text("Action", "कार्यवाही")</MudTh>
                 </HeaderContent>
+
                 <RowTemplate>
-                    <MudTd>@(_landHoldings.IndexOf(context) + 1)</MudTd>
-                    <MudTd>@context.VillageName</MudTd>
-                    <MudTd>@context.KhasraNo</MudTd>
-                    <MudTd>@context.FarmSize.ToString("0.###")</MudTd>
-                    <MudTd>@((context.FarmSize * 2.471m).ToString("0.###"))</MudTd>
-                    <MudTd>
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
+                    <MudTd DataLabel="No.">@(_landHoldings.IndexOf(context) + 1)</MudTd>
+                    <MudTd DataLabel="Village">@context.VillageName</MudTd>
+                    <MudTd DataLabel="Irrigation">
+                        @Lang.Text("Sinchit", "सिंचित") @context.SinchitArea
+                        @Lang.Text("ASinchit", "असिंचित") @context.ASinchitArea
+                    </MudTd>
+                    <MudTd DataLabel="Kafiyat">@context.Kafiyat</MudTd>
+                    <MudTd DataLabel="Loan Book">@context.LoanBook</MudTd>
+                    <MudTd DataLabel="Halka">@context.PatwariHalka</MudTd>
+                    <MudTd DataLabel="Khasra">@context.KhasraNo</MudTd>
+                    <MudTd DataLabel="Area (ha)">@context.FarmSize.ToString("0.000")</MudTd>
+                    <MudTd DataLabel="Area (acre)">
+                        @((context.FarmSize * 2.471m).ToString("0.000"))
+                    </MudTd>
+                    <MudTd DataLabel="Owner Type">@context.OwnerType</MudTd>
+                    <MudTd DataLabel="Verified">
+                        @if (context.IsValid)
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.CheckBox" Color="Color.Success" Size="Size.Large" />
+                        }
+                        else
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" Size="Size.Large" />
+                        }
+                    </MudTd>
+                    <MudTd DataLabel="Action">
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small"
                                        OnClick="@(() => RemoveLandHolding(context))" />
                     </MudTd>
                 </RowTemplate>
+
                 <NoRecordsContent>
-                    <MudText Color="Color.Error">@Lang.Text("No data entered.", "डाटा इन्द्राज नहीं हैं।")</MudText>
+                    <MudText Color="Color.Error">
+                        @Lang.Text("No land records added.", "भूमि का विवरण दर्ज नहीं है।")
+                    </MudText>
                 </NoRecordsContent>
+
                 <FooterContent>
-                    @if (IsLandHoldingAvail)
-                    {
-                        <MudTd colspan="3"><b>@Lang.Text("Total area", "कुल रकबा")</b></MudTd>
-                        <MudTd><b>@_landHoldings.Sum(x => x.FarmSize).ToString("0.###")</b></MudTd>
-                        <MudTd><b>@((_landHoldings.Sum(x => x.FarmSize) * 2.471m).ToString("0.###"))</b></MudTd>
-                        <MudTd></MudTd>
-                    }
+                    <MudTd colspan="7">
+                        <b>@Lang.Text("Total", "कुल")</b>
+                    </MudTd>
+                    <MudTd>
+                        <b>@_landHoldings.Sum(x => x.FarmSize).ToString("0.000")</b>
+                    </MudTd>
+                    <MudTd>
+                        <b>@((_landHoldings.Sum(x => x.FarmSize) * 2.471m).ToString("0.000"))</b>
+                    </MudTd>
+                    <MudTd colspan="3"></MudTd>
                 </FooterContent>
             </MudTable>
+            
+            <MudText Typo="Typo.h6" Class="mt-4 mb-2">
+                @Lang.Text("Girdawari Details", "गिरदावरी विवरण")
+            </MudText>
+
+            <MudTable T="SoilDetailsDto" Items="_girdawariDetails" Dense Hover Bordered Striped>
+                <ToolBarContent>
+                    <MudText Typo="Typo.h6"> @Lang.Text("Cuurent Girdawari Details", "वर्तमान गिरदावरी विवरण")</MudText>
+                </ToolBarContent>
+                <HeaderContent>
+                    <MudTh>@Lang.Text("No.", "क्रमांक")</MudTh>
+                    <MudTh>@Lang.Text("Village", "ग्राम")</MudTh>
+                    <MudTh>@Lang.Text("Khasra No.", "खसरा नं.")</MudTh>
+                    <MudTh>@Lang.Text("Sub Crop", "उप फसल")</MudTh>
+                    <MudTh>@Lang.Text("Crop Area", "फसल रकबा")</MudTh>
+                    <MudTh>@Lang.Text("Crop Season", "फसल मौसम")</MudTh>
+                    <MudTh>@Lang.Text("Crop Year", "फसल वर्ष")</MudTh>
+                </HeaderContent>
+
+                <RowTemplate>
+                    <MudTd>@(_girdawariDetails.IndexOf(context) + 1)</MudTd>
+                    <MudTd>@context.VillageName</MudTd>
+                    <MudTd>@context.Khasra_No</MudTd>
+                    <MudTd>@context.SubCropName</MudTd>
+                    <MudTd>@context.SubCropArea</MudTd>
+                    <MudTd>
+                        @(context.CropSeason switch
+                        {
+                            "1" => Lang.Text("Rabi", "रबी"),
+                            "2" => Lang.Text("Kharif", "खरीफ"),
+                            "3" => Lang.Text("Jaid", "जायद"),
+                            _ => "-"
+                        })
+                    </MudTd>
+                    <MudTd>@context.CropYear</MudTd>
+                </RowTemplate>
+
+                <NoRecordsContent>
+                    <MudText>@Lang.Text("No Girdawari records found.", "गिरदावरी विवरण उपलब्ध नहीं है।")</MudText>
+                </NoRecordsContent>
+
+                <PagerContent>
+                    <MudTablePager />
+                </PagerContent>
+            </MudTable>
+            
         </MudStep>
         <MudStep Title="@Lang.Text("Horticultural Details", "उद्यानिकी विवरण")">
             <MudForm @ref="_hortiForm">
@@ -560,6 +643,7 @@
 
     private readonly List<BhuiyanLandRecordDto> _landHoldings = []; // shown in the table, sent at final submit
     private readonly List<SoilDetailsDto> _landApiRaw = []; // full Bhuiyan rows for the audit table
+    private List<SoilDetailsDto> _girdawariDetails = [];
     private bool IsLandHoldingAvail => _landHoldings.Count > 0;
 
     // 9. Validators
@@ -632,7 +716,7 @@
                 await ValidatePersonalInformationAsync(args);
                 if (!args.Cancel)
                     await LoadLandLocationAsync();
-            }           
+            }
             else
             {
                 args.Cancel = true;
@@ -1316,26 +1400,46 @@ KhasraForApi, _finyears.FirstOrDefault()!.Id);
         SinchitArea = s.SinchitArea,
         ASinchitArea = s.ASinchitArea,
         LoanBook = s.loanbook,
+        ID_MasterKey_Khasra = s.ID_MasterKey_Khasra,
+        Irrigation_RainFed = s.Irrigation_RainFed,
         BhuiyanLastUpdatedOn = DateTime.TryParse(s.LastUpdatedOn, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)
 ?
 d : null,
         IsValid = s.isValid
     };
     
-    private async Task AddLandHoldingsAsync(int villageCode, List<BhuiyanLandRecordDto> chosen, List<SoilDetailsDto> raw)
+    
+    private async Task AddLandHoldingsAsync(
+        int villageCode,
+        List<BhuiyanLandRecordDto> chosen,
+        List<SoilDetailsDto> raw)
     {
+        if (chosen is null || chosen.Count == 0)
+            return;
+
         var confirmed = await DialogService.ShowMessageBoxAsync(
             Lang.Text("Confirm", "पुष्टि करें"),
-            Lang.Text("Add this land record after verifying with Bhuiyan?",
-                      "क्या आप भू-अभिलेख से सत्यापित करने पश्चात् भूमि का विवरण जोड़ना चाहते हैं?"),
-            yesText: Lang.Text("Yes", "हाँ"), noText: Lang.Text("Cancel", "रद्द करें"));
-        if (confirmed != true) return;
+            Lang.Text(
+                "Add this land record after verifying with Bhuiyan?",
+                "क्या आप भू-अभिलेख से सत्यापित करने पश्चात् भूमि का विवरण जोड़ना चाहते हैं?"),
+            yesText: Lang.Text("Yes", "हाँ"),
+            noText: Lang.Text("Cancel", "रद्द करें"));
+
+        if (confirmed != true)
+            return;
 
         var added = 0;
+
         foreach (var r in chosen)
         {
-            var duplicate = _landHoldings.Any(x => x.VillageCode == villageCode && x.KhasraNo == r.KhasraNo);
-            if (duplicate) continue;
+            if (r is null)
+                continue;
+
+            if (!string.IsNullOrWhiteSpace(r.ID_MasterKey_Khasra) &&
+                _landHoldings.Any(x =>
+                    x is not null &&
+                    x.ID_MasterKey_Khasra == r.ID_MasterKey_Khasra))
+                continue;
 
             r.VillageCode = villageCode;
             _landHoldings.Add(r);
@@ -1344,21 +1448,63 @@ d : null,
 
         if (added == 0)
         {
-            Snackbar.Add(Lang.Text("This khasra is already added.", "यह खसरा पहले से जोड़ा जा चुका है।"), Severity.Warning);
+            Snackbar.Add(
+                Lang.Text("This khasra is already added.", "यह खसरा पहले से जोड़ा जा चुका है।"),
+                Severity.Warning);
             return;
         }
 
-        _landApiRaw.AddRange(raw); // raw rows go to land_api_horti at final submit
-        Snackbar.Add(Lang.Text("Land details added.", "भूमि का विवरण जोड़ दिया गया है।"), Severity.Success);
+        if (raw is not null)
+            _landApiRaw.AddRange(raw.Where(x => x is not null));
+
+        Snackbar.Add(
+            Lang.Text("Land details added.", "भूमि का विवरण जोड़ दिया गया है।"),
+            Severity.Success);
 
         _khasraNo = null;
-        await _landForm!.ResetValidationAsync();
+
+        if (_landForm is not null)
+            await _landForm.ResetValidationAsync();
+
+        var financialYear = _finyears?.FirstOrDefault()?.Id ?? 0;
+
+        var girdawariParams = _landHoldings
+            .Where(x => x is not null &&
+                        !string.IsNullOrWhiteSpace(x.KhasraNo) &&
+                        x.VillageCode.HasValue)
+            .Select(x => new GirdawariSearchParam
+            {
+                Village_Code = x.VillageCode!.Value,
+                Khasra_No = x.KhasraNo!,
+                Financial_Year = financialYear
+            })
+            .DistinctBy(x => new { x.Village_Code, x.Khasra_No })
+            .ToList();
+
+        _girdawariDetails ??= [];
+
+        _girdawariDetails.Clear();
+
+        if (girdawariParams.Count == 0)
+            return;
+
+        var resultGirdawariDetails =
+            await SoilDetailsApiService.GetCropDetailsBulkAsync(girdawariParams);
+
+        if (resultGirdawariDetails.IsSuccess &&
+            resultGirdawariDetails.Data is not null)
+        {
+            _girdawariDetails = resultGirdawariDetails.Data
+                .Where(x => x is not null && x.Status != "0")
+                .ToList();
+        }
     }
-    
+
     private void RemoveLandHolding(BhuiyanLandRecordDto row)
     {
         _landHoldings.Remove(row);
-        _landApiRaw.RemoveAll(s => s.Khasra_No?.Trim() == row.KhasraNo?.Trim()
-                                && s.VillageCensus == row.VillageCode.ToString());
+
+        _landApiRaw.RemoveAll(x =>
+            x.ID_MasterKey_Khasra == row.ID_MasterKey_Khasra);
     }
 }

@@ -21,15 +21,15 @@ public sealed class SoilServiceOptions
 public interface ISoilDetailsService
 {
     // Existing functionality
-    Task<Result<List<SoilDetailsDto>>> GetAsync(
+    Task<Result<List<SoilDetailsDto>>> GetSoilDetailsAsync(
         string villageCode, string khasraNo, CancellationToken ct);
 
     // New crop-detail functionality
-    Task<Result<List<SoilDetailsDto>>> GetCropAsync(
+    Task<Result<List<SoilDetailsDto>>> GetCropDetailsAsync(
         string villageCode, string khasraNo, CancellationToken ct);
 
     // New bulk crop-detail functionality
-    Task<Result<List<SoilDetailsDto>>> GetMultipleAsync(
+    Task<Result<List<SoilDetailsDto>>> GetMultipleCropDetailsAsync(
         List<GirdawariSearchParam> parameters, CancellationToken ct);
 }
 
@@ -54,7 +54,7 @@ public sealed class SoilDetailsService(
     };
 
     // EXISTING: GetSoilDetailsWSJSon
-    public Task<Result<List<SoilDetailsDto>>> GetAsync(
+    public Task<Result<List<SoilDetailsDto>>> GetSoilDetailsAsync(
         string villageCode,
         string khasraNo,
         CancellationToken ct)
@@ -67,7 +67,7 @@ public sealed class SoilDetailsService(
     }
 
     // NEW: GetCropDetailWSJSon
-    public Task<Result<List<SoilDetailsDto>>> GetCropAsync(
+    public Task<Result<List<SoilDetailsDto>>> GetCropDetailsAsync(
         string villageCode,
         string khasraNo,
         CancellationToken ct)
@@ -80,7 +80,7 @@ public sealed class SoilDetailsService(
     }
 
     // NEW: Multiple Khasra crop details
-    public async Task<Result<List<SoilDetailsDto>>> GetMultipleAsync(
+    public async Task<Result<List<SoilDetailsDto>>> GetMultipleCropDetailsAsync(
         List<GirdawariSearchParam> parameters,
         CancellationToken ct)
     {
@@ -90,7 +90,7 @@ public sealed class SoilDetailsService(
         {
             ct.ThrowIfCancellationRequested();
 
-            var result = await GetCropAsync(
+            var result = await GetCropDetailsAsync(
                 item.Village_Code.ToString(),
                 item.Khasra_No,
                 ct);

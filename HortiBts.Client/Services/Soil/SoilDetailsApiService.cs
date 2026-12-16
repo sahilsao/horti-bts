@@ -14,7 +14,7 @@ public class SoilDetailsApiService(HttpClient http)
         try
         {
             var response = await http.GetAsync(
-                $"api/soildetails?villageCode={Uri.EscapeDataString(villageCode)}&khasraNo={Uri.EscapeDataString(khasraNo)}",
+                $"api/soil-details?villageCode={Uri.EscapeDataString(villageCode)}&khasraNo={Uri.EscapeDataString(khasraNo)}",
                 cancellationToken);
 
             return await ApiResultHelper.ReadResultAsync<List<SoilDetailsDto>>(response);
@@ -30,15 +30,40 @@ public class SoilDetailsApiService(HttpClient http)
         }
     }
 
+    // Single Khasra
+    public async Task<Result<List<SoilDetailsDto>>> GetCropDetailsAsync(
+        string villageCode,
+        string khasraNo,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var response = await http.GetAsync(
+                $"api/crop-details?villageCode={Uri.EscapeDataString(villageCode)}&khasraNo={Uri.EscapeDataString(khasraNo)}",
+                cancellationToken);
+
+            return await ApiResultHelper.ReadResultAsync<List<SoilDetailsDto>>(response);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            return Result<List<SoilDetailsDto>>.Failure(
+                $"Failed to fetch crop details: {ex.Message}");
+        }
+    }
+
     // Multiple Khasra
-    public async Task<Result<List<SoilDetailsDto>>> GetSoilDetailsBulkAsync(
+    public async Task<Result<List<SoilDetailsDto>>> GetCropDetailsBulkAsync(
         List<GirdawariSearchParam> parameters,
         CancellationToken cancellationToken = default)
     {
         try
         {
             var response = await http.PostAsJsonAsync(
-                "api/soildetails/bulk",
+                "api/crop-details-bulk",
                 parameters,
                 cancellationToken);
 
@@ -51,7 +76,7 @@ public class SoilDetailsApiService(HttpClient http)
         catch (Exception ex)
         {
             return Result<List<SoilDetailsDto>>.Failure(
-                $"Failed to fetch soil details: {ex.Message}");
+                $"Failed to fetch crop details: {ex.Message}");
         }
     }
 }
