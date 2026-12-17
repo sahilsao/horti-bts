@@ -582,7 +582,7 @@
                     </MudChip>
                 </MudStack>
 
-                <MudGrid Spacing="3" Class="mt-2">
+                <MudGrid Spacing="3">
                     <MudItem xs="12" sm="3">
                         <MudSelect T="int?" Value="_scheme.VillageCode" ValueChanged="OnSchemeVillageChanged" Required
                                    Variant="Variant.Outlined" Label="@Lang.Text("Village", "ग्राम")">
@@ -656,7 +656,7 @@
                 </MudStack>
                 @foreach (var row in _machineryRows)
                 {
-                    <MudGrid Spacing="2">
+                    <MudGrid Spacing="3">
                         <MudItem xs="12" sm="3">
                             <MudSelect T="int?" @bind-Value="row.VillageCode" Required Variant="Variant.Outlined"
                                        Label="@Lang.Text("Village","ग्राम")">
@@ -695,7 +695,7 @@
                             <MudNumericField T="int?" @bind-Value="row.Count" Min="1" Required Variant="Variant.Outlined"
                                              HideSpinButtons Label="@Lang.Text("Count","संख्या")" />
                         </MudItem>
-                        <MudItem xs="4" sm="1" Class="d-flex align-center">
+                        <MudItem xs="12" sm="1" Class="d-flex align-center justify-center">
                             <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
                                            OnClick="@(() => RemoveMachineryRow(row))" />
                         </MudItem>
@@ -703,7 +703,7 @@
                 }
 
                 <MudItem xs="12" sm="2">
-                    <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="AddMachineryRow" Class="mb-4">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="AddMachineryRow">
                         @Lang.Text("Add", "जोड़ें")
                     </MudButton>
                 </MudItem>
@@ -717,7 +717,7 @@
                 </MudStack>
                 @foreach (var row in _cropRows)
                 {
-                    <MudGrid Spacing="2">
+                    <MudGrid Spacing="3">
                         <MudItem xs="12" sm="3">
                             <MudSelect T="int?" Value="row.VillageCode"
                                        ValueChanged="@(v => { row.VillageCode = v; row.KhasraNo = null; })" Required
@@ -790,7 +790,7 @@
                             <MudCheckBox T="bool" @bind-Value="row.IsSeed" Label="@Lang.Text("Seed", "बीज")"
                                          Color="Color.Primary" />
                         </MudItem>
-                        <MudItem xs="12" sm="2" Class="d-flex align-center justify-end">
+                        <MudItem xs="12" sm="1" Class="d-flex align-center justify-center">
                             <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
                                            OnClick="@(() => RemoveCropRow(row))" />
                         </MudItem>
@@ -798,7 +798,7 @@
                     </MudGrid>
                 }
                 <MudItem xs="12" sm="2">
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" OnClick="AddCropRow" Class="mb-4">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="AddCropRow">
                         @Lang.Text("Add", "जोड़ें")
                     </MudButton>
                 </MudItem>
@@ -806,35 +806,25 @@
                 @* ---- Captcha ---- *@
                 <MudDivider Class="my-4" />
 
-                <MudStack AlignItems="AlignItems.Start" Spacing="2">
+                <MudStack AlignItems="AlignItems.Start">
                     <MudChip T="string" Color="Color.Primary" Label Icon="@Icons.Material.Filled.Security">
                         @Lang.Text("Verification", "सत्यापन")
                     </MudChip>
                 </MudStack>
 
-                <MudPaper Outlined="true" Class="pa-4 mt-3">
-                    <MudGrid Spacing="3">
-
-                        <MudItem xs="12" sm="5" md="4">
-                            <MudText Typo="Typo.subtitle2" Class="mb-2">
-                                @Lang.Text("Enter the captcha shown below",
-                                "नीचे दिखाया गया कैप्चा दर्ज करें")
-                            </MudText>
-
-                            <Captcha @bind-CaptchaText="_captchaWord" Length="6" />
-                        </MudItem>
-
-                        <MudItem xs="12" sm="7" md="5">
-                            <MudTextField T="string" Label="@Lang.Text("Captcha", "कैप्चा")" @bind-Value="_captchaInput"
-                                          Variant="Variant.Outlined" Required MaxLength="6" Error="@_captchaError"
-                                          ErrorText="@Lang.Text("Incorrect Captcha", "गलत कैप्चा।")"
-                                          Placeholder="@Lang.Text("Enter Captcha", "कैप्चा दर्ज करें")" HelperText="@Lang.Text(
-                                          "Case sensitive. Enter the characters exactly as shown.",
-                                          "कैप्चा केस-संवेदनशील है। दिखाए गए अक्षरों को ठीक उसी प्रकार दर्ज करें।")" />
-                        </MudItem>
-
-                    </MudGrid>
-                </MudPaper>
+                <MudGrid Spacing="3">
+                    <MudItem xs="6" sm="2">
+                        <Captcha @bind-CaptchaText="_captchaWord" Length="6" />
+                    </MudItem>
+                    <MudItem xs="6" sm="2">
+                        <MudTextField T="string" Label="@Lang.Text("Captcha", "कैप्चा")" @bind-Value="_captchaInput"
+                                      Variant="Variant.Outlined" Required MaxLength="6" Error="@_captchaError"
+                                      ErrorText="@Lang.Text("Incorrect Captcha", "गलत कैप्चा।")"
+                                      Placeholder="@Lang.Text("Enter Captcha", "कैप्चा दर्ज करें")" HelperText="@Lang.Text(
+                                      "Case sensitive. Enter the characters exactly as shown.",
+                                      "कैप्चा केस-संवेदनशील है। दिखाए गए अक्षरों को ठीक उसी प्रकार दर्ज करें।")" />
+                    </MudItem>
+                </MudGrid>
             </MudForm>
         </MudStep>
     </MudStepper>
@@ -1097,7 +1087,7 @@
         else
         {
             var ok = await DialogService.ShowMessageBoxAsync(
-            Lang.Text("Validated", "Validated"),
+            Lang.Text("Validated", "मान्य"),
             Lang.Text("The details you entered are complete. Please proceed.",
             "आपके द्वारा इंद्राज की गई जानकारी पूर्ण है, कृपया आगे बढ़ें।"),
             yesText: Lang.Text("Yes", "हाँ"), noText: Lang.Text("No", "नहीं"));
