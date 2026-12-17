@@ -17,6 +17,6 @@ namespace HortiBts.Client.Services.FinancialYears
                 return Result<List<FinancialYearDto>>.Failure($"Failed to fetch financial years: {ex.Message}");
             }
         }
-        
+
     }
 }

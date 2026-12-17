@@ -575,7 +575,7 @@ else
                 if (girdawariParams.Count > 0)
                 {
                     var resultGirdawariDetails =
-                    await SoilDetailsApiService.GetSoilDetailsBulkAsync(girdawariParams);
+                    await SoilDetailsApiService.GetCropDetailsBulkAsync(girdawariParams);
 
                     if (resultGirdawariDetails.IsSuccess &&
                     resultGirdawariDetails.Data is not null)

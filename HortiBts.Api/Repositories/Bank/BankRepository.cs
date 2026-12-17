@@ -7,7 +7,7 @@ namespace HortiBts.Api.Repositories.Bank
 {
     public interface IBankRepository
     {
-        
+
         Task<Result<List<BankDto>>> GetAllBanksAsync();
         Task<Result<List<BankDto>>> GetAllBanksFromStateAsync();
         Task<Result<List<BankDto>>> GetBanksByDistrictCodeAsync(int districtCode);

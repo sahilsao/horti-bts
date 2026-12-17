@@ -19,7 +19,7 @@ public record BhuiyanLandRecordDto
     public string? ASinchitArea { get; set; }
     public string? LoanBook { get; set; }
     public string? Irrigation_RainFed { get; set; }
-    public string? Kafiyat { get; set; }    
+    public string? Kafiyat { get; set; }
     public DateTime? BhuiyanLastUpdatedOn { get; set; }
     public string? ID_MasterKey_Khasra { get; set; }
     public bool IsValid { get; set; }

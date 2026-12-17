@@ -1,5 +1,4 @@
-﻿using HortiBts.Api.Repositories.FinancialYears;
-using HortiBts.Api.Repositories.InvalidWords;
+﻿using HortiBts.Api.Repositories.InvalidWords;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.InvalidWords
@@ -27,7 +26,7 @@ namespace HortiBts.Api.Controllers.InvalidWords
                 logger.LogError(ex, "An error occurred while retrieving invalid words.");
                 return Problem(detail: "An unexpected error occurred.", statusCode: 500);
             }
-        }        
+        }
     }
 
 }

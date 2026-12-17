@@ -1,5 +1,4 @@
-﻿using HortiBts.Api.Repositories.Categories;
-using HortiBts.Api.Repositories.Crop;
+﻿using HortiBts.Api.Repositories.Crop;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.Crop
@@ -69,6 +68,6 @@ namespace HortiBts.Api.Controllers.Crop
                 logger.LogError(ex, "Failed to load crops.");
                 return Problem(detail: "Failed to load crops.", statusCode: 500);
             }
-        }        
+        }
     }
 }

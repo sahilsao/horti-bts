@@ -1,5 +1,3 @@
-using System;
-
 namespace HortiBts.Shared.Dtos.Registration.NewRegistration;
 
 // What the dialog works with, whichever portal it came from

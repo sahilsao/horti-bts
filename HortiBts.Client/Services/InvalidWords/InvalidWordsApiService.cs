@@ -17,6 +17,6 @@ namespace HortiBts.Client.Services.InvalidWords
                 return Result<List<InvalidWordsDto>>.Failure($"Failed to fetch invalid words: {ex.Message}");
             }
         }
-        
+
     }
 }

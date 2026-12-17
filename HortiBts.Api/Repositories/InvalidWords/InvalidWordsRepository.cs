@@ -32,6 +32,6 @@ namespace HortiBts.Api.Repositories.InvalidWords
             {
                 return Result<List<InvalidWordsDto>>.Failure($"Failed to fetch invalid words: {ex.Message}");
             }
-        }        
+        }
     }
 }
