@@ -1,7 +1,6 @@
 ﻿using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.Notices;
 using Microsoft.AspNetCore.Components.Forms;
-using System.Net.Http.Json;
 
 namespace HortiBts.Client.Services.Notices
 {

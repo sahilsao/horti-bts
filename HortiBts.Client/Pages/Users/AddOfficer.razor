@@ -1,6 +1,6 @@
 ﻿@page "/users/add-officer"
 @using System.Text.RegularExpressions
-@using HortiBts.Client.Services.Auth
+@using HortiBts.Client.Services.Authentication
 @using HortiBts.Client.Services.Officers
 @using HortiBts.Client.Services.Reports
 @using HortiBts.Client.Services.SubDistricts
@@ -45,8 +45,7 @@
     <MudGrid Spacing="3" Class="mb-4">
         <MudItem xs="12" sm="4" md="3">
             <MudSelect T="int?" Value="_selectedDeptOfficer" Label="@Lang.Text("Choose Officer", "अधिकारी चुने")"
-                       Variant="Variant.Outlined" ValueChanged="OnDeptChanged" Required="true"
-                       RequiredError="@Lang.Text("Officer is required.", "अधिकारी आवश्यक है।")">
+                       Variant="Variant.Outlined" ValueChanged="OnDeptChanged" Required>
                 @foreach (var d in _deptOfficers)
                 {
                     <MudSelectItem T="int?" Value="@((int?)d.DesignationCode)">
@@ -58,30 +57,25 @@
         <MudItem xs="12" sm="4" md="3">
             <MudTextField @bind-Value="_officerNameEn"
                           Label="@Lang.Text("Officer Name (English)", "अधिकारी का नाम (अंग्रेज़ी)")" Variant="Variant.Outlined"
-                          Required="true" Validation="@(new Func<string, string?>(ValidateEnglishOnly))" Immediate="true" />
+                          Required Validation="@V.EnglishName" Immediate  />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
-            <MudTextField T="string" @bind-Value="_primaryMobile" Immediate="true"
+            <MudTextField T="string" @bind-Value="_primaryMobile" Immediate 
                           Label="@Lang.Text("Primary Mobile Number", "मोबाइल नंबर")" Variant="Variant.Outlined"
-                          InputType="InputType.Telephone" MaxLength="10" Required="true"
-                          RequiredError="@Lang.Text("Primary mobile number is required.", "मोबाइल नंबर आवश्यक है।")"
-                          Validation="@((Func<string?, string?>)ValidatePrimaryMobile)" />
+                          InputType="InputType.Telephone" MaxLength="10" Required Validation="@V.PrimaryMobile" />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
-            <MudTextField T="string" @bind-Value="_secondaryMobile" Immediate="true"
+            <MudTextField T="string" @bind-Value="_secondaryMobile" Immediate 
                           Label="@Lang.Text("Alternate Mobile Number", "अन्य मोबाइल नंबर")" Variant="Variant.Outlined"
-                          InputType="InputType.Telephone" MaxLength="10"
-                          Validation="@((Func<string?, string?>)ValidateSecondaryMobile)" />
+                          InputType="InputType.Telephone" MaxLength="10" Validation="@V.SecondaryMobile(()=> _primaryMobile)" />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
-            <MudTextField T="string" @bind-Value="_email" Immediate="true" Label="@Lang.Text("Email", "ईमेल")"
-                          Variant="Variant.Outlined" InputType="InputType.Email" MaxLength="100"
-                          Validation="@((Func<string?, string?>)ValidateEmail)" />
+            <MudTextField T="string" @bind-Value="_email" Immediate  Label="@Lang.Text("Email", "ईमेल")"
+                          Variant="Variant.Outlined" InputType="InputType.Email" MaxLength="100" Validation="@V.Email" />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
             <MudSelect T="int?" Value="_selectedSubDistrictCode" Label="@Lang.Text("Block", "विकासखण्ड")"
-                       Variant="Variant.Outlined" ValueChanged="OnSubDistrictChanged"
-                       Required="true" RequiredError="@Lang.Text("Block is required.", "विकासखण्ड आवश्यक है।")">
+                       Variant="Variant.Outlined" ValueChanged="OnSubDistrictChanged" Required>
                 @foreach (var s in _subdistricts)
                 {
                     <MudSelectItem T="int?" Value="@((int?)s.SubDistrictCode)">
@@ -93,13 +87,12 @@
         <MudItem xs="12" sm="4" md="3">
             <MudNumericField T="int?" @bind-Value="_villageCount"
                              Label="@Lang.Text("Total Village (in counts)", "कुल ग्राम (संख्या में)")" Variant="Variant.Outlined"
-                             Min="1" Max="999" HideSpinButtons="true" Required="true"
-                             RequiredError="@Lang.Text("Total Village (in counts) is required.", "कुल ग्राम (संख्या में) आवश्यक है।")" />
+                             Min="1" Max="999" HideSpinButtons  Required />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
-            <MudSelect T="int?" Label="@Lang.Text("Village", "ग्राम")" Variant="Variant.Outlined" MultiSelection="true"
+            <MudSelect T="int?" Label="@Lang.Text("Village", "ग्राम")" Variant="Variant.Outlined" MultiSelection 
                        @bind-SelectedValues="_selectedVillageCodes" ToStringFunc="@GetVillageName"
-                       MultiSelectionTextFunc="@GetSelectedVillageText" Clearable="true">
+                       MultiSelectionTextFunc="@GetSelectedVillageText" Clearable >
                 @foreach (var v in _villages)
                 {
                     <MudSelectItem T="int?" Value="@v.VillageCode">@v.VillageName</MudSelectItem>
@@ -108,21 +101,20 @@
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
             <MudTextField @bind-Value="_circleNameEn" Label="@Lang.Text("Circle Name", "सर्किल का नाम")"
-                          Variant="Variant.Outlined" Required="true"
-                          Validation="@(new Func<string, string?>(ValidateEnglishOnly))" Immediate="true" />
+                          Variant="Variant.Outlined" Required Validation="@V.EnglishName" Immediate  />
         </MudItem>
         <MudItem xs="12" sm="4" md="3">
-            <MudDatePicker @bind-Date="_prabharDate" Label="@Lang.Text("Date of Charge", "प्रभार दिनांक")" Editable="true"
+            <MudDatePicker @bind-Date="_prabharDate" Label="@Lang.Text("Date of Charge", "प्रभार दिनांक")" Editable 
                            Mask="@(new DateMask("dd/MM/yyyy"))" DateFormat="dd/MM/yyyy"
                            Variant="Variant.Outlined" />
         </MudItem>
     </MudGrid>
 </MudForm>
-<MudStack Row="true" Spacing="1">
+<MudStack Row  Spacing="1">
     <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="SaveOfficer" Disabled="_isLoading">
         @if (_isLoading)
         {
-            <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+            <MudProgressCircular Size="Size.Small" Indeterminate  Class="mr-2" />
             <span>@Lang.Text("Saving...", "सुरक्षित हो रहा है...")</span>
         }
         else
@@ -137,15 +129,15 @@
 
 @if (_reportData.Any())
 {
-    <MudTable Items="_filteredReportData" SortLabel="Sort By" Dense="true" Bordered="true" HeaderClass="report-header-row"
-              Hover="true" Elevation="1" Class="mt-4">
+    <MudTable Items="_filteredReportData" SortLabel="Sort By" Dense  Bordered  HeaderClass="report-header-row"
+              Hover  Elevation="1" Class="mt-4">
         <ToolBarContent>
             <MudText Typo="Typo.h6">
                 @Lang.Text("RHEO List", "आर.एच.ई.ओ. सूची")
             </MudText>
             <MudSpacer />
             <MudTextField @bind-Value="_searchString" Placeholder="@Lang.Text("Search", "खोजें")"
-                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" Class="mr-4" />
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate  Class="mr-4" />
             <MudTooltip Text="@Lang.Text("Export to Excel", "एक्सेल में निर्यात करें")">
                 <MudIconButton Icon="@Icons.Custom.FileFormats.FileExcel" Color="Color.Success" OnClick="ExportToExcel" />
             </MudTooltip>
@@ -206,6 +198,8 @@
     private CurrentUserInfo _currentUser = new("", "", "", 0);
     private bool _isLoading = false;
     private MudForm? _form;
+    
+    private FormValidators V = default!;
     private List<DeptOfficersDto> _deptOfficers = [];
     private List<SubDistrictsDto> _subdistricts = [];
     private List<VillagesForRHEODto> _villages = [];
@@ -239,6 +233,7 @@
 
     private async Task SaveOfficer()
     {
+        V = new FormValidators(Lang.Text);
         await _form!.ValidateAsync();
         if (!_form.IsValid) return;
  
@@ -461,48 +456,5 @@
              Lang.Text("RHEO List", "आर.एच.ई.ओ. सूची"),
              (en, hi) => Lang.Text(en, hi),
              $"RHEOList.xlsx");
-    }
-    
-    // validations
-    private string? ValidateEnglishOnly(string value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return Lang.Text("English name is required.", "अंग्रेज़ी नाम आवश्यक है।");
-
-        return Regex.IsMatch(value, @"^[a-zA-Z\s\-'\d]+$")
-            ? null
-            : Lang.Text("Only English letters are allowed.", "केवल अंग्रेज़ी अक्षर मान्य हैं।");
-    }
-    
-    private string? ValidatePrimaryMobile(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return Lang.Text("Primary mobile number is required.", "मोबाइल नंबर आवश्यक है।");
-
-        return Regex.IsMatch(value, @"^\d{10}$")
-            ? null
-            : Lang.Text("Enter a valid 10 digit mobile number.", "10 अंकों का मान्य मोबाइल नंबर दर्ज करें।");
-    }
-
-    private string? ValidateSecondaryMobile(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value)) return null; // optional
-
-        if (!Regex.IsMatch(value, @"^\d{10}$"))
-            return Lang.Text("Enter a valid 10 digit mobile number.", "10 अंकों का मान्य मोबाइल नंबर दर्ज करें।");
-
-        if (value == _primaryMobile)
-            return Lang.Text("Alternate number must differ from primary.", "अन्य नंबर मुख्य नंबर से अलग होना चाहिए।");
-
-        return null;
-    }
-
-    private string? ValidateEmail(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value)) return null; // optional
-
-        return Regex.IsMatch(value.Trim(), @"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-            ? null
-            : Lang.Text("Enter a valid email address.", "मान्य ईमेल पता दर्ज करें।");
     }
 }

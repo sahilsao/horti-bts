@@ -1,7 +1,6 @@
 ﻿using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.MIDHSchemes;
 using Microsoft.AspNetCore.Components.Forms;
-using System.Net.Http.Json;
 
 namespace HortiBts.Client.Services.MIDHSchemes
 {

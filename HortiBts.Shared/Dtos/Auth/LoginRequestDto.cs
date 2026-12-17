@@ -1,6 +1,6 @@
-﻿using HortiBts.Shared.Enums.Auth;
+﻿using HortiBts.Shared.Enums.Authentication;
 
-namespace HortiBts.Shared.Dtos.Auth
+namespace HortiBts.Shared.Dtos.Authentication
 {
     public class LoginRequestDto
     {

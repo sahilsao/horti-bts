@@ -132,7 +132,7 @@ namespace HortiBts.Api.Repositories.Reports.PreviousFY.BeneficiaryStatus
 
         public async Task<Result<List<FarmerWiseFarmerBeneficiaryStatusDto>>> GetRptOfFarmerWiseFarmerBeneficiaryStatusAsync(int villageCode, int? statusCode = null)
         {
-            using var connection = connectionFactory.CreateConnection(HortiDb.NewUfp);
+            using var connection = connectionFactory.CreateConnection(HortiDb.NewUfpLive);
 
             const string sql = @"
             SELECT 

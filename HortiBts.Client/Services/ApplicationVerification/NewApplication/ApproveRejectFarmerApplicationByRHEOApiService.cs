@@ -1,6 +1,5 @@
 using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.ApplicationVerification.NewFarmersApplication;
-using System.Net.Http.Json;
 
 namespace HortiBts.Client.Services.ApplicationVerification.NewApplication;
 

@@ -3,20 +3,29 @@ using HortiBts.Api.Data;
 using HortiBts.Api.Repositories.AddBeneficiaryGrant;
 using HortiBts.Api.Repositories.ApplicationVerification.NewApplication;
 using HortiBts.Api.Repositories.ApplicationVerification.OldApplication;
-using HortiBts.Api.Repositories.Auth;
+using HortiBts.Api.Repositories.Authentication;
+using HortiBts.Api.Repositories.Bank;
 using HortiBts.Api.Repositories.Benefits;
+using HortiBts.Api.Repositories.Categories;
 using HortiBts.Api.Repositories.Components;
+using HortiBts.Api.Repositories.Crop;
 using HortiBts.Api.Repositories.Dashboard.Admin;
 using HortiBts.Api.Repositories.Dashboard.District;
 using HortiBts.Api.Repositories.Dashboard.RHEO;
 using HortiBts.Api.Repositories.Districts;
+using HortiBts.Api.Repositories.EndDate;
 using HortiBts.Api.Repositories.Farmers;
 using HortiBts.Api.Repositories.FinancialYears;
 using HortiBts.Api.Repositories.HPMIS;
+using HortiBts.Api.Repositories.InvalidWords;
+using HortiBts.Api.Repositories.Khasra;
+using HortiBts.Api.Repositories.Machinery;
 using HortiBts.Api.Repositories.MIDHComponents;
 using HortiBts.Api.Repositories.MIDHSchemes;
 using HortiBts.Api.Repositories.Notices;
 using HortiBts.Api.Repositories.Officers;
+using HortiBts.Api.Repositories.Registration.BacklogRegistration;
+using HortiBts.Api.Repositories.Registration.NewRegistration;
 using HortiBts.Api.Repositories.Reports.Component;
 using HortiBts.Api.Repositories.Reports.CurrentFY.Applications;
 using HortiBts.Api.Repositories.Reports.HPMIS;
@@ -33,6 +42,7 @@ using HortiBts.Api.Repositories.Units;
 using HortiBts.Api.Repositories.Users;
 using HortiBts.Api.Repositories.Villages;
 using HortiBts.Api.Services.Soil;
+using HortiBts.Api.Services.Ufp;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
@@ -55,9 +65,10 @@ builder.Services.AddScoped<IDbConnectionFactory, MySqlConnectionFactory>();
 
 // ── Services
 builder.Services.AddHttpClient<ISoilDetailsService, SoilDetailsService>();
+builder.Services.AddHttpClient<IUfpService, UfpService>();
 
 // Authentication and Authorization Related
-builder.Services.AddScoped<IAuthRepository, AuthRepository>();
+builder.Services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
 builder.Services.AddScoped<ILoginRepository, LoginRepository>();
 builder.Services.AddScoped<IPasswordPolicyRepository, PasswordPolicyRepository>();
 builder.Services.AddScoped<ILoginHistoryRepository, LoginHistoryRepository>();
@@ -72,6 +83,11 @@ builder.Services.AddScoped<IVillagesRepository, VillagesRepository>();
 builder.Services.AddScoped<IFinancialYearsRepository, FinancialYearsRepository>();
 builder.Services.AddScoped<IOfficersRepository, OfficersRepository>();
 builder.Services.AddScoped<IUsersRepository, UsersRepository>();
+builder.Services.AddScoped<ICategoriesRepository, CategoriesRepository>();
+builder.Services.AddScoped<IBankRepository, BankRepository>();
+builder.Services.AddScoped<IEndDateRepository, EndDateRepository>();
+builder.Services.AddScoped<IMachineryRepository, MachineryRepository>();
+builder.Services.AddScoped<ICropRepository, CropRepository>();
 
 // Dashboard Related
 builder.Services.AddScoped<IAdminDashboardRepository, AdminDashboardRepository>();
@@ -118,11 +134,21 @@ builder.Services.AddScoped<ISchemeWiseOldBeneficiaryApplicationRepository, Schem
 
 builder.Services.AddScoped<IFarmersDetailsByApplicationIdRepository, FarmersDetailsByApplicationIdRepository>();
 builder.Services.AddScoped<IFarmersDetailsRepository, FarmersDetailsRepository>();
+builder.Services.AddScoped<IFarmerDetailsByAadhaarRepository, FarmerDetailsByAadhaarRepository>();
+builder.Services.AddScoped<IFarmerDetailsFromAgriSocietyByUFIDRepository, FarmerDetailsFromAgriSocietyByUFIDRepository>();
+builder.Services.AddScoped<IFarmerDetailsByHFIDRepository, FarmerDetailsByHFIDRepository>();
 
 builder.Services.AddScoped<IApproveRejectFarmerApplicationByDDHRepository, ApproveRejectFarmerApplicationByDDHRepository>();
 builder.Services.AddScoped<IApproveRejectFarmerApplicationByRHEORepository, ApproveRejectFarmerApplicationByRHEORepository>();
 
 builder.Services.AddScoped<IApprovedApplicationsWithNoAddedBenefitsRepository, ApprovedApplicationsWithNoAddedBenefitsRepository>();
+
+// Registration Related
+builder.Services.AddScoped<IFarmerLandDetailsByHFIDRepository, FarmerLandDetailsByHFIDRepository>();
+builder.Services.AddScoped<IKhasraUsageRepository, KhasraUsageRepository>();
+builder.Services.AddScoped<IBacklogRegistrationRepository, BacklogRegistrationRepository>();
+builder.Services.AddScoped<IInvalidWordsRepository, InvalidWordsRepository>();
+builder.Services.AddScoped<INewRegistrationRepository, NewRegistrationRepository>();
 
 // CORS: required because the Blazor client is a STANDALONE app (separate origin),
 // not hosted by this server project. Update the origin list for your actual client URLs.

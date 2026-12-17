@@ -1,6 +1,5 @@
 ﻿using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.Users;
-using System.Net.Http.Json;
 
 namespace HortiBts.Client.Services.Users
 {

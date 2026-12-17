@@ -9,7 +9,8 @@ namespace HortiBts.Api.Repositories.Benefits
     public interface IBenefitsRepository
     {
         Task<Result<List<BenefitsTypeDto>>> GetBenefitsTypeAsync();
-        Task<Result<List<BenefitsListDto>>> GetBenefitsListAsync();
+        Task<Result<List<BenefitsDto>>> GetBenefitsListAsync();
+        Task<Result<List<BenefitsDto>>> GetBenefitsByTypeAsync(int benefitTypeId);
         Task<Result<int>> SaveBenefitAsync(AddBenefitDto dto, string insertedBy, string clientIp);
         Task<Result<bool>> UpdateFlagAsync(int benefitId, bool flag, string userId, string clientIp);
     }
@@ -38,7 +39,7 @@ namespace HortiBts.Api.Repositories.Benefits
             }
         }
 
-        public async Task<Result<List<BenefitsListDto>>> GetBenefitsListAsync()
+        public async Task<Result<List<BenefitsDto>>> GetBenefitsListAsync()
         {
             try
             {
@@ -56,12 +57,35 @@ namespace HortiBts.Api.Repositories.Benefits
                        INNER JOIN mas_benefit_type mbt
                                ON mbt.benefit_type_id = mu.benefit_type_id
                 """;
-                var result = await connection.QueryAsync<BenefitsListDto>(sql);
-                return Result<List<BenefitsListDto>>.Success(result.ToList());
+                var result = await connection.QueryAsync<BenefitsDto>(sql);
+                return Result<List<BenefitsDto>>.Success(result.ToList());
             }
             catch (Exception ex)
             {
-                return Result<List<BenefitsListDto>>.Failure($"Failed to fetch benefits list: {ex.Message}");
+                return Result<List<BenefitsDto>>.Failure($"Failed to fetch benefits list: {ex.Message}");
+            }
+        }
+
+        public async Task<Result<List<BenefitsDto>>> GetBenefitsByTypeAsync(int benefitTypeId)
+        {
+            try
+            {
+                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+                const string sql = """
+                SELECT 
+                    mu.benefit_id AS BenefitId,
+                    mu.benefit_type_id AS BenefitTypeId,
+                    mu.benefit_name_en AS BenefitNameEn,
+                    mu.benefit_name_hi AS BenefitNameHi
+                FROM mas_benefit mu
+                WHERE mu.flag=1 AND mu.benefit_type_id=@BenefitTypeId
+                """;
+                var result = await connection.QueryAsync<BenefitsDto>(sql, new { BenefitTypeId = benefitTypeId });
+                return Result<List<BenefitsDto>>.Success(result.ToList());
+            }
+            catch (Exception ex)
+            {
+                return Result<List<BenefitsDto>>.Failure($"Failed to fetch benefits by type: {ex.Message}");
             }
         }
 

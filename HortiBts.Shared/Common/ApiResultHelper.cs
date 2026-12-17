@@ -5,9 +5,7 @@ namespace HortiBts.Shared.Common
 {
     public static class ApiResultHelper
     {
-        public static async Task<Result<T>> ReadResultAsync<T>(
-            HttpResponseMessage response,
-            CancellationToken cancellationToken = default)
+        public static async Task<Result<T>> ReadResultAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken = default)
         {
             string raw;
 
@@ -72,9 +70,7 @@ namespace HortiBts.Shared.Common
         }
 
         // Non-generic overload for endpoints returning bare Result (not Result<T>)
-        public static async Task<Result> ReadResultAsync(
-            HttpResponseMessage response,
-            CancellationToken cancellationToken = default)
+        public static async Task<Result> ReadResultAsync(HttpResponseMessage response, CancellationToken cancellationToken = default)
         {
             string raw;
 

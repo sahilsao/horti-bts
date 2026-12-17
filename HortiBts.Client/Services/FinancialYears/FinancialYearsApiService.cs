@@ -9,7 +9,7 @@ namespace HortiBts.Client.Services.FinancialYears
         {
             try
             {
-                var response = await http.GetAsync("api/financial-years/fyears-for-report");
+                var response = await http.GetAsync("api/financial-years/all");
                 return await ApiResultHelper.ReadResultAsync<List<FinancialYearDto>>(response);
             }
             catch (Exception ex)
@@ -17,5 +17,6 @@ namespace HortiBts.Client.Services.FinancialYears
                 return Result<List<FinancialYearDto>>.Failure($"Failed to fetch financial years: {ex.Message}");
             }
         }
+
     }
 }

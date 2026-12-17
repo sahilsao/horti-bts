@@ -1,5 +1,4 @@
 using HortiBts.Api.Repositories.Dashboard.RHEO;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.Dashboard.RHEO

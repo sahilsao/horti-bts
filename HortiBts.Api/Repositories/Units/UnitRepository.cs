@@ -8,12 +8,12 @@ namespace HortiBts.Api.Repositories.Units
     public interface IUnitRepository
     {
         /// <summary>Returns all units</summary>
-        Task<Result<List<UnitDto>>> GetUnitsAsync();
+        Task<Result<List<UnitsDto>>> GetUnitsAsync();
     }
 
     public class UnitRepository(IDbConnectionFactory dbFactory) : IUnitRepository
     {
-        public async Task<Result<List<UnitDto>>> GetUnitsAsync()
+        public async Task<Result<List<UnitsDto>>> GetUnitsAsync()
         {
             try
             {
@@ -27,12 +27,12 @@ namespace HortiBts.Api.Repositories.Units
                     flag AS Flag
                 FROM mas_units WHERE flag = 'Y' ORDER BY unit_id
                 """;
-                var result = await connection.QueryAsync<UnitDto>(sql);
-                return Result<List<UnitDto>>.Success(result.ToList());
+                var result = await connection.QueryAsync<UnitsDto>(sql);
+                return Result<List<UnitsDto>>.Success(result.ToList());
             }
             catch (Exception ex)
             {
-                return Result<List<UnitDto>>.Failure($"Failed to fetch units: {ex.Message}");
+                return Result<List<UnitsDto>>.Failure($"Failed to fetch units: {ex.Message}");
             }
         }
     }

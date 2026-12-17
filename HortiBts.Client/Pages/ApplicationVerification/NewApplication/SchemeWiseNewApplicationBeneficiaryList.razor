@@ -2,7 +2,7 @@
 @page "/district/scheme-wise-new-application-beneficiary-list/{SchemeTypeId:int}/{SchemeId:int}/{DistrictCode:int}/{FinancialYear:int}"
 @attribute [Authorize(Roles = "District")]
 @using HortiBts.Client.Services.ApplicationVerification.NewApplication
-@using HortiBts.Client.Services.Auth
+@using HortiBts.Client.Services.Authentication
 @using HortiBts.Client.Services.FinancialYears
 @using HortiBts.Client.Services.Reports
 @using HortiBts.Client.Services.Schemes
@@ -41,8 +41,8 @@
 <MudGrid Spacing="3" Class="mb-4">
     <MudItem xs="12" sm="4">
         <MudSelect T="int?" Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
-                   @bind-Value="_selectedFinancialYear" Variant="Variant.Outlined" FullWidth="true" Class="mb-3"
-                   Required="true">
+                   @bind-Value="_selectedFinancialYear" Variant="Variant.Outlined" FullWidth  Class="mb-3"
+                   Required>
             @foreach (var f in _finyears)
             {
                 <MudSelectItem T="int?" Value="@((int?)f.Id)">
@@ -54,7 +54,7 @@
 
     <MudItem xs="12" sm="4">
         <MudSelect T="int?" Value="_selectedSchemeTypeId" ValueChanged="OnSchemeTypeChanged"
-                   Label="@Lang.Text("Scheme Type", "योजना का प्रकार")" Variant="Variant.Outlined" Required="true">
+                   Label="@Lang.Text("Scheme Type", "योजना का प्रकार")" Variant="Variant.Outlined" Required>
 
             @foreach (var st in _schemesTypes)
             {
@@ -73,7 +73,7 @@
     <!-- Scheme -->
     <MudItem xs="12" sm="5">
         <MudSelect T="int?" @bind-Value="_selectedSchemeId" Label="@Lang.Text("Scheme", "योजना")"
-                   Variant="Variant.Outlined" Required="true" Disabled="@(!_schemes.Any())">
+                   Variant="Variant.Outlined" Required Disabled="@(!_schemes.Any())">
 
 
             @foreach (var scheme in _schemes)
@@ -90,11 +90,11 @@
         </MudSelect>
     </MudItem>
 </MudGrid>
-<MudStack Row="true" Spacing="1">
+<MudStack Row  Spacing="1">
     <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="LoadReport" Disabled="_isLoading">
         @if (_isLoading)
         {
-            <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+            <MudProgressCircular Size="Size.Small" Indeterminate  Class="mr-2" />
             <span>@Lang.Text("Loading...", "लोड हो रहा है...")</span>
         }
         else
@@ -110,8 +110,8 @@
 @if (_reportData.Any())
 {
     <MudText Typo="Typo.body2" Class="mt-4">@Lang.Text("Please approve farmers on a first-come, first-served basis. Approvals for farmers must be processed separately for each scheme.", "कृपया पहले आओ पहले पाओ के आधार पर कृषकों का स्वीकृत करे| प्रत्येक योजना के लिए कृषकों का स्वीकृत पृथक पृथक किया जाना है।")</MudText>
-    <MudTable Items="_filteredReportData" SortLabel="Sort By" Bordered="true" HeaderClass="report-header-row" Dense="true"
-              Hover="true" Elevation="1" Class="mt-4">
+    <MudTable Items="_filteredReportData" SortLabel="Sort By" Bordered  HeaderClass="report-header-row" Dense 
+              Hover  Elevation="1" Class="mt-4">
         <ToolBarContent>
             <MudText Typo="Typo.h6">
                 @Lang.Text("List of Farmers ", "कृषकों की सूची ")
@@ -119,7 +119,7 @@
             </MudText>
             <MudSpacer />
             <MudTextField @bind-Value="_searchString" Placeholder="@Lang.Text("Search", "खोजें")"
-                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" Class="mr-4" />
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate  Class="mr-4" />
             <MudTooltip Text="@Lang.Text("Export to Excel", "एक्सेल में निर्यात करें")">
                 <MudIconButton Icon="@Icons.Custom.FileFormats.FileExcel" Color="Color.Success" OnClick="ExportToExcel" />
             </MudTooltip>
@@ -223,7 +223,7 @@
                                 <MudButton
                                     Variant="Variant.Filled"
                                     Color="Color.Primary"
-                                    FullWidth="true"
+                                    FullWidth 
                                     Href="@($"district/approve-reject-farmer-new-application/{context.ApplicationId}")">
                                     @Lang.Text("Approve", "अप्रूव")
                                 </MudButton>
@@ -231,7 +231,7 @@
                                 <MudButton
                                     Variant="Variant.Filled"
                                     Color="Color.Error"
-                                    FullWidth="true"
+                                    FullWidth 
                                     Href="@($"district/approve-reject-farmer-new-application/{context.ApplicationId}")">
                                     @Lang.Text("Reject", "रिजेक्ट")
                                 </MudButton>

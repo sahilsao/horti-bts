@@ -4,21 +4,30 @@ using HortiBts.Client.MultiLanguage;
 using HortiBts.Client.Services.AddBeneficiaryGrant;
 using HortiBts.Client.Services.ApplicationVerification.NewApplication;
 using HortiBts.Client.Services.ApplicationVerification.OldApplication;
-using HortiBts.Client.Services.Auth;
+using HortiBts.Client.Services.Authentication;
+using HortiBts.Client.Services.Bank;
 using HortiBts.Client.Services.Benefits;
+using HortiBts.Client.Services.Categories;
 using HortiBts.Client.Services.Common;
 using HortiBts.Client.Services.Components;
+using HortiBts.Client.Services.Crop;
 using HortiBts.Client.Services.Dashboard.Admin;
 using HortiBts.Client.Services.Dashboard.District;
 using HortiBts.Client.Services.Dashboard.RHEO;
 using HortiBts.Client.Services.Districts;
+using HortiBts.Client.Services.EndDate;
 using HortiBts.Client.Services.Farmers;
 using HortiBts.Client.Services.FinancialYears;
 using HortiBts.Client.Services.HPMIS;
+using HortiBts.Client.Services.InvalidWords;
+using HortiBts.Client.Services.Khasra;
+using HortiBts.Client.Services.Machinery;
 using HortiBts.Client.Services.MIDHComponents;
 using HortiBts.Client.Services.MIDHSchemes;
+using HortiBts.Client.Services.NewRegistration;
 using HortiBts.Client.Services.Notices;
 using HortiBts.Client.Services.Officers;
+using HortiBts.Client.Services.Registration.BacklogRegistration;
 using HortiBts.Client.Services.Reports;
 using HortiBts.Client.Services.Reports.Component;
 using HortiBts.Client.Services.Reports.CurrentFY.Applications;
@@ -32,6 +41,7 @@ using HortiBts.Client.Services.Schemes;
 using HortiBts.Client.Services.Soil;
 using HortiBts.Client.Services.SubDistricts;
 using HortiBts.Client.Services.Target;
+using HortiBts.Client.Services.Ufp;
 using HortiBts.Client.Services.Units;
 using HortiBts.Client.Services.Users;
 using HortiBts.Client.Services.Villages;
@@ -48,7 +58,10 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddMudServices(config =>
 {
     config.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.BottomRight;
+    config.SnackbarConfiguration.ClearAfterNavigation = true;
+
 });
+
 
 builder.Services.AddApexCharts(e =>
 {
@@ -63,14 +76,14 @@ builder.Services.AddApexCharts(e =>
     };
 });
 
-// ── Auth
+// ── Authentication
 
 builder.Services.AddScoped<TokenAuthenticationStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<TokenAuthenticationStateProvider>());
 builder.Services.AddAuthorizationCore();
 builder.Services.AddTransient<AuthorizationMessageHandler>();
 builder.Services.AddTransient<RefreshTokenDelegatingHandler>();
-builder.Services.AddScoped<AuthApiService>();
+builder.Services.AddScoped<AuthenticationApiService>();
 builder.Services.AddScoped<IUserContextService, UserContextService>();
 builder.Services.AddScoped<LocalStorageService>();
 
@@ -78,6 +91,7 @@ builder.Services.AddScoped<LocalStorageService>();
 builder.Services.AddHttpClient("Api", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"] ?? "http://localhost:5170");
+    client.Timeout = TimeSpan.FromMinutes(10);
 })
 .AddHttpMessageHandler<RefreshTokenDelegatingHandler>()
 .AddHttpMessageHandler<AuthorizationMessageHandler>();
@@ -100,6 +114,11 @@ builder.Services.AddScoped<FinancialYearsApiService>();
 builder.Services.AddScoped<OfficersApiService>();
 builder.Services.AddScoped<ExcelExportService>();
 builder.Services.AddScoped<UsersApiService>();
+builder.Services.AddScoped<CategoriesApiService>();
+builder.Services.AddScoped<BankApiService>();
+builder.Services.AddScoped<EndDateApiService>();
+builder.Services.AddScoped<MachineryApiService>();
+builder.Services.AddScoped<CropApiService>();
 
 // Dashboard Related
 builder.Services.AddScoped<AdminDashboardApiService>();
@@ -146,10 +165,23 @@ builder.Services.AddScoped<SchemeWiseOldBeneficiaryApplicationApiService>();
 
 builder.Services.AddScoped<FarmersDetailsByApplicationIdApiService>();
 builder.Services.AddScoped<FarmersDetailsApiService>();
+builder.Services.AddScoped<FarmerDetailsByAadhaarApiService>();
+builder.Services.AddScoped<FarmerDetailsFromAgriSocietyByUFIDApiService>();
+builder.Services.AddScoped<FarmerDetailsByHFIDApiService>();
 
 builder.Services.AddScoped<ApproveRejectFarmerApplicationByDDHApiService>();
 builder.Services.AddScoped<ApproveRejectFarmerApplicationByRHEOApiService>();
 builder.Services.AddScoped<ApprovedApplicationsWithNoAddedBenefitsApiService>();
+
+//Registration Related
+builder.Services.AddScoped<BacklogRegistrationApiService>();
+builder.Services.AddScoped<FarmerLandDetailsByHfidApiService>();
+builder.Services.AddScoped<KhasraUsageApiService>();
+builder.Services.AddScoped<UfpApiService>();
+builder.Services.AddScoped<InvalidWordsApiService>();
+
+
+builder.Services.AddScoped<NewRegistrationApiService>();
 
 builder.Logging.AddFilter("Microsoft.AspNetCore.Authorization.DefaultAuthorizationService", LogLevel.Warning);
 

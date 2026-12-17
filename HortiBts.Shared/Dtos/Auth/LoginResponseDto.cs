@@ -1,4 +1,4 @@
-﻿namespace HortiBts.Shared.Dtos.Auth
+﻿namespace HortiBts.Shared.Dtos.Authentication
 {
     public record LoginResponseDto(
         string AccessToken,

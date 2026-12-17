@@ -43,7 +43,7 @@
             <!-- Scheme Type -->
             <MudItem xs="12" sm="4">
                 <MudSelect T="int?" Value="_selectedSchemeTypeId" ValueChanged="OnSchemeTypeChanged"
-                           Label="@Lang.Text("Scheme Type", "योजना का प्रकार")" Variant="Variant.Outlined" Required="true">
+                           Label="@Lang.Text("Scheme Type", "योजना का प्रकार")" Variant="Variant.Outlined" Required>
 
                     @foreach (var type in _schemeTypes)
                     {
@@ -60,7 +60,7 @@
             <!-- MIDH Scheme -->
             <MudItem xs="12" sm="4">
                 <MudSelect T="int?" Value="_selectedMidhSchemeId" ValueChanged="OnMidhSchemeChanged"
-                           Label="@Lang.Text("MIDH Scheme", "MIDH योजना")" Variant="Variant.Outlined" Required="true"
+                           Label="@Lang.Text("MIDH Scheme", "MIDH योजना")" Variant="Variant.Outlined" Required
                            Disabled="@(!_midhSchemes.Any())">
 
                     @foreach (var scheme in _midhSchemes)
@@ -76,7 +76,7 @@
             <MudItem xs="12" sm="4">
                 <MudSelect T="int?" Value="_selectedMidhComponentTypeId" ValueChanged="OnMidhComponentTypeChanged"
                            Label="@Lang.Text("MIDH Component Type", "MIDH घटक प्रकार")" Variant="Variant.Outlined"
-                           Required="true" Disabled="@(!_midhComponentsTypes.Any())">
+                           Required Disabled="@(!_midhComponentsTypes.Any())">
 
                     @foreach (var type in _midhComponentsTypes)
                     {
@@ -90,7 +90,7 @@
             <!-- Component -->
             <MudItem xs="12" sm="9">
                 <MudSelect T="int?" @bind-Value="_selectedMidhComponentId"
-                           Label="@Lang.Text("MIDH Component", "MIDH घटक")" Variant="Variant.Outlined" Required="true"
+                           Label="@Lang.Text("MIDH Component", "MIDH घटक")" Variant="Variant.Outlined" Required
                            Disabled="@(!_midhComponents.Any())">
 
                     @foreach (var type in _midhComponents)
@@ -106,43 +106,43 @@
             <MudItem xs="12" sm="3">
                 <MudNumericField T="int?" @bind-Value="_midhSubComponentId"
                                  Label="@Lang.Text("MIDH Sub Component ID","MIDH उप घटक ID")" Variant="Variant.Outlined"
-                                 Required="true" Immediate="true" />
+                                 Required Immediate  />
             </MudItem>
 
             <!-- English Name -->
             <MudItem xs="12" sm="6">
                 <MudTextField @bind-Value="_midhSubComponentNameEn" @ref="_midhSubComponentNameEnField"
                               Label="@Lang.Text("MIDH Sub Component Name (English)","MIDH उप घटक का नाम (अंग्रेज़ी)")"
-                              Variant="Variant.Outlined" Required="true"
+                              Variant="Variant.Outlined" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishHindiWithSpecialCharsName(value,Lang.Text)))"
-                              Immediate="true" />
+                              Immediate  />
             </MudItem>
 
             <!-- Hindi Name -->
             <MudItem xs="12" sm="6">
                 <MudTextField @bind-Value="_midhSubComponentNameHi"
                               Label="@Lang.Text("MIDH Sub Component Name (Hindi)","MIDH उप घटक का नाम (हिंदी)")"
-                              Variant="Variant.Outlined" Required="true"
+                              Variant="Variant.Outlined" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishHindiWithSpecialCharsName(value,Lang.Text)))"
-                              Immediate="true" />
+                              Immediate  />
             </MudItem>
 
             <!-- English Description -->
             <MudItem xs="12" sm="6">
                 <MudTextField @bind-Value="_midhSubComponentDescriptionEn"
                               Label="@Lang.Text("MIDH Sub Component Description (English)","MIDH उप घटक का विवरण (अंग्रेज़ी)")"
-                              Variant="Variant.Outlined" Lines="3" Required="true"
+                              Variant="Variant.Outlined" Lines="3" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.EnglishDescription(value,Lang.Text)))"
-                              Immediate="true" />
+                              Immediate  />
             </MudItem>
 
             <!-- Hindi Description -->
             <MudItem xs="12" sm="6">
                 <MudTextField @bind-Value="_midhSubComponentDescriptionHi"
                               Label="@Lang.Text("MIDH Sub Component Description (Hindi)","MIDH उप घटक का विवरण (हिंदी)")"
-                              Variant="Variant.Outlined" Lines="3" Required="true"
+                              Variant="Variant.Outlined" Lines="3" Required
                               Validation="@(new Func<string, string?>(value => FieldValidators.HindiDescription(value,Lang.Text)))"
-                              Immediate="true" />
+                              Immediate  />
             </MudItem>
 
         </MudGrid>
@@ -150,13 +150,13 @@
     </div>
 
     <!-- Buttons -->
-    <MudStack Row="true" Spacing="1">
+    <MudStack Row  Spacing="1">
 
         <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="SaveMidhComponentType" Disabled="_isLoading">
 
             @if (_isLoading)
             {
-                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                <MudProgressCircular Size="Size.Small" Indeterminate  Class="mr-2" />
 
                 <span>
                     @Lang.Text("Saving...", "सुरक्षित हो रहा है...")
@@ -186,14 +186,14 @@
 <!-- MIDH Component Type List -->
 @if (_midhSubComponents.Any())
 {
-    <MudTable Items="_filteredMidhSubComponents" Dense="true" Hover="true" Elevation="1" Class="mt-4">
+    <MudTable Items="_filteredMidhSubComponents" Dense  Hover  Elevation="1" Class="mt-4">
         <ToolBarContent>
             <MudText Typo="Typo.h6">
                 @Lang.Text("MIDH Sub Component", "MIDH उप घटक")
             </MudText>
             <MudSpacer />
             <MudTextField @bind-Value="_searchString" Placeholder="@Lang.Text("Search", "खोजें")"
-                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" />
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate  />
 
         </ToolBarContent>
         <HeaderContent>
@@ -270,7 +270,7 @@
                            Color="Color.Success" Disabled="@_togglingIds.Contains(context.SubComponentId)" />
             </MudTd>
             <MudTd DataLabel="@Lang.Text("Edit", "संपादित करें")">
-                <MudStack Row="true" Spacing="1">
+                <MudStack Row  Spacing="1">
                     <MudTooltip Text="@Lang.Text("Edit", "संपादित करें")">
                         <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Primary" Size="Size.Small"
                                        OnClick="@(() => LoadForEdit(context))" />

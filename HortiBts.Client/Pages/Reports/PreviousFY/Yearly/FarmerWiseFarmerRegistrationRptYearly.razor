@@ -1,6 +1,6 @@
 ﻿@page "/reports/yearly/previous/farmerwise-farmer-registration-report"
 @page "/reports/yearly/previous/farmerwise-farmer-registration-report/{DepartmentCode:int}/{DistrictCode:int}/{SubDistrictCode:int}/{VillageCode:int}/{OfficerCode:int}/{FinancialYear:int}/{SchemeTypeId:int}/{SchemeId:int}/{ComponentId:int}"
-@using HortiBts.Client.Services.Auth
+@using HortiBts.Client.Services.Authentication
 @using HortiBts.Client.Services.Components
 @using HortiBts.Client.Services.Districts
 @using HortiBts.Client.Services.FinancialYears
@@ -143,8 +143,8 @@
         <MudSelect T="int?"
                    Label="@Lang.Text("Select Financial Year", "वित्त वर्ष चुने")"
                    @bind-Value="_selectedFinancialYear"
-                   Variant="Variant.Outlined" FullWidth="true" Class="mb-3"
-                   Required="true">
+                   Variant="Variant.Outlined" FullWidth  Class="mb-3"
+                   Required>
             @foreach (var f in _finyears)
             {
                 <MudSelectItem T="int?" Value="@((int?)f.Id)">
@@ -161,7 +161,7 @@
                    ValueChanged="OnSchemeTypeChanged"
                    Label="@Lang.Text("Scheme Type", "योजना का प्रकार")"
                    Variant="Variant.Outlined"
-                   Required="true">
+                   Required>
 
             <MudSelectItem T="int?" Value="0">
                 @Lang.Text("All", "सभी")
@@ -189,7 +189,7 @@
                    ValueChanged="OnSchemeChanged"
                    Label="@Lang.Text("Scheme", "योजना")"
                    Variant="Variant.Outlined"
-                   Required="true"
+                   Required
                    Disabled="@(!_schemes.Any())">
 
             <MudSelectItem T="int?" Value="0">
@@ -218,7 +218,7 @@
                    @bind-Value="_selectedComponentId"
                    Label="@Lang.Text("Component", "घटक")"
                    Variant="Variant.Outlined"
-                   Required="true"
+                   Required
                    Disabled="@(!_components.Any())">
 
             <MudSelectItem T="int?" Value="0">
@@ -242,7 +242,7 @@
     </MudItem>
 
 </MudGrid>
-<MudStack Row="true" Spacing="1">
+<MudStack Row  Spacing="1">
     <MudButton Variant="Variant.Filled"
                Color="Color.Success"
                OnClick="LoadReport"
@@ -250,7 +250,7 @@
         @if (_isLoading)
         {
             <MudProgressCircular Size="Size.Small"
-                                 Indeterminate="true"
+                                 Indeterminate 
                                  Class="mr-2" />
             <span>@Lang.Text("Loading...", "लोड हो रहा है...")</span>
         }
@@ -287,10 +287,10 @@
     </MudStack>
     <MudTable Items="_filteredReportData"
               SortLabel="Sort By"
-              Dense="true"
-              Bordered="true"
+              Dense 
+              Bordered 
               HeaderClass="report-header-row"
-              Hover="true"
+              Hover 
               Elevation="1"
               Class="mt-4">
         <ToolBarContent>
@@ -301,7 +301,7 @@
             <MudSpacer />
             <MudTextField @bind-Value="_searchString" Placeholder="@Lang.Text("Search", "खोजें")"
                           Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
-                          Immediate="true" Class="mr-4" />
+                          Immediate  Class="mr-4" />
             <MudTooltip Text="@Lang.Text("Export to Excel", "एक्सेल में निर्यात करें")">
                 <MudIconButton Icon="@Icons.Custom.FileFormats.FileExcel" Color="Color.Success" OnClick="ExportToExcel" />
             </MudTooltip>

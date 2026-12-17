@@ -1,5 +1,3 @@
-using System;
-
 namespace HortiBts.Shared.Dtos.Dashboard.RHEO;
 
 public class ApplicationRegistrationTrendDto

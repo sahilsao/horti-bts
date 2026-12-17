@@ -26,13 +26,34 @@
 </head>
 
 <body>
+
     <div id="app">
-        <svg class="loading-progress">
-            <circle r="40%" cx="50%" cy="50%" />
-            <circle r="40%" cx="50%" cy="50%" />
-        </svg>
-        <div class="loading-progress-text"></div>
+
+        <div id="loading-screen" style="height:100%;width:100%;margin:0;position:fixed;background-color:#FBF8F1;">
+
+            <div
+                style="display: flex;flex-direction:column;gap:32px;justify-content: center;align-items:center;height:100%;width:100%;">
+                <center>
+                    <strong>
+                        संचालनालय <br />
+                        उद्यानिकी एवं प्रक्षेत्र वानिकी, छत्तीसगढ़<br />
+                        (छत्तीसगढ़ शासन, कृषि विकास एवं किसान कल्याण तथा जैव प्रौद्योगिकी विभाग)
+                    </strong>
+                </center>
+                <img src="images/icons/Coat_of_arms_of_Chhattisgarh.svg" alt="Logo" height="250px" />
+                <!-- Progress bar -->
+                <div role="progressbar" aria-label="Loading"
+                    style="width:240px;max-width:60%;height:4px;border-radius:2px;overflow:hidden;background-color:#FBF8F1;">
+                    <!-- Blazor sets this variable as the app downloads. -->
+                    <div
+                        style="width:var(--blazor-load-percentage, 0%);height:100%;background-color:#52B788;transition:width 0.2s ease-out;">
+                    </div>
+                </div>
+            </div>
+
+        </div>
     </div>
+
 
     <div id="blazor-error-ui">
         An unhandled error has occurred.

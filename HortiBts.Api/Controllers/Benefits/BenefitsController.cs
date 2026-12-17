@@ -53,6 +53,27 @@ namespace HortiBts.Api.Controllers.Benefits
             }
         }
 
+        [HttpGet("benefits-by-type")]
+        [EndpointSummary("Get benefits by type")]
+        [EndpointDescription("Retrieves the list of benefits for a specific benefit type.")]
+        public async Task<IActionResult> GetBenefitsByType([FromQuery] int benefitTypeId)
+        {
+            try
+            {
+                var result = await benefitsRepository.GetBenefitsByTypeAsync(benefitTypeId);
+
+                if (!result.IsSuccess)
+                    return Problem(detail: result.Error, statusCode: 500);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to load benefits by type.");
+                return Problem(detail: "Failed to load benefits by type.", statusCode: 500);
+            }
+        }
+
         [HttpPost("save-benefit-data")]
         [EndpointSummary("Save a new benefit")]
         [EndpointDescription("Inserts a new benefit record linked to a benefit type.")]

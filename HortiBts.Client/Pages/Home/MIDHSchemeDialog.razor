@@ -10,7 +10,7 @@
         </MudText>
     </TitleContent>
     <DialogContent>
-        <MudSimpleTable Dense="true" Striped="true" Elevation="0" Class="mb-4">
+        <MudSimpleTable Dense  Striped  Elevation="0" Class="mb-4">
             <tbody>
                 <tr>
                     <td style="width: 40%;"><b>@Lang.Text("MIDH Scheme Id", "MIDH योजना आईडी")</b></td>
@@ -51,11 +51,11 @@
 
         @if (_loading)
         {
-            <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+            <MudProgressLinear Indeterminate  Color="Color.Primary" />
         }
         else if (_loadError is not null)
         {
-            <MudAlert Severity="Severity.Warning" Dense="true">
+            <MudAlert Severity="Severity.Warning" Dense >
                 @Lang.Text("Could not load documents for this scheme.", "इस योजना के दस्तावेज़ लोड नहीं हो सके।")
             </MudAlert>
         }
@@ -79,7 +79,7 @@
         }
     </DialogContent>
     <DialogActions>
-        <MudStack Row="true" Justify="Justify.Center" Class="w-100 mb-2">
+        <MudStack Row  Justify="Justify.Center" Class="w-100 mb-2">
             <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Close">
                 @Lang.Text("Close", "बंद करें")
             </MudButton>

@@ -16,7 +16,7 @@ namespace HortiBts.Api.Repositories.Farmers
         {
             try
             {
-                using var connection = dbFactory.CreateConnection(HortiDb.NewUfp);
+                using var connection = dbFactory.CreateConnection(HortiDb.NewUfpLive);
                 const string sql = """
                 WITH crop AS(
                 SELECT DISTINCT
