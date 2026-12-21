@@ -5,11 +5,14 @@ namespace HortiBts.Client.Services.NewRegistration
 {
     public class NewRegistrationApiService(HttpClient http)
     {
-        public async Task<Result<List<BeneficiaryHistoryCheckDto>>> GetBeneficiaryHistoryCheckAsync(string khasraNo, string componentId, string villageCode)
+        public async Task<Result<List<BeneficiaryHistoryCheckDto>>> GetBeneficiaryHistoryCheckAsync(int ufId, string khasraNo, string componentId, string villageCode)
         {
             try
             {
-                var response = await http.GetAsync($"api/new-registration/check-beneficiary-last-year-data?khasraNo={khasraNo}&componentId={componentId}&villageCode={villageCode}");
+                var url = $"api/new-registration/check-beneficiary-last-year-data" +
+                            $"?ufId={ufId}&khasraNo={Uri.EscapeDataString(khasraNo)}" +
+                            $"&componentId={componentId}&villageCode={villageCode}";
+                var response = await http.GetAsync(url);
                 return await ApiResultHelper.ReadResultAsync<List<BeneficiaryHistoryCheckDto>>(response);
             }
             catch (Exception ex)
@@ -18,5 +21,17 @@ namespace HortiBts.Client.Services.NewRegistration
             }
         }
 
+        public async Task<Result<SubmitApplicationResult>> SubmitApplicationAsync(SubmitApplicationRequest request)
+        {
+            try
+            {
+                var response = await http.PostAsJsonAsync("api/new-registration/submit", request);
+                return await ApiResultHelper.ReadResultAsync<SubmitApplicationResult>(response);
+            }
+            catch (Exception ex)
+            {
+                return Result<SubmitApplicationResult>.Failure($"Failed to submit: {ex.Message}");
+            }
+        }
     }
 }

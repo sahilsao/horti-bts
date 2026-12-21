@@ -41,6 +41,7 @@ using HortiBts.Api.Repositories.Target;
 using HortiBts.Api.Repositories.Units;
 using HortiBts.Api.Repositories.Users;
 using HortiBts.Api.Repositories.Villages;
+using HortiBts.Api.Services.Land;
 using HortiBts.Api.Services.Soil;
 using HortiBts.Api.Services.Ufp;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -149,6 +150,7 @@ builder.Services.AddScoped<IKhasraUsageRepository, KhasraUsageRepository>();
 builder.Services.AddScoped<IBacklogRegistrationRepository, BacklogRegistrationRepository>();
 builder.Services.AddScoped<IInvalidWordsRepository, InvalidWordsRepository>();
 builder.Services.AddScoped<INewRegistrationRepository, NewRegistrationRepository>();
+builder.Services.AddScoped<ILandVerificationService, LandVerificationService>();
 
 // CORS: required because the Blazor client is a STANDALONE app (separate origin),
 // not hosted by this server project. Update the origin list for your actual client URLs.

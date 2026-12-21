@@ -1,10 +1,8 @@
 ﻿@page "/new-registration"
-
 @page "/rheo/new-registration"
 
 @using System.Globalization
 @using HortiBts.Client.Services.Bank
-
 @using HortiBts.Client.Services.Categories
 @using HortiBts.Client.Services.Components
 @using HortiBts.Client.Services.Crop
@@ -266,7 +264,7 @@
 
                         <MudItem xs="12" sm="4">
                             <MudTextField T="string" @bind-Value="_address"
-                                          Label="@Lang.Text("Village / City", "गाँव / शहर")" MaxLength="15" Variant="Variant.Outlined"
+                                          Label="@Lang.Text("Village / City", "गाँव / शहर")" MaxLength="70" Variant="Variant.Outlined"
                                           Validation="@V.Address" ReadOnly="@Locked("address")" Required />
                         </MudItem>
                         <MudItem xs="12" sm="4">
@@ -813,10 +811,10 @@
                 </MudStack>
 
                 <MudGrid Spacing="3">
-                    <MudItem xs="6" sm="2">
+                    <MudItem xs="6" sm="4">
                         <Captcha @bind-CaptchaText="_captchaWord" Length="6" />
                     </MudItem>
-                    <MudItem xs="6" sm="2">
+                    <MudItem xs="6" sm="4">
                         <MudTextField T="string" Label="@Lang.Text("Captcha", "कैप्चा")" @bind-Value="_captchaInput"
                                       Variant="Variant.Outlined" Required MaxLength="6" Error="@_captchaError"
                                       ErrorText="@Lang.Text("Incorrect Captcha", "गलत कैप्चा।")"
@@ -859,7 +857,7 @@
     private string? _relation;
     private string? _fatherName;
     private DateTime? _dob;
-    private readonly DateTime _maxDate = new(2010, 12, 31);
+    private readonly DateTime _maxDate = DateTime.Today;
     private readonly DateTime _minDate = new(1910, 12, 31);
     private string? _gender;
 
@@ -1895,7 +1893,8 @@
         foreach (var k in selected.ToList())
         {
 
-            var h = await NewRegistrationApiService.GetBeneficiaryHistoryCheckAsync(k, _scheme.ComponentId.Value.ToString(),
+            var h = await NewRegistrationApiService.GetBeneficiaryHistoryCheckAsync(_ufId!.Value, k,
+_scheme.ComponentId.Value.ToString(),
             _scheme.VillageCode!.Value.ToString());
             if (h is { IsSuccess: true, Data: { Count: > 0 } d })
             {
@@ -1967,53 +1966,132 @@
 
     private async Task<bool> SubmitApplicationAsync()
     {
+        if (_isSaving) return false;
         _captchaError = false;
 
+        // ---- your existing captcha handling stays here, unchanged ----
         if (!_captchaInput.Equals(_captchaWord, StringComparison.Ordinal))
         {
             _captchaError = true;
             Snackbar.Add(Lang.Text("Incorrect Captcha!", "गलत कैप्चा!"), Severity.Info);
-            return true;
+            return false;
         }
 
-        @* if (_isSaving) return false;
+        if (_hortiForm is null) return false;
+        await _hortiForm.ValidateAsync();
+        if (!_hortiForm.IsValid || _scheme.KhasraNos is null || !_scheme.KhasraNos.Any())
+        {
+            Snackbar.Add(Lang.Text("Please fill all required fields.", "सभी Mandatory(*) Field भरना अनिवार्य है।"),
+    Severity.Warning);
+            return false;
+        }
 
-					await _hortiForm!.ValidateAsync();
-					if (!_hortiForm.IsValid || _scheme.KhasraNos.Count == "0")
-					{
-					Snackbar.Add(Lang.Text("Please fill all required fields.", "सभी Mandatory(*) Field भरना अनिवार्य है।"),
-					Severity.Warning);
-					return false;
-					}
+        var ok = await DialogService.ShowMessageBoxAsync(
+            Lang.Text("Confirm", "पुष्टि करें"),
+            Lang.Text("Submit the application? Changes are not possible after submitting.",
+                      "क्या आप आवेदन जमा करना चाहते हैं? नोट: जमा होने के पश्चात् सुधार संभव नहीं है।"),
+            yesText: Lang.Text("Yes", "हाँ"), noText: Lang.Text("Cancel", "रद्द करें"));
+        if (ok != true) return false;
 
-					var ok = await DialogService.ShowMessageBoxAsync(
-					Lang.Text("Confirm", "पुष्टि करें"),
-					Lang.Text("Submit the application? Changes are not possible after submitting.",
-					"क्या आप आवेदन जमा करना चाहते हैं? नोट: जमा होने के पश्चात् सुधार संभव नहीं है।"),
-					yesText: Lang.Text("Yes", "हाँ"), noText: Lang.Text("Cancel", "रद्द करें"));
-					if (ok != true) return false;
+        SubmitApplicationRequest request;
+        try { request = BuildApplicationRequest(); }
+        catch (InvalidOperationException)
+        {
+            Snackbar.Add(Lang.Text("Some personal or bank details are missing. Please go back and complete them.",
+                                   "व्यक्तिगत या बैंक विवरण अधूरा है। कृपया वापस जाकर भरें।"), Severity.Warning);
+            return false;
+        }
 
-					var request = BuildApplicationRequest(); // see questions 2 and 3
-					_isSaving = true;
-					try
-					{
-					//var r = await PublicApiService.SubmitApplicationAsync(request);
-					var r = await PublicApiService.SubmitApplicationAsync(request);
-					if (!r.IsSuccess || r.Data is null)
-					{
+        _isSaving = true;
+        try
+        {
+            var r = await NewRegistrationApiService.SubmitApplicationAsync(request);
+            if (!r.IsSuccess || r.Data is null)
+            {
+                Snackbar.Add(r.Error ?? Lang.Text("Problem saving, please try again.",
+                    "कृषक की जानकारी सहेजने में समस्या आ रही है। कृपया पुनः प्रयास करें।"), Severity.Warning);
+                return false;
+            }
 
-					Snackbar.Add(r.Error ?? Lang.Text("Problem saving, please try again.", "कृषक की जानकारी सहेजने में समस्या आ रही है। कृपया पुनः प्रयास करें।"), Severity.Warning);
-					return false;
-					}
-
-					await DialogService.ShowMessageBoxAsync(
-					Lang.Text("Submitted", "सुरक्षित"),
-					Lang.Text($"Saved. UFID: {r.Data.UfId}, Application No.: {r.Data.ApplicationId}",
-					$"कृषक की जानकारी सफलतापूर्वक सुरक्षित कर दी गई है। UFID: {r.Data.UfId} एवं आवेदन क्रमांक: {r.Data.ApplicationId}"));
-					Navigation.NavigateTo($"/public/application-detail/{r.Data.ApplicationId}");
-
-					}
-					finally { _isSaving = false; }*@
-        return true;
+            await DialogService.ShowMessageBoxAsync(
+                Lang.Text("Submitted", "सुरक्षित"),
+                Lang.Text($"Saved. UFID: {r.Data.UfId}, Application No.: {r.Data.ApplicationId}",
+                          $"कृषक की जानकारी सफलतापूर्वक सुरक्षित कर दी गई है। UFID: {r.Data.UfId} एवं आवेदन क्रमांक: {r.Data.ApplicationId}"));
+            Navigation.NavigateTo($"/application-detail/{r.Data.ApplicationId}");
+            return true;
+        }
+        finally { _isSaving = false; }
     }
+
+    private SubmitApplicationRequest BuildApplicationRequest() => new()
+    {
+        CaptchaText = _captchaInput, // plus CaptchaId if your captcha has one
+        AadhaarNo = CleanAadhaar,
+        AadhaarConsent = _isAadharClicked,
+        DataSource = _dataSource,
+        UfId = _ufId,
+        HfId = _hfId,
+        FdId = _fdId,
+        FsId = _fsId,
+        MembershipNo = _membershipNo,
+        FarmerNameEng = _farmerNameEng!,
+        FarmerNameHi = _farmerNameHi,
+        Relation = ToRelationCode(_relation) ?? "",
+        FatherName = _fatherName!,
+        Dob = _dob,
+        Gender = _gender,
+        CategoryId = _selectedCategory!.Value,
+        SubCategoryId = _selectedSubCategory,
+        DistrictCode = _selectedDistrictCensus!.Value,
+        SubDistrictCode = _selectedSubDistrictCode!.Value,
+        VillageCode = _selectedVillageCode!.Value,
+        HouseNo = _houseNo!,
+        WardNo = _wardNo!,
+        Address = _address!,
+        PinCode = _pinCode!,
+        PrimaryMobile = _primaryMobile!,
+        SecondaryMobile = _secondaryMobile,
+        BankState = _bankState,
+        BankDistrict = _selectedBankDistrictCensus!.Value,
+        BankCode = _selectedBank!.Value,
+        BranchCode = _selectedBankBranch!.Value,
+        IfscCode = _ifscCode!,
+        AccountNo = _accountNo!,
+        FinancialYearId = _finyears[0].Id,
+        Lands = _landHoldings.Select(l => new LandKey
+        {
+            VillageCode = l.VillageCode!.Value,
+            KhasraNo = l.KhasraNo!.Replace('/', '-'),
+            MasterKey = l.ID_MasterKey_Khasra ?? ""
+        }).ToList(),
+        Scheme = new SubmitSchemeDto
+        {
+            VillageCode = _scheme.VillageCode ?? 0,
+            SchemeTypeId = _scheme.SchemeTypeId ?? 0,
+            SchemeId = _scheme.SchemeId ?? 0,
+            ComponentId = _scheme.ComponentId ?? 0,
+            Quantity = _scheme.Quantity ?? 0,
+            Area = _scheme.Rakba ?? 0,
+            KhasraNos = _scheme.KhasraNos.ToList()
+        },
+        Machinery = _machineryRows.Select(m => new SubmitMachineryDto
+        {
+            VillageCode = m.VillageCode ?? 0,
+            MachineryId = m.ItemCode ?? 0,
+            MachineryCategory = m.CategoryCode ?? 0,
+            Quantity = m.Count ?? 0
+        }).ToList(),
+        Crops = _cropRows.Select(c => new SubmitCropDto
+        {
+            VillageCode = c.VillageCode ?? 0,
+            KhasraNo = c.KhasraNo ?? "",
+            CropSeason = c.Season ?? 0,
+            CropCode = c.CropCode ?? 0,
+            CropCategory = c.CategoryCode ?? 0,
+            Variety = c.Variety ?? "",
+            Area = c.Area ?? 0,
+            IsJoint = c.IsJoint,
+            IsSeed = c.IsSeed
+        }).ToList()
+    };
 }

@@ -17,6 +17,7 @@ public record MachineryEntry
     public int FinYear { get; set; }
     public int MachineryId { get; set; }
     public int Quantity { get; set; }
+    public int MachineryCategory { get; set; }
 }
 
 public record SchemeEntry
@@ -26,6 +27,8 @@ public record SchemeEntry
     public int SchemeType { get; set; }
     public int SchemeId { get; set; }
     public int ComponentId { get; set; }
+    public int ComponentTypeId { get; set; }
+    public int SubComponentId { get; set; }
     public int BenefitType { get; set; }
     public int Unit { get; set; }
     public List<int> Benefits { get; set; } = [];
