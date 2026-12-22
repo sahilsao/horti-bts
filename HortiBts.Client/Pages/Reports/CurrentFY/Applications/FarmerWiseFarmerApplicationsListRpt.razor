@@ -430,7 +430,7 @@
 
 	private async Task LoadDistrictsAsync()
 	{
-		var result = await DistrictsApiService.GetDistrictsAsync();
+		var result = await DistrictsApiService.GetAllDistrictsAsync();
 		if (!result.IsSuccess || result.Data is null)
 		{
 			Snackbar.Add(Lang.Text("Failed to load districts.", "जिले लोड करने में विफल।"), Severity.Warning);

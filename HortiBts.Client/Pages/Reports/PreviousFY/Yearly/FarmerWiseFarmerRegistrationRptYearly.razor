@@ -506,7 +506,7 @@ private bool IsAdmin => !IsRheo && _currentUser.UserId == "100";
 {
     if (IsRheo) return;   // PreselectRheoAsync sets district, block and officer
 
-    var result = await DistrictsApiService.GetDistrictsAsync();
+    var result = await DistrictsApiService.GetAllDistrictsAsync();
     if (!result.IsSuccess || result.Data is null)
     {
         Snackbar.Add(Lang.Text("Failed to load districts.", "जिले लोड करने में विफल।"), Severity.Warning);

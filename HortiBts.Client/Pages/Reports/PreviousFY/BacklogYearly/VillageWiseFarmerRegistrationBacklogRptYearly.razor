@@ -493,7 +493,7 @@ private bool IsRheo => _currentUser.UserType == 12;
 
     private async Task LoadDistrictsAsync()
     {
-        var result = await DistrictsApiService.GetDistrictsAsync();
+        var result = await DistrictsApiService.GetAllDistrictsAsync();
         if (result.IsSuccess)
             _districts = result.Data!;
         else

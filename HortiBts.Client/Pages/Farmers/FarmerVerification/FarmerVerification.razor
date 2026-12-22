@@ -170,7 +170,7 @@
 
         try
         {
-            var result = await DistrictsApiService.GetDistrictsAsync();
+            var result = await DistrictsApiService.GetAllDistrictsAsync();
 
             if (result.IsSuccess && result.Data is not null)
             {

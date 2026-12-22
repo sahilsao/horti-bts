@@ -132,7 +132,7 @@
     {
         _loginModel.LoginType = LoginType.Admin;
 
-        var result = await DistrictsService.GetDistrictsAsync();
+        var result = await DistrictsService.GetAllDistrictsAsync();
         if (result.IsSuccess)
             _districts = result.Data!;
         else
