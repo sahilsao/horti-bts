@@ -1,4 +1,5 @@
-﻿@page "/application-detail/{ApplicationId}"
+﻿@page "/application-detail"
+@page "/application-detail/{ApplicationId}"
 @page "/public/application-detail/{ApplicationId}"
 @using HortiBts.Client.Services.Categories
 @using HortiBts.Client.Services.NewRegistration
@@ -87,9 +88,17 @@ else if (_d is null)
 {
     <MudPaper Class="pa-6 ma-4" Style="max-width:480px; margin-inline:auto;">
         <MudText Typo="Typo.h6" Class="mb-1">@Lang.Text("View application", "आवेदन देखें")</MudText>
-        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-3">
-            @Lang.Text("Application No.", "आवेदन क्रमांक"): <b>@ApplicationId</b>
-        </MudText>
+        @if (string.IsNullOrWhiteSpace(ApplicationId))
+        {
+            <MudTextField @bind-Value="_appNo" Immediate="true" Label="@Lang.Text("Application No.", "आवेदन क्रमांक")"
+                          MaxLength="12" Variant="Variant.Outlined" InputMode="InputMode.numeric" Class="mb-3" OnKeyDown="OnKeyDown" />
+        }
+        else
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-3">
+                @Lang.Text("Application No.", "आवेदन क्रमांक"): <b>@ApplicationId</b>
+            </MudText>
+        }
 
         @if (!string.IsNullOrEmpty(_error))
         {
@@ -376,8 +385,8 @@ else
     }
 
 @code {
-    [Parameter] public string ApplicationId { get; set; } = "";
-
+    [Parameter] public string? ApplicationId { get; set; }
+    private string _appNo = "";
     private ApplicationDetailDto? _d;
     private bool _loading = true;
     private string? _error;
@@ -390,6 +399,7 @@ else
         _d = null;
         _error = null;
         _loading = false;
+        _appNo = ApplicationId ?? "";
     }
 
     private async Task OnKeyDown(KeyboardEventArgs e)
@@ -401,9 +411,9 @@ else
     {
         if (_verifying) return;
 
-        if (!long.TryParse(ApplicationId, out var id))
+        if (!long.TryParse(_appNo.Trim(), out var id) || id <= 0)
         {
-            _error = Lang.Text("Invalid application number.", "अमान्य आवेदन क्रमांक।");
+            _error = Lang.Text("Enter a valid application number.", "मान्य आवेदन क्रमांक दर्ज करें।");
             return;
         }
         if (_last4.Length != 4 || !_last4.All(char.IsDigit))
