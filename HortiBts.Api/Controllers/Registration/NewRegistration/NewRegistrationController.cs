@@ -35,6 +35,17 @@ namespace HortiBts.Api.Controllers.NewRegistration
         [AllowAnonymous]
         public async Task<IActionResult> Submit([FromBody] SubmitApplicationRequest request)
         {
+            if (!DataEncoder.TryDecode(request.AadhaarNo, out var aadhaar) ||
+                !DataEncoder.TryDecode(request.AccountNo, out var accountNo) ||
+                !DataEncoder.TryDecode(request.IfscCode, out var ifscCode))
+            {
+                return BadRequest("Invalid encrypted request data.");
+            }
+
+            request.AadhaarNo = aadhaar;
+            request.AccountNo = accountNo;
+            request.IfscCode = ifscCode;
+
             var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "";
             var result = await newRegistrationRepository.SubmitApplicationAsync(request, ip, HttpContext.RequestAborted);
             return result.IsSuccess ? Ok(result) : BadRequest(result);

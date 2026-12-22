@@ -14,7 +14,7 @@ public sealed class UfpController(IUfpService ufpService) : ControllerBase
     [EndpointDescription("Fetches farmer details from the UFP API using Aadhaar number.")]
     public async Task<IActionResult> GetFarmerDataByAadhaar([FromBody] FarmerAadhaarRequest request, CancellationToken ct)
     {
-        if (!AadhaarEncoder.TryDecode(request.AadhaarNo, out var aadhaar))
+        if (!DataEncoder.TryDecode(request.AadhaarNo, out var aadhaar))
             return BadRequest("Invalid Aadhaar number.");
 
         if (string.IsNullOrWhiteSpace(request.AadhaarNo))

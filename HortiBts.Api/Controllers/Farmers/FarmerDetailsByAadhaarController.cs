@@ -14,10 +14,10 @@ namespace HortiBts.Api.Controllers.Farmers
         {
             try
             {
-                if (!AadhaarEncoder.TryDecode(AadharNumber, out var aadhaar))
+                if (!DataEncoder.TryDecode(AadharNumber, out var aadhaar) || !long.TryParse(aadhaar, out var aadhaarNumber))
                     return BadRequest("Invalid Aadhaar number.");
 
-                var result = await farmersDetailsRepository.GetFarmersDetailsByAadhaarAsync(aadhaar);
+                var result = await farmersDetailsRepository.GetFarmersDetailsByAadhaarAsync(aadhaarNumber);
 
                 if (!result.IsSuccess)
                     return Problem(detail: result.Error, statusCode: 500);
@@ -37,10 +37,10 @@ namespace HortiBts.Api.Controllers.Farmers
         {
             try
             {
-                if (!AadhaarEncoder.TryDecode(AadharNumber, out var aadhaar))
+                if (!DataEncoder.TryDecode(AadharNumber, out var aadhaar) || !long.TryParse(aadhaar, out var aadhaarNumber))
                     return BadRequest("Invalid Aadhaar number.");
 
-                var result = await farmersDetailsRepository.GetFarmersDetailsFromAgriSocietyByAadhaarAsync(aadhaar);
+                var result = await farmersDetailsRepository.GetFarmersDetailsFromAgriSocietyByAadhaarAsync(aadhaarNumber);
 
                 if (!result.IsSuccess)
                     return Problem(detail: result.Error, statusCode: 500);
