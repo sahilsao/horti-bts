@@ -2,10 +2,8 @@ namespace HortiBts.Shared.Dtos.Registration.NewRegistration;
 
 public class SubmitApplicationRequest
 {
-    // captcha: use whatever your login captcha sends (rename or replace these two)
     public string CaptchaId { get; set; } = "";
     public string CaptchaText { get; set; } = "";
-
     public string AadhaarNo { get; set; } = "";
     public bool AadhaarConsent { get; set; }
     public string DataSource { get; set; } = "HORTI";

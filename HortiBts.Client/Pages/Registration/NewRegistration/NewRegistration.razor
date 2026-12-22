@@ -812,7 +812,7 @@
 
                 <MudGrid Spacing="3">
                     <MudItem xs="6" sm="4">
-                        <Captcha @bind-CaptchaText="_captchaWord" Length="6" />
+                        <Captcha @ref="_captcha" @bind-CaptchaId="_captchaId" />
                     </MudItem>
                     <MudItem xs="6" sm="4">
                         <MudTextField T="string" Label="@Lang.Text("Captcha", "कैप्चा")" @bind-Value="_captchaInput"
@@ -829,10 +829,6 @@
 </MudPaper>
 
 @code {
-    private string _captchaWord = string.Empty;
-    private string _captchaInput = string.Empty;
-    private bool _captchaError = false;
-
     // 1. Form references
     private MudForm? _personalInfoForm;
     private MudForm? _landForm;
@@ -940,10 +936,16 @@
     private decimal _schemeSelectedArea;
     private bool _isSaving;
 
-    // 9. Validators
+    // 9. Captcha
+    private Captcha? _captcha;
+    private string _captchaId = "";
+    private string _captchaInput = string.Empty;
+    private bool _captchaError = false;
+
+    // 10. Validators
     private FormValidators V = default!;
 
-    // 10. Lifecycle methods
+    // 11. Lifecycle methods
     protected override async Task OnInitializedAsync()
     {
         V = new FormValidators(Lang.Text);
@@ -989,6 +991,7 @@
 
     }
 
+    // 12. Helpers
     private static string? ToRelationCode(string? r) => r?.Trim() switch
     {
         "F" or "पिता" => "F",
@@ -997,7 +1000,10 @@
         _ => null
     };
 
-    // 11. Stepper methods
+    private static bool ContainsDevanagari(string? s) =>
+    !string.IsNullOrWhiteSpace(s) && s.Any(c => c is >= '\u0900' and <= '\u097F');
+
+    // 13. Stepper methods
     private async Task OnStepPreview(StepperInteractionEventArgs args)
     {
         Snackbar.Clear();
@@ -1068,7 +1074,7 @@
         !string.IsNullOrWhiteSpace(_bankState) &&
         (_bankState == "2" || _selectedBankDistrictCensus is not null) &&
         _selectedBank is not null &&
-        _selectedBankBranch is not null &&
+        (_bankState == "2" || _selectedBankBranch is not null) &&
         !string.IsNullOrWhiteSpace(_ifscCode) &&
         !string.IsNullOrWhiteSpace(_accountNo) &&
         _accountNo == _confirmAccountNo;
@@ -1101,7 +1107,7 @@
 
     }
 
-    // 12. Aadhaar methods
+    // 14. Aadhaar methods
     private async Task CheckAadhaar()
     {
         if (!IsAadhaarValid)
@@ -1121,7 +1127,12 @@
         {
             var aadhaar = long.Parse(CleanAadhaar);
             var result = await UfpApiService.GetFarmerDataByAadhaarAsync(aadhaar.ToString());
-            _ufpFarmerDetailsByAadhaar = result.Data!.ToList() ?? [];
+            _ufpFarmerDetailsByAadhaar = result.Data?.ToList() ?? [];
+            if (!result.IsSuccess)
+            {
+                Snackbar.Add(Lang.Text("Aadhaar lookup failed.", "आधार जाँच विफल।"), Severity.Error);
+                return;
+            }
 
             if (result.Data is { Count: > 0 } rows)
             {
@@ -1164,6 +1175,9 @@
                 await ShowSourceDialogAsync(basic, addresses);
                 return;
             }
+
+            Snackbar.Add(Lang.Text("No record found for this Aadhaar. Please enter the details manually.",
+            "इस आधार पर कोई रिकॉर्ड नहीं मिला। कृपया विवरण स्वयं भरें।"), Severity.Info);
         }
         catch (Exception)
         {
@@ -1214,6 +1228,7 @@
                 if (a.BranchCode is int br) OnBankBranchChanged(br);
                 _accountNo = a.AccountNo;
                 _confirmAccountNo = a.AccountNo;
+                if (string.IsNullOrWhiteSpace(_ifscCode)) _ifscCode = a.IfscCode; // other-state banks have no branch list
             }
 
             _fdId = a.FdId;
@@ -1225,7 +1240,6 @@
             _wardNo = a.WardNo;
             _address = a.Address;
             _pinCode = a.Pincode is "NA" ? null : a.Pincode;
-            // bank restore: same block as before (OnBankStateChanged → district → bank → branch → account no).
         }
         else
         {
@@ -1277,9 +1291,6 @@
         Add("ifscCode", _ifscCode);
         Add("confirmAccountField", _confirmAccountNo);
     }
-
-    private static bool ContainsDevanagari(string? s) =>
-    !string.IsNullOrWhiteSpace(s) && s.Any(c => c is >= '\u0900' and <= '\u097F');
 
     private void ResetAddressAndBankFields()
     {
@@ -1348,7 +1359,7 @@
 
     }
 
-    // 13. Category methods
+    // 15. Category methods
     private async Task OnCategoryChanged(int? casteCode)
     {
         _selectedCategory = casteCode;
@@ -1367,7 +1378,7 @@
         }
     }
 
-    // 14. Geography methods
+    // 16. Geography methods
     private async Task OnDistrictChanged(int? districtId)
     {
         _selectedDistrictCensus = districtId;
@@ -1376,8 +1387,8 @@
         _selectedSubDistrictCode = null;
         _selectedVillageCode = null;
 
-        _subdistricts.Clear();
-        _villages.Clear();
+        _subdistricts = [];
+        _villages = [];
 
         if (districtId is null) return;
 
@@ -1399,7 +1410,7 @@
 
         // reset everything that depends on sub-district
         _selectedVillageCode = null;
-        _villages.Clear();
+        _villages = [];
 
         if (subDistrictCode is null) return;
 
@@ -1415,7 +1426,7 @@
         }
     }
 
-    // 15. Bank methods
+    // 17. Bank methods
     private async Task OnBankStateChanged(string value)
     {
         _bankState = value;
@@ -1546,7 +1557,7 @@
         _ifscCode = _banksBranches.FirstOrDefault(b => b.BranchCode == branchCode)?.IfscCode;
     }
 
-    // 16. Account validation
+    // 18. Account validation
     private async Task OnAccountNoChanged(string? _)
     {
         if (!string.IsNullOrEmpty(_confirmAccountNo) &&
@@ -1556,6 +1567,7 @@
         }
     }
 
+    // 19. Step 2: land (Bhuiyan)
     private async Task LoadLandLocationAsync()
     {
         _selectedBhuiyanDistrictCensus = _selectedDistrictCensus;
@@ -1805,6 +1817,15 @@
 
         _landApiRaw.RemoveAll(x =>
         x.ID_MasterKey_Khasra == row.ID_MasterKey_Khasra);
+
+        // scheme and crop rows must not point at a khasra that is gone
+        if (_scheme.KhasraNos.Contains(row.KhasraNo ?? ""))
+        {
+            _scheme.KhasraNos = new HashSet<string>();
+            _scheme.Rakba = null;
+            _schemeSelectedArea = 0;
+        }
+        _cropRows.RemoveAll(c => c.VillageCode == row.VillageCode && c.KhasraNo == row.KhasraNo);
     }
 
     private async Task ResetLandDetailsAsync()
@@ -1823,6 +1844,10 @@
         _landHoldings.Clear();
         _landApiRaw.Clear();
         _girdawariDetails.Clear();
+        _scheme.KhasraNos = new HashSet<string>();
+        _scheme.Rakba = null;
+        _schemeSelectedArea = 0;
+        _cropRows.Clear();
 
         _khasraNo = null;
 
@@ -1835,7 +1860,7 @@
         Severity.Success);
     }
 
-    // step 3
+    // 20. Step 3: scheme, machinery, crops
 
     private IEnumerable<(int? Code, string? Name)> LandVillages =>
     _landHoldings.Where(l => l.VillageCode is not null)
@@ -1888,12 +1913,12 @@
 
         if (_scheme.Rakba > _schemeSelectedArea) _scheme.Rakba = null;
 
-        // Beneficiary history (last 3 years): see question 1 below
-        if (_scheme.ComponentId is null || selected.Count == 0) return;
+        // Beneficiary history (last 3 years); a farmer without a UF ID has no history
+        if (_scheme.ComponentId is null || selected.Count == 0 || _ufId is not int ufId) return;
         foreach (var k in selected.ToList())
         {
 
-            var h = await NewRegistrationApiService.GetBeneficiaryHistoryCheckAsync(_ufId!.Value, k,
+            var h = await NewRegistrationApiService.GetBeneficiaryHistoryCheckAsync(ufId, k,
 _scheme.ComponentId.Value.ToString(),
             _scheme.VillageCode!.Value.ToString());
             if (h is { IsSuccess: true, Data: { Count: > 0 } d })
@@ -1964,16 +1989,23 @@ _scheme.ComponentId.Value.ToString(),
         }
     }
 
+    // 21. Submit
     private async Task<bool> SubmitApplicationAsync()
     {
         if (_isSaving) return false;
         _captchaError = false;
 
-        // ---- your existing captcha handling stays here, unchanged ----
-        if (!_captchaInput.Equals(_captchaWord, StringComparison.Ordinal))
+        // captcha
+        if (string.IsNullOrWhiteSpace(_captchaInput) || string.IsNullOrEmpty(_captchaId))
         {
             _captchaError = true;
-            Snackbar.Add(Lang.Text("Incorrect Captcha!", "गलत कैप्चा!"), Severity.Info);
+            Snackbar.Add(Lang.Text("Please enter the captcha.", "कृपया कैप्चा दर्ज करें।"), Severity.Info);
+            return false;
+        }
+      
+        if (_finyears.Count == 0)
+        {
+            Snackbar.Add(Lang.Text("Financial year not loaded. Please refresh the page.", "वित्त वर्ष लोड नहीं हुआ। कृपया पेज रिफ्रेश करें।"), Severity.Error);
             return false;
         }
 
@@ -2008,8 +2040,12 @@ _scheme.ComponentId.Value.ToString(),
             var r = await NewRegistrationApiService.SubmitApplicationAsync(request);
             if (!r.IsSuccess || r.Data is null)
             {
+                _captchaError = r.Error?.Contains("captcha", StringComparison.OrdinalIgnoreCase) == true;
                 Snackbar.Add(r.Error ?? Lang.Text("Problem saving, please try again.",
                     "कृषक की जानकारी सहेजने में समस्या आ रही है। कृपया पुनः प्रयास करें।"), Severity.Warning);
+
+                _captchaInput = "";
+                if (_captcha is not null) await _captcha.RefreshAsync();
                 return false;
             }
 
@@ -2025,7 +2061,8 @@ _scheme.ComponentId.Value.ToString(),
 
     private SubmitApplicationRequest BuildApplicationRequest() => new()
     {
-        CaptchaText = _captchaInput, // plus CaptchaId if your captcha has one
+        CaptchaText = _captchaInput,
+        CaptchaId = _captchaId,
         AadhaarNo = CleanAadhaar,
         AadhaarConsent = _isAadharClicked,
         DataSource = _dataSource,

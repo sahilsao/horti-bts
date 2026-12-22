@@ -61,6 +61,8 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddHttpContextAccessor();
 
+builder.Services.AddMemoryCache();
+
 // ── Database Factory
 builder.Services.AddScoped<IDbConnectionFactory, MySqlConnectionFactory>();
 
@@ -89,6 +91,7 @@ builder.Services.AddScoped<IBankRepository, BankRepository>();
 builder.Services.AddScoped<IEndDateRepository, EndDateRepository>();
 builder.Services.AddScoped<IMachineryRepository, MachineryRepository>();
 builder.Services.AddScoped<ICropRepository, CropRepository>();
+builder.Services.AddSingleton<ICaptchaService, CaptchaService>();
 
 // Dashboard Related
 builder.Services.AddScoped<IAdminDashboardRepository, AdminDashboardRepository>();

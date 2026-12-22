@@ -16,7 +16,7 @@ public interface INewRegistrationRepository
     Task<Result<SubmitApplicationResult>> SubmitApplicationAsync(SubmitApplicationRequest r, string clientIp, CancellationToken ct);
 }
 
-public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<NewRegistrationRepository> logger, ILandVerificationService landVerification) : INewRegistrationRepository
+public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<NewRegistrationRepository> logger, ILandVerificationService landVerification, ICaptchaService captcha) : INewRegistrationRepository
 {
     public async Task<Result<List<BeneficiaryHistoryCheckDto>>> GetBeneficiaryHistoryCheckAsync(
     int ufId, string khasraNo, string componentId, string villageCode)
@@ -65,7 +65,7 @@ public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<N
     {
         // ---------- checks that need no database ----------
         // your captcha verification here, same as the login endpoint, e.g.:
-        // if (!captcha.Verify(r.CaptchaId, r.CaptchaText)) return Fail("Incorrect captcha.");
+        if (!captcha.Verify(r.CaptchaId, r.CaptchaText)) return Fail("Incorrect captcha.");
         if (!r.AadhaarConsent) return Fail("Aadhaar consent is required.");
         if (r.AadhaarNo.Length != 12 || !r.AadhaarNo.All(char.IsDigit) || !Verhoeff.IsValid(r.AadhaarNo)) return Fail("Invalid Aadhaar number.");
         if (r.AccountNo.Length is < 9 or > 17 || !r.AccountNo.All(char.IsDigit)) return Fail("Invalid account number.");

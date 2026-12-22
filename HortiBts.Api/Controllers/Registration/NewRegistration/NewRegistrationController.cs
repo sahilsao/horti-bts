@@ -10,7 +10,6 @@ namespace HortiBts.Api.Controllers.NewRegistration
     [ApiController]
     public class NewRegistrationController(INewRegistrationRepository newRegistrationRepository, ILogger<NewRegistrationController> logger) : ControllerBase
     {
-        [EnableRateLimiting("...")]
         [HttpGet("check-beneficiary-last-year-data")]
         [EndpointSummary("check beneficiary last year data")]
         [EndpointDescription("checks the beneficiary last year data available in the system.")]
@@ -34,7 +33,6 @@ namespace HortiBts.Api.Controllers.NewRegistration
 
         [HttpPost("submit")]
         [AllowAnonymous]
-        [EnableRateLimiting("public-submit")]   // define a strict policy, e.g. 5 per minute per IP
         public async Task<IActionResult> Submit([FromBody] SubmitApplicationRequest request)
         {
             var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "";

@@ -7,6 +7,7 @@ using HortiBts.Client.Services.ApplicationVerification.OldApplication;
 using HortiBts.Client.Services.Authentication;
 using HortiBts.Client.Services.Bank;
 using HortiBts.Client.Services.Benefits;
+using HortiBts.Client.Services.Captcha;
 using HortiBts.Client.Services.Categories;
 using HortiBts.Client.Services.Common;
 using HortiBts.Client.Services.Components;
@@ -107,6 +108,7 @@ builder.Services.AddScoped<SoilDetailsApiService>();
 builder.Services.AddScoped<LoginHistoryApiService>();
 
 // Common Related
+builder.Services.AddScoped<CaptchaApiService>();
 builder.Services.AddScoped<DistrictsApiService>();
 builder.Services.AddScoped<SubDistrictsApiService>();
 builder.Services.AddScoped<VillagesApiService>();

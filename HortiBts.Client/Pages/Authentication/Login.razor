@@ -60,7 +60,7 @@
                         {
                             <MudSelect T="int?" Label="जिला चुने" Placeholder="--जिला चुने--"
                                        Value="_selectedDistrictCensus" ValueChanged="OnDistrictChanged"
-                                       Variant="Variant.Outlined" FullWidth  Class="mb-3">
+                                       Variant="Variant.Outlined" FullWidth Class="mb-3">
                                 @foreach (var d in _districts)
                                 {
                                     <MudSelectItem T="int?" Value="@((int?)d.DistrictCensus)">
@@ -83,7 +83,7 @@
                                       OnAdornmentClick="ToggleVisibility" Placeholder=@Lang.Text("Enter Password", "पासवर्ड दर्ज करें")
                                       Required />
 
-                        <Captcha @bind-CaptchaText="_captchaWord" Length="6" />
+                        <Captcha @ref="_captcha" @bind-CaptchaId="_captchaId" />
 
                         <MudTextField Label=@Lang.Text("Captcha", "कैप्चा") @bind-Value="_captchaInput" FullWidth
                                       Required Error="@_captchaError" ErrorText=@Lang.Text("Incorrect Captcha", "गलत कैप्चा।")
@@ -95,7 +95,7 @@
                                    Disabled="@_isLoading">
                             @if (_isLoading)
                             {
-                                <MudProgressCircular Size="Size.Small" Indeterminate  Class="mr-2" />
+                                <MudProgressCircular Size="Size.Small" Indeterminate Class="mr-2" />
                                 <span>@Lang.Text("Login Processing", "लॉग इन हो रहा है...")</span>
                             }
                             else
@@ -118,7 +118,8 @@
     private InputType _UserIdInput = InputType.Text;
     private InputType _passwordInput = InputType.Password;
     private List<DistrictsDto> _districts = [];
-    private string _captchaWord = string.Empty;
+    private Captcha? _captcha;
+    private string _captchaId = "";
     private string _captchaInput = string.Empty;
     private bool _captchaError = false;
     private bool _isLoading = false;
@@ -194,10 +195,10 @@
     {
         _captchaError = false;
 
-        if (!_captchaInput.Equals(_captchaWord, StringComparison.Ordinal))
+        if (string.IsNullOrWhiteSpace(_captchaInput) || string.IsNullOrEmpty(_captchaId))
         {
             _captchaError = true;
-            Snackbar.Add(Lang.Text("Incorrect Captcha!", "गलत कैप्चा!"), Severity.Info);
+            Snackbar.Add(Lang.Text("Please enter the captcha.", "कृपया कैप्चा दर्ज करें।"), Severity.Info);
             return;
         }
 
