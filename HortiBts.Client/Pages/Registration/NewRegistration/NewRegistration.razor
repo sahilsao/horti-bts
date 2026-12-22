@@ -2022,7 +2022,7 @@ _scheme.ComponentId.Value.ToString(),
             Snackbar.Add(Lang.Text("Please enter the captcha.", "कृपया कैप्चा दर्ज करें।"), Severity.Info);
             return false;
         }
-      
+
         if (_finyears.Count == 0)
         {
             Snackbar.Add(Lang.Text("Financial year not loaded. Please refresh the page.", "वित्त वर्ष लोड नहीं हुआ। कृपया पेज रिफ्रेश करें।"), Severity.Error);
@@ -2055,16 +2055,15 @@ _scheme.ComponentId.Value.ToString(),
         }
 
         _isSaving = true;
-        await InvokeAsync(StateHasChanged);
+        StateHasChanged();
+        await Task.Yield(); // lets the loader paint before the long call
+
         try
         {
             var r = await NewRegistrationApiService.SubmitApplicationAsync(request);
             if (!r.IsSuccess || r.Data is null)
             {
                 _captchaError = r.Error?.Contains("captcha", StringComparison.OrdinalIgnoreCase) == true;
-                _isSaving = false;
-                await InvokeAsync(StateHasChanged);
-
                 Snackbar.Add(r.Error ?? Lang.Text("Problem saving, please try again.",
                     "कृषक की जानकारी सहेजने में समस्या आ रही है। कृपया पुनः प्रयास करें।"), Severity.Warning);
 
@@ -2073,15 +2072,61 @@ _scheme.ComponentId.Value.ToString(),
                 return false;
             }
 
-            _isSaving = false; await InvokeAsync(StateHasChanged);
-            await DialogService.ShowMessageBoxAsync(
+            // hide the loader before the dialog opens
+            _isSaving = false;
+            await InvokeAsync(StateHasChanged);
+
+            var parameters = new DialogParameters<SubmissionSuccessDialog>
+            {
+                { x => x.ApplicationId, r.Data.ApplicationId.ToString() },
+                { x => x.UfId, r.Data.UfId.ToString() },
+                { x => x.SubmittedAt, DateTime.Now },
+
+                // ---- farmer (use your own field names) ----
+                { x => x.FarmerName, _farmerNameEng }, // TODO field name
+                { x => x.FarmerNameHi, _farmerNameHi }, // TODO field name
+                { x => x.FatherName, _fatherName }, // TODO field name
+                { x => x.Aadhaar, _aadhaarNo }, // TODO field name (the dialog masks it)
+                { x => x.Mobile, _primaryMobile }, // TODO field name (the dialog masks it)
+                { x => x.Address, $"{_houseNo}, {_wardNo}, {_address}, {_pinCode}" }, // TODO field names
+
+                // ---- bank (from the request you already built) ----
+                { x => x.Ifsc, request.IfscCode ?? "" },
+                { x => x.AccountMasked, request.AccountNo is { Length: > 4 } ac
+                                          ? new string('X', ac.Length - 4) + ac[^4..] : "" },
+                { x => x.Bank, BankDisplay() }, // see helper below
+
+                // ---- scheme / counts ----
+                { x => x.SchemeKhasras, string.Join(", ", request.Scheme.KhasraNos) },
+                { x => x.SchemeArea, request.Scheme.Area },
+                { x => x.SchemeQuantity, request.Scheme.Quantity },
+                { x => x.MachineryCount, request.Machinery.Count },
+                { x => x.CropCount, request.Crops.Count },
+
+                // ---- lands ----
+                { x => x.Lands, BuildLandSummaries() }
+            };
+
+            var dlg = await DialogService.ShowAsync<SubmissionSuccessDialog>(
                 Lang.Text("Submitted", "सुरक्षित"),
-                Lang.Text($"Saved. UFID: {r.Data.UfId}, Application No.: {r.Data.ApplicationId}",
-                          $"कृषक की जानकारी सफलतापूर्वक सुरक्षित कर दी गई है। UFID: {r.Data.UfId} एवं आवेदन क्रमांक: {r.Data.ApplicationId}"));
+                parameters,
+                new DialogOptions
+                {
+                    MaxWidth = MaxWidth.Medium,
+                    FullWidth = true,
+                    CloseButton = false,
+                    BackdropClick = false,
+                    CloseOnEscapeKey = false
+                });
+            await dlg.Result; // wait until the user presses "View application"
+
             Navigation.NavigateTo($"/application-detail/{r.Data.ApplicationId}");
             return true;
         }
-        finally { _isSaving = false;  await InvokeAsync(StateHasChanged);}
+        finally
+        {
+            if (_isSaving) { _isSaving = false; await InvokeAsync(StateHasChanged); }
+        }
     }
 
     private SubmitApplicationRequest BuildApplicationRequest() => new()
@@ -2156,4 +2201,16 @@ _scheme.ComponentId.Value.ToString(),
             IsSeed = c.IsSeed
         }).ToList()
     };
+
+    private string BankDisplay()
+    {
+        var bank = _banks.FirstOrDefault(b => b.BankCode == _selectedBank)?.BankName;
+        var branch = _banksBranches.FirstOrDefault(b => b.BranchCode == _selectedBankBranch)?.BranchName;
+        return string.Join(" / ", new[] { bank, branch }.Where(s => !string.IsNullOrWhiteSpace(s)));
+    }
+
+    private List<SubmissionSuccessDialog.LandSummary> BuildLandSummaries() =>
+        _landHoldings // TODO: the list that feeds your land table
+            .Select(l => new SubmissionSuccessDialog.LandSummary(l.VillageName, l.KhasraNo, l.FarmSize))
+            .ToList();
 }

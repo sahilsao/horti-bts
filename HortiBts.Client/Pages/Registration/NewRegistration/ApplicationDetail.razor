@@ -1,0 +1,492 @@
+﻿@page "/application-detail/{ApplicationId}"
+@page "/public/application-detail/{ApplicationId}"
+@using HortiBts.Client.Services.Categories
+@using HortiBts.Client.Services.NewRegistration
+@using HortiBts.Shared.Dtos.Registration.NewRegistration
+@layout EmptyLayout
+@attribute [AllowAnonymous]
+@inject NewRegistrationApiService NewRegistrationApiService
+@inject CategoriesApiService CategoriesApiService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+
+<PageTitle>@Lang.Text("Application", "आवेदन पत्र")</PageTitle>
+
+<style>
+    .section-title {
+        text-align: center;
+        font-weight: 700;
+        margin: 18px 0 8px;
+    }
+
+    @@media print {
+        body * {
+            visibility: hidden !important;
+        }
+
+        #print-area,
+        #print-area * {
+            visibility: visible !important;
+        }
+
+        #print-area {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            margin: 0 !important;
+        }
+
+        html,
+        body {
+            height: auto !important;
+            overflow: visible !important;
+            background: #fff !important;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+
+        /* no colours in print */
+        #print-area,
+        #print-area * {
+            background: transparent !important;
+            color: #000 !important;
+            box-shadow: none !important;
+            -webkit-print-color-adjust: economy;
+            print-color-adjust: economy;
+        }
+
+        /* keep table lines visible */
+        #print-area table {
+            border-collapse: collapse !important;
+            width: 100%;
+        }
+
+        #print-area th,
+        #print-area td {
+            border: 1px solid #000 !important;
+            padding: 4px 8px !important;
+        }
+
+        #print-area th {
+            font-weight: 700;
+        }
+    }
+</style>
+
+@if (_loading)
+{
+    <MudStack AlignItems="AlignItems.Center" Class="pa-10">
+        <MudProgressCircular Indeterminate="true" Size="Size.Large" />
+    </MudStack>
+}
+else if (_d is null)
+{
+    <MudPaper Class="pa-6 ma-4" Style="max-width:480px; margin-inline:auto;">
+        <MudText Typo="Typo.h6" Class="mb-1">@Lang.Text("View application", "आवेदन देखें")</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-3">
+            @Lang.Text("Application No.", "आवेदन क्रमांक"): <b>@ApplicationId</b>
+        </MudText>
+
+        @if (!string.IsNullOrEmpty(_error))
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@_error</MudAlert>
+        }
+
+        <MudTextField @bind-Value="_last4" Label="@Lang.Text("Last 4 digits of Aadhaar", "आधार के अंतिम 4 अंक")"
+                      MaxLength="4" Variant="Variant.Outlined" InputMode="InputMode.numeric" Class="mb-3" OnKeyDown="OnKeyDown"
+                      Immediate="true" />
+
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Disabled="_verifying"
+                   OnClick="VerifyAsync">
+            @(_verifying ? Lang.Text("Checking…", "जाँच हो रही है…") : Lang.Text("View", "देखें"))
+        </MudButton>
+    </MudPaper>
+}
+else
+{
+    var b = _d.Basic;
+    <div id="print-area">
+   
+        <MudPaper Class="pa-4 ma-2">
+            <MudStack AlignItems="AlignItems.Center" Class="text-center">
+                <MudText Typo="Typo.h5" Class="fw-bold">@Lang.Text("Application Form", "आवेदन पत्र")</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    @Lang.Text("Application to avail benefits under Central or State Horticulture schemes.",
+                               "उद्यानिकी कृषक पोर्टल पर केन्द्रीय अथवा राज्य सरकार की उद्यानिकी योजना से लाभ प्राप्त करने हेतु आवेदन पत्र।")
+                </MudText>
+            </MudStack>
+            <MudDivider Class="my-3" />
+
+            <MudText Typo="Typo.h6" Class="section-title">@Lang.Text("Basic details", "आधारभूत जानकारी")</MudText>
+            <MudSimpleTable Dense="true" Bordered="true">
+                <tbody>
+                    <tr>
+                        <td>@Lang.Text("Application No.", "आवेदन क्रमांक")</td>
+                        <td><b>@b.ApplicationId</b></td>
+                        <td>@Lang.Text("Application date", "आवेदन दिनाँक")</td>
+                        <td>@b.ApplicationDate.ToString("dd-MM-yyyy")</td>
+                    </tr>
+                    <tr>
+                        <td>@Lang.Text("UF ID", "यु.एफ.आईडी")</td>
+                        <td>@b.UfId</td>
+                        <td>@Lang.Text("Aadhaar", "आधार")</td>
+                        <td>XXXX XXXX @b.AadhaarLast4</td>
+                    </tr>
+                    <tr>
+                        <td>@Lang.Text("Name (English)", "कृषक का नाम (अंग्रेजी)")</td>
+                        <td>@b.FarmerNameEng</td>
+                        <td>@Lang.Text("Name (Hindi)", "कृषक का नाम (हिंदी)")</td>
+                        <td>@b.FarmerNameHi</td>
+                    </tr>
+                    <tr>
+                        <td>@RelationLabel(b.Relation)</td>
+                        <td>@b.FatherName</td>
+                        <td>@Lang.Text("Gender", "लिंग")</td>
+                        <td>@GenderLabel(b.Gender)</td>
+                    </tr>
+                    <tr>
+                        <td>@Lang.Text("Date of birth", "जन्म तिथि")</td>
+                        <td>@b.Dob?.ToString("dd-MM-yyyy")</td>
+                        <td>@Lang.Text("Mobile 1 / 2", "मोबाइल 1 / 2")</td>
+                        <td>@b.MobileNo @(string.IsNullOrWhiteSpace(b.MobileNo1) ? "" : " / " + b.MobileNo1)</td>
+                    </tr>
+                    <tr>
+                        <td>@Lang.Text("Category", "वर्ग")</td>
+                        <td>@_categoryName</td>
+                        <td>@Lang.Text("Sub-category", "विशेष जनजाति")</td>
+                        <td>@_subCategoryName</td>
+                    </tr>
+                </tbody>
+            </MudSimpleTable>
+
+            <MudText Typo="Typo.h6" Class="section-title">@Lang.Text("Address", "पता")</MudText>
+            <MudSimpleTable Dense="true" Bordered="true" Striped="true">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>@Lang.Text("Address", "पता")</th>
+                        <th>@Lang.Text("Village", "ग्राम")</th>
+                        <th>@Lang.Text("Block", "विकासखण्ड")</th>
+                        <th>@Lang.Text("District", "जिला")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < _d.Addresses.Count; i++)
+                    {
+                        var a = _d.Addresses[i];
+                        <tr><td>@(i + 1)</td>
+                            <td>@Lang.Text("House/Lane", "मकान संख्या/गली"): @a.HouseNo, @Lang.Text("Ward", "वार्ड"): @a.WardNo,
+                                @a.Address, @Lang.Text("Pincode", "पिनकोड"): @a.Pincode</td>
+                                <td>@a.VillageName</td>
+                                <td>@a.SubdistrictName</td>
+                                <td>@a.DistrictName</td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+
+                <MudText Typo="Typo.h6" Class="section-title">@Lang.Text("Bank details", "बैंक विवरण")</MudText>
+                <MudSimpleTable Dense="true" Bordered="true" Striped="true">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>@Lang.Text("Account no.", "खाता क्रमांक")</th>
+                            <th>IFSC</th>
+                            <th>@Lang.Text("Branch", "शाखा")</th>
+                            <th>@Lang.Text("Bank", "बैंक")</th>
+                            <th>@Lang.Text("District", "जिला")</th>
+                            <th>@Lang.Text("State", "राज्य")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < _d.Banks.Count; i++)
+                        {
+                            var k = _d.Banks[i];
+                            <tr><td>@(i + 1)</td>
+                                <td>@k.AccountNoMasked</td>
+                                <td>@k.IfscCode</td>
+                                <td>@k.BranchName</td>
+                                <td>@k.BankName</td>
+                                <td>@k.DistrictName</td>
+                                <td>@(k.BankState == 22 ? Lang.Text("Chhattisgarh", "छत्तीसगढ़") : Lang.Text("Other state", "अन्य राज्य"))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+
+                <MudText Typo="Typo.h6" Class="section-title">@Lang.Text("Land details", "भूमि विवरण")</MudText>
+                <MudText Typo="Typo.caption">@Lang.Text("Only khasras used in the scheme and crop details are shown.", "(तालिका में केवल योजना एवं फसल विवरण में प्रयुक्त खसरे दिखाए गए हैं।)")</MudText>
+                <MudSimpleTable Dense="true" Bordered="true" Striped="true">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>@Lang.Text("Village", "ग्राम")</th>
+                            <th>@Lang.Text("Owner", "भू-स्वामी")</th>
+                            <th>@Lang.Text("Father/Husband", "पिता/पति")</th>
+                            <th>@Lang.Text("Owner type", "प्रकार")</th>
+                            <th>@Lang.Text("Halka", "हल्का")</th>
+                            <th>@Lang.Text("Khasra", "खसरा")</th>
+                            <th class="text-end">@Lang.Text("Area", "रकबा")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < _d.Lands.Count; i++)
+                        {
+                            var l = _d.Lands[i];
+                            <tr><td>@(i + 1)</td>
+                                <td>@l.VillageName</td>
+                                <td>@l.OwnerName</td>
+                                <td>@l.FatherName</td>
+                                <td>@l.OwnerType</td>
+                                <td>@l.PatwariHalka</td>
+                                <td>@l.KhasraNo</td>
+                                <td class="text-end">@l.Area.ToString("0.000")</td>
+                            </tr>
+                        }
+                        <tr><td colspan="7"><b>@Lang.Text("Total", "योग")</b></td>
+                            <td class="text-end"><b>@_d.Lands.Sum(x => x.Area).ToString("0.000")</b></td>
+                        </tr>
+                    </tbody>
+                </MudSimpleTable>
+
+                <MudText Typo="Typo.h6" Class="section-title">@Lang.Text("Scheme and component", "योजना एवं घटक विवरण")
+                </MudText>
+                <MudSimpleTable Dense="true" Bordered="true" Striped="true">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>@Lang.Text("Scheme", "योजना")</th>
+                            <th>@Lang.Text("Component", "घटक")</th>
+                            <th>@Lang.Text("Khasra", "खसरा")</th>
+                            <th class="text-end">@Lang.Text("Area", "रकबा")</th>
+                            <th class="text-end">@Lang.Text("Qty", "मात्रा")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < _d.Schemes.Count; i++)
+                        {
+                            var s = _d.Schemes[i];
+                            <tr><td>@(i + 1)</td>
+                                <td>@s.SchemeTypeName - @s.SchemeName</td>
+                                <td>@s.ComponentName</td>
+                                <td>@s.KhasraNo</td>
+                                <td class="text-end">@s.Area.ToString("0.000")</td>
+                                <td class="text-end">@s.Quantity</td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+
+                @if (_d.Crops.Count > 0)
+                {
+                    <MudText Typo="Typo.h6" Class="section-title">@Lang.Text("Crop details", "फसल विवरण")</MudText>
+                    <MudSimpleTable Dense="true" Bordered="true" Striped="true">
+                        <thead><tr>
+                            <th>#</th>
+                            <th>@Lang.Text("Type", "प्रकार")</th>
+                            <th>@Lang.Text("Crop", "फसल")</th>
+                            <th>@Lang.Text("Variety", "किस्म")</th>
+                            <th>@Lang.Text("Season", "सीजन")</th>
+                            <th>@Lang.Text("Khasra", "खसरा")</th>
+                            <th class="text-end">@Lang.Text("Area", "रकबा")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < _d.Crops.Count; i++)
+                        {
+                            var c = _d.Crops[i];
+                            <tr><td>@(i + 1)</td>
+                                <td>@c.CropCategoryName</td>
+                                <td>@(Lang.IsHindi ? c.CropNameHi : c.CropNameEn)</td>
+                                <td>@c.Variety</td>
+                                <td>@SeasonLabel(c.Season)</td>
+                                <td>@c.KhasraNo</td>
+                                <td class="text-end">@c.Area.ToString("0.000")</td>
+                            </tr>
+                        }
+                        <tr><td colspan="6"><b>@Lang.Text("Total", "योग")</b></td>
+                            <td class="text-end"><b>@_d.Crops.Sum(x => x.Area).ToString("0.000")</b></td></tr>
+                        </tbody>
+                    </MudSimpleTable>
+                }
+
+                @if (_d.Machinery.Count > 0)
+                {
+                    <MudText Typo="Typo.h6" Class="section-title">@Lang.Text("Machinery (self owned)", "मशीनरी विवरण")</MudText>
+                    <MudSimpleTable Dense="true" Bordered="true" Striped="true">
+                        <thead><tr>
+                            <th>#</th>
+                            <th>@Lang.Text("Village", "ग्राम")</th>
+                            <th>@Lang.Text("Item", "मशीनरी")</th>
+                            <th>@Lang.Text("Category", "श्रेणी")</th>
+                            <th class="text-end">@Lang.Text("Qty", "संख्या")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < _d.Machinery.Count; i++)
+                        {
+                            var m = _d.Machinery[i];
+                            <tr><td>@(i + 1)</td>
+                                <td>@m.VillageName</td>
+                                <td>@(Lang.IsHindi ? m.ItemNameHi : m.ItemNameEn)</td>
+                                <td>@(Lang.IsHindi ? m.CategoryNameHi : m.CategoryNameEn)</td>
+                                <td class="text-end">@m.Quantity</td></tr>
+                            }
+                        </tbody>
+                    </MudSimpleTable>
+                }
+
+                <MudText Typo="Typo.h6" Class="section-title">@Lang.Text("Application status", "आवेदन की स्थिति")</MudText>
+                <MudSimpleTable Dense="true" Bordered="true">
+                    <tbody>
+                        <tr><td>RHEO</td>
+                            <td><b>@StatusLabel(_d.Status.RheoStatus)</b></td>
+                            <td>@Lang.Text("Remark", "रिमार्क"): @_d.Status.RheoRemark</td>
+                        </tr>
+                        <tr><td>DDH</td>
+                            <td><b>@StatusLabel(_d.Status.DdhStatus)</b></td>
+                            <td>@Lang.Text("Remark", "रिमार्क"): @_d.Status.DdhRemark</td>
+                        </tr>
+                    </tbody>
+                </MudSimpleTable>
+
+                <MudStack Row="true" Justify="Justify.SpaceBetween" Class="mt-8">
+                    <MudText Typo="Typo.body2">@Lang.Text("Print date", "प्रिंट दिनाँक"): @DateTime.Now.ToString("dd-MM-yyyy")
+                    </MudText>
+                    <MudStack AlignItems="AlignItems.End" Spacing="0">
+                        <MudText Typo="Typo.body2">@Lang.Text("(Applicant's signature)", "(आवेदक का हस्ताक्षर)")</MudText>
+                        <MudText Typo="Typo.body2"><b>@b.FarmerNameEng</b></MudText>
+                    </MudStack>
+                </MudStack>
+            </MudPaper>
+        </div>
+        <MudStack Row="true" Justify="Justify.Center" Spacing="2" Class="mb-4 no-print">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Print"
+                       OnClick="PrintAsync">
+                @Lang.Text("Print", "प्रिंट करें")
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.Close" OnClick="Close">
+                @Lang.Text("Close", "बंद करें")
+            </MudButton>
+        </MudStack>
+    }
+
+@code {
+    [Parameter] public string ApplicationId { get; set; } = "";
+
+    private ApplicationDetailDto? _d;
+    private bool _loading = true;
+    private string? _error;
+    private string? _categoryName, _subCategoryName;
+    private string _last4 = "";
+    private bool _verifying;
+
+    protected override void OnParametersSet()
+    {
+        _d = null;
+        _error = null;
+        _loading = false;
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await VerifyAsync();
+    }
+
+    private async Task VerifyAsync()
+    {
+        if (_verifying) return;
+
+        if (!long.TryParse(ApplicationId, out var id))
+        {
+            _error = Lang.Text("Invalid application number.", "अमान्य आवेदन क्रमांक।");
+            return;
+        }
+        if (_last4.Length != 4 || !_last4.All(char.IsDigit))
+        {
+            _error = Lang.Text("Enter the last 4 digits.", "अंतिम 4 अंक दर्ज करें।");
+            return;
+        }
+
+        _verifying = true;
+        _error = null;
+
+        var r = await NewRegistrationApiService.GetApplicationDetailAsync(
+            new ApplicationDetailRequest { ApplicationId = id, AadhaarLast4 = _last4 });
+
+        _verifying = false;
+
+        if (r.IsSuccess && r.Data is not null)
+        {
+            _d = r.Data;
+            await LoadCategoryNamesAsync();
+        }
+        else
+        {
+            _error = r.Error ?? Lang.Text("Application not found.", "आवेदन नहीं मिला।");
+        }
+    }
+
+    private async Task LoadCategoryNamesAsync()
+    {
+        var cats = await CategoriesApiService.GetCategoriesAsync();
+        if (cats is { IsSuccess: true, Data: not null })
+            _categoryName = cats.Data.FirstOrDefault(c => c.CasteCode == _d!.Basic.Category)?.CasteName;
+
+        if (_d!.Basic.Category == 3)
+        {
+            var subs = await CategoriesApiService.GetSubCategoriesAsync(3);
+            if (subs is { IsSuccess: true, Data: not null })
+                _subCategoryName = subs.Data.FirstOrDefault(s => s.SubCasteCode == _d.Basic.Subcategory)?.SubCasteName;
+        }
+    }
+
+    private string RelationLabel(string? r) => r switch
+    {
+        "F" => Lang.Text("Father", "पिता"),
+        "M" => Lang.Text("Mother", "माता"),
+        "H" => Lang.Text("Husband", "पति"),
+        _ => Lang.Text("Father/Mother/Husband", "पिता/माता/पति")
+    };
+
+    private string GenderLabel(string? g) => g switch
+    {
+        "M" => Lang.Text("Male", "पुरुष"),
+        "F" => Lang.Text("Female", "महिला"),
+        "T" => Lang.Text("Transgender", "ट्रांसजेंडर"),
+        _ => g ?? ""
+    };
+
+    private string SeasonLabel(int? s) => s switch
+    {
+        1 => Lang.Text("Rabi", "रबी"),
+        2 => Lang.Text("Kharif", "खरीफ"),
+        3 => Lang.Text("Zaid", "जायद"),
+        _ => ""
+    };
+
+    private string StatusLabel(int s) => s switch
+    {
+        0 => Lang.Text("Pending", "लंबित"),
+        1 => Lang.Text("Approved", "स्वीकृत"),
+        _ => Lang.Text($"Status {s}", $"स्थिति {s}")
+    };
+
+    private async Task PrintAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("window.print");
+        }
+        catch (Exception)
+        {
+            // Ignore browser interop failures while the page is unavailable or disconnected.
+        }
+    }
+
+    private void Close() => Navigation.NavigateTo("/"); // change to the page you want
+}

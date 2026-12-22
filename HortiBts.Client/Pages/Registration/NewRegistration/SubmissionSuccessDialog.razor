@@ -1,0 +1,142 @@
+﻿<MudDialog>
+    <DialogContent>
+        <div class="receipt">
+            <MudStack AlignItems="AlignItems.Center" Spacing="1" Class="text-center py-2">
+                <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Style="font-size:84px" />
+                <MudText Typo="Typo.h5" Class="fw-bold">
+                    @Lang.Text("Application submitted successfully", "आवेदन सफलतापूर्वक जमा हो गया")
+                </MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    @Lang.Text("Horticulture Farmer Registration", "उद्यानिकी कृषक पंजीकरण") · @SubmittedAt.ToString("dd MMM yyyy, hh:mm tt")
+                </MudText>
+            </MudStack>
+
+            <MudPaper Outlined="true" Class="pa-4 my-3 text-center"
+                      Style="background:var(--mud-palette-success-hover);border-color:var(--mud-palette-success)">
+                <MudText Typo="Typo.overline">@Lang.Text("Application No.", "आवेदन क्रमांक")</MudText>
+                <MudText Typo="Typo.h3" Class="fw-bold" Style="font-family:monospace;letter-spacing:3px">@ApplicationId
+                </MudText>
+                <MudText Typo="Typo.body2" Class="mt-1">UFID: <b>@UfId</b></MudText>
+            </MudPaper>
+
+            <MudSimpleTable Dense="true" Bordered="true" Hover="false" Class="mb-3">
+                <tbody>
+                    <tr>
+                        <td>@Lang.Text("Farmer", "कृषक")</td>
+                        <td><b>@FarmerName</b>@if (!string.IsNullOrWhiteSpace(FarmerNameHi)) {
+                            <span> /
+                                @FarmerNameHi</span>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>@Lang.Text("Father / Husband", "पिता / पति")</td>
+                        <td>@FatherName</td>
+                    </tr>
+                    <tr>
+                        <td>@Lang.Text("Aadhaar", "आधार")</td>
+                        <td>@Aadhaar</td>
+                    </tr>
+                    <tr>
+                        <td>@Lang.Text("Mobile", "मोबाइल")</td>
+                        <td>@Mobile</td>
+                    </tr>
+                    <tr>
+                        <td>@Lang.Text("Address", "पता")</td>
+                        <td>@Address</td>
+                    </tr>
+                    <tr>
+                        <td>@Lang.Text("Bank", "बैंक")</td>
+                        <td>@Bank · IFSC @Ifsc</td>
+                    </tr>
+                    <tr>
+                        <td>@Lang.Text("Account", "खाता")</td>
+                        <td>@AccountMasked</td>
+                    </tr>
+                    <tr>
+                        <td>@Lang.Text("Scheme khasras", "योजना हेतु खसरा")</td>
+                        <td>@SchemeKhasras</td>
+                    </tr>
+                    <tr>
+                        <td>@Lang.Text("Scheme area (ha)", "योजना रकबा (हेक्ट.)")</td>
+                        <td>@SchemeArea.ToString("0.000")</td>
+                    </tr>
+                    <tr>
+                        <td>@Lang.Text("Quantity", "मात्रा")</td>
+                        <td>@SchemeQuantity</td>
+                    </tr>
+                    <tr>
+                        <td>@Lang.Text("Machinery / Crops", "मशीनरी / फसल")</td>
+                        <td>@MachineryCount / @CropCount</td>
+                    </tr>
+                </tbody>
+            </MudSimpleTable>
+
+            <MudText Typo="Typo.subtitle2" Class="mb-1">@Lang.Text("Land details", "भूमि विवरण")</MudText>
+            <MudSimpleTable Dense="true" Bordered="true" Striped="true">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>@Lang.Text("Village", "ग्राम")</th>
+                        <th>@Lang.Text("Khasra", "खसरा")</th>
+                        <th class="text-end">@Lang.Text("Area (ha)", "रकबा (हेक्ट.)")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < Lands.Count; i++)
+                    {
+                        <tr><td>@(i + 1)</td>
+                            <td>@Lands[i].Village</td>
+                            <td>@Lands[i].Khasra</td>
+                            <td class="text-end">@Lands[i].Area.ToString("0.000")</td>
+                        </tr>
+                    }
+                    <tr>
+                        <td colspan="3"><b>@Lang.Text("Total", "कुल")</b></td>
+                        <td class="text-end"><b>@Lands.Sum(x => x.Area).ToString("0.000")</b></td>
+                    </tr>
+                </tbody>
+            </MudSimpleTable>
+
+            <MudAlert Severity="Severity.Info" Dense="true" Class="mt-3">
+                @Lang.Text("Please keep a screenshot or printout of this page. You will need the application number later.",
+                           "कृपया इस पेज का स्क्रीनशॉट या प्रिंट सुरक्षित रखें। आवेदन क्रमांक आगे आवश्यक होगा।")
+            </MudAlert>
+        </div>
+    </DialogContent>
+
+    <DialogActions>
+        <div class="no-print d-flex gap-2 pa-2">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Close">
+                @Lang.Text("OK", "ठीक है")
+            </MudButton>
+        </div>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    public record LandSummary(string? Village, string? Khasra, decimal Area = 0);
+
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter] public string ApplicationId { get; set; } = "";
+    [Parameter] public string UfId { get; set; } = "";
+    [Parameter] public string FarmerName { get; set; } = "";
+    [Parameter] public string? FarmerNameHi { get; set; }
+    [Parameter] public string FatherName { get; set; } = "";
+    [Parameter] public string Aadhaar { get; set; } = "";
+    [Parameter] public string Mobile { get; set; } = "";
+    [Parameter] public string SchemeKhasras { get; set; } = "";
+    [Parameter] public decimal SchemeArea { get; set; }
+    [Parameter] public decimal SchemeQuantity { get; set; }
+    [Parameter] public int MachineryCount { get; set; }
+    [Parameter] public int CropCount { get; set; }
+    [Parameter] public DateTime SubmittedAt { get; set; } = DateTime.Now;
+    [Parameter] public List<LandSummary> Lands { get; set; } = [];
+    [Parameter] public string Address { get; set; } = "";
+    [Parameter] public string Bank { get; set; } = "";
+    [Parameter] public string Ifsc { get; set; } = "";
+    [Parameter] public string AccountMasked { get; set; } = "";
+
+    private void Close() => MudDialog.Close(DialogResult.Ok(true));   
+}

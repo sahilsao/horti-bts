@@ -33,5 +33,18 @@ namespace HortiBts.Client.Services.NewRegistration
                 return Result<SubmitApplicationResult>.Failure($"Failed to submit: {ex.Message}");
             }
         }
+
+        public async Task<Result<ApplicationDetailDto>> GetApplicationDetailAsync(ApplicationDetailRequest req)
+        {
+            try
+            {
+                var response = await http.PostAsJsonAsync("api/new-registration/application-detail", req);
+                return await ApiResultHelper.ReadResultAsync<ApplicationDetailDto>(response);
+            }
+            catch (Exception ex)
+            {
+                return Result<ApplicationDetailDto>.Failure($"Failed to load application: {ex.Message}");
+            }
+        }
     }
 }

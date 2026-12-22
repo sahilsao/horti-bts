@@ -91,5 +91,7 @@ public class SubmitCropDto
 public class SubmitApplicationResult
 {
     public long UfId { get; set; }
-    public string ApplicationId { get; set; } = "";
+    public long ApplicationId { get; set; }
+    public string? ViewToken { get; set; }
+    
 }

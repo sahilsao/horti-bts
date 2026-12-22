@@ -1,4 +1,5 @@
 ﻿using HortiBts.Api.Repositories.Registration.NewRegistration;
+using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.Registration.NewRegistration;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -49,6 +50,28 @@ namespace HortiBts.Api.Controllers.NewRegistration
             var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "";
             var result = await newRegistrationRepository.SubmitApplicationAsync(request, ip, HttpContext.RequestAborted);
             return result.IsSuccess ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpGet("application-detail/{applicationId:long}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetApplicationDetail(long applicationId)
+        {
+            var result = await newRegistrationRepository.GetApplicationDetailAsync(applicationId);
+            return result.IsSuccess ? Ok(result) : NotFound(result);
+        }
+
+        [HttpPost("application-detail")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetApplicationDetail([FromBody] ApplicationDetailRequest req)
+        {
+            var allowed = await newRegistrationRepository
+                .ApplicationMatchesLast4Async(req.ApplicationId!.Value, req.AadhaarLast4 ?? "");
+
+            if (!allowed)
+                return NotFound(Result<ApplicationDetailDto>.Failure("Application number and Aadhaar digits do not match."));
+
+            var result = await newRegistrationRepository.GetApplicationDetailAsync(req.ApplicationId!.Value);
+            return result.IsSuccess ? Ok(result) : NotFound(result);
         }
     }
 }
