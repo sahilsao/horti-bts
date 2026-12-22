@@ -5,6 +5,7 @@ using HortiBts.Shared.Dtos.Registration.NewRegistration;
 using HortiBts.Shared.Dtos.Soil;
 
 namespace HortiBts.Api.Services.Land;
+
 public class VerifiedLandRow
 {
     public int VillageCode { get; set; }
@@ -68,7 +69,7 @@ public sealed class LandVerificationService(ISoilDetailsService soil) : ILandVer
                 SinchitAsinchit = SinchitAsinchit(s),
                 SichaiId = SichaiId(s),
                 BookletNo = s.loanbook ?? "",
-                IsJoint = false
+                IsJoint = s.jodtDetails == "सयुक्त",
             });
         }
         return Result<VerifiedLand>.Success(new VerifiedLand(rows, raw));
@@ -81,7 +82,7 @@ public sealed class LandVerificationService(ISoilDetailsService soil) : ILandVer
     private static int SinchitAsinchit(SoilDetailsDto s)
     {
         if (Num(s.SinchitArea) > 0) return 1;
-        if (Num(s.ASinchitArea) > 0) return 1;
+        if (Num(s.ASinchitArea) > 0) return 2;                                   // public form: 2
         if (s.SinchitArea == "0.0000" && s.ASinchitArea == "0.0000") return 2;
         return 0;
     }

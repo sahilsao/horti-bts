@@ -50,7 +50,11 @@
 @inject VillagesApiService VillagesApiService
 @attribute [AllowAnonymous]
 
-<PageTitle>@Lang.Text("Farmer Registration", "किसान पंजीकरण")</PageTitle>
+<PageTitle>@Lang.Text(english: "Farmer Registration", "किसान पंजीकरण")</PageTitle>
+
+<MudOverlay Visible="_isSaving" DarkBackground="true" ZIndex="9999">
+    <MudProgressCircular Color="Color.Primary" Size="Size.Large" Indeterminate="true" />
+</MudOverlay>
 
 <MudDivider Class="mb-4" />
 
@@ -595,9 +599,16 @@
                     <MudItem xs="12" sm="3">
                         <MudSelect T="int?" Value="_scheme.SchemeTypeId" ValueChanged="OnSchemeTypeChanged" Required
                                    Variant="Variant.Outlined" Label="@Lang.Text("Scheme type", "योजना का प्रकार")">
-                            @foreach (var s in _schemeTypes)
+                            @foreach (var st in _schemeTypes)
                             {
-                                <MudSelectItem T="int?" Value="@((int?)s.SchemeTypeId)">@s.SchemeName</MudSelectItem>
+                                <MudSelectItem T="int?" Value="@((int?)st.SchemeTypeId)">
+                                    @st.SchemeTypeName
+
+                                    @if (!string.IsNullOrWhiteSpace(st.SchemeTypeNameEn))
+                                    {
+                                        <span> / @st.SchemeTypeNameEn</span>
+                                    }
+                                </MudSelectItem>
                             }
                         </MudSelect>
                     </MudItem>
@@ -606,7 +617,14 @@
                                    Variant="Variant.Outlined" Label="@Lang.Text("Scheme", "योजना")">
                             @foreach (var s in _scheme.Schemes)
                             {
-                                <MudSelectItem T="int?" Value="@((int?)s.SchemeId)">@s.SchemeName</MudSelectItem>
+                                <MudSelectItem T="int?" Value="@((int?)s.SchemeId)">
+                                    @s.SchemeName
+
+                                    @if (!string.IsNullOrWhiteSpace(s.SchemeNameEn))
+                                    {
+                                        <span> / @s.SchemeNameEn</span>
+                                    }
+                                </MudSelectItem>
                             }
                         </MudSelect>
                     </MudItem>
@@ -780,13 +798,14 @@
                                              Min="0" Required Variant="Variant.Outlined" HideSpinButtons
                                              Label="@Lang.Text("Area (ha)","रकबा(हेक्ट में)")" />
                         </MudItem>
-                        <MudItem xs="6" sm="1">
-                            <MudCheckBox T="bool" @bind-Value="row.IsJoint" Label="@Lang.Text("Joint", "संयुक्त")"
-                                         Color="Color.Primary" />
-                        </MudItem>
-                        <MudItem xs="6" sm="1">
-                            <MudCheckBox T="bool" @bind-Value="row.IsSeed" Label="@Lang.Text("Seed", "बीज")"
-                                         Color="Color.Primary" />
+                        <MudItem xs="6" sm="3">
+                            <MudStack Row Spacing="1">
+                                <MudCheckBox T="bool" @bind-Value="row.IsJoint" Label="@Lang.Text("Joint", "संयुक्त")"
+                                             Color="Color.Primary" />
+
+                                <MudCheckBox T="bool" @bind-Value="row.IsSeed" Label="@Lang.Text("Seed", "बीज")"
+                                             Color="Color.Primary" />
+                            </MudStack>
                         </MudItem>
                         <MudItem xs="12" sm="1" Class="d-flex align-center justify-center">
                             <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
@@ -1233,6 +1252,7 @@
 
             _fdId = a.FdId;
             _fsId = a.FsId;
+            _membershipNo = a.MembershipNo;
             await OnDistrictChanged(a.DistrictCode);
             await OnSubDistrictChanged(a.SubdistrictCode);
             _selectedVillageCode = a.VillageCode;
@@ -2035,12 +2055,16 @@ _scheme.ComponentId.Value.ToString(),
         }
 
         _isSaving = true;
+        await InvokeAsync(StateHasChanged);
         try
         {
             var r = await NewRegistrationApiService.SubmitApplicationAsync(request);
             if (!r.IsSuccess || r.Data is null)
             {
                 _captchaError = r.Error?.Contains("captcha", StringComparison.OrdinalIgnoreCase) == true;
+                _isSaving = false;
+                await InvokeAsync(StateHasChanged);
+
                 Snackbar.Add(r.Error ?? Lang.Text("Problem saving, please try again.",
                     "कृषक की जानकारी सहेजने में समस्या आ रही है। कृपया पुनः प्रयास करें।"), Severity.Warning);
 
@@ -2049,6 +2073,7 @@ _scheme.ComponentId.Value.ToString(),
                 return false;
             }
 
+            _isSaving = false; await InvokeAsync(StateHasChanged);
             await DialogService.ShowMessageBoxAsync(
                 Lang.Text("Submitted", "सुरक्षित"),
                 Lang.Text($"Saved. UFID: {r.Data.UfId}, Application No.: {r.Data.ApplicationId}",
@@ -2056,7 +2081,7 @@ _scheme.ComponentId.Value.ToString(),
             Navigation.NavigateTo($"/application-detail/{r.Data.ApplicationId}");
             return true;
         }
-        finally { _isSaving = false; }
+        finally { _isSaving = false;  await InvokeAsync(StateHasChanged);}
     }
 
     private SubmitApplicationRequest BuildApplicationRequest() => new()
