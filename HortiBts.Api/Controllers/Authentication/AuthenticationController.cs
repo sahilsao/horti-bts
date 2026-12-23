@@ -119,6 +119,29 @@ public class AuthenticationController(IAuthenticationRepository AuthenticationRe
         }
     }
 
+    [HttpPost("rheo-change-password")]
+    [Authorize(Roles = "RHEO")]
+    [EndpointSummary("Change RHEO password")]
+    [EndpointDescription("Allows the currently authenticated user to change their password by providing the current password and a new password.")]
+    public async Task<IActionResult> ChangeRHEOPassword([FromBody] ChangePasswordDto request)
+    {
+        try
+        {
+            var result = await AuthenticationRepository.ChangeRHEOPasswordAsync(
+                request.CurrentPassword,
+                request.NewPassword);
+
+            return result.IsSuccess
+                ? Ok(result.Data)
+                : Problem(detail: result.Error, statusCode: 500);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "An error occurred while changing the password.");
+            return Problem(detail: "An unexpected error occurred. Please try again later.", statusCode: 500);
+        }
+    }
+
     [HttpPost("admin-reset-password")]
     [Authorize(Roles = "Admin")]
     [EndpointSummary("Reset user password")]

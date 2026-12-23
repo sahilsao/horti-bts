@@ -98,6 +98,23 @@ namespace HortiBts.Client.Services.Authentication
             }
         }
 
+        public async Task<Result<PasswordUpdateResult>> ChangeRHEOPasswordAsync(string currentPassword, string newPassword)
+        {
+            try
+            {
+                var response = await http.PostAsJsonAsync("api/authentication/rheo-change-password", new ChangePasswordDto(currentPassword, newPassword));
+                if (!response.IsSuccessStatusCode)
+                    return Result<PasswordUpdateResult>.Failure(await response.Content.ReadAsStringAsync());
+
+                var result = await response.Content.ReadFromJsonAsync<PasswordUpdateResult>();
+                return Result<PasswordUpdateResult>.Success(result);
+            }
+            catch (Exception ex)
+            {
+                return Result<PasswordUpdateResult>.Failure($"Failed to update password: {ex.Message}");
+            }
+        }
+
         public async Task<Result<PasswordUpdateResult>> ResetAdminPasswordAsync(string userId, string newPassword)
         {
             try
@@ -122,14 +139,13 @@ namespace HortiBts.Client.Services.Authentication
             {
                 try
                 {
+                    using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
                     await http.PostAsJsonAsync(
-                    "api/authentication/logout",
-                    new RefreshTokenRequestDto
-                    {
-                        RefreshToken = token
-                    });
+                        "api/authentication/logout",
+                        new RefreshTokenRequestDto { RefreshToken = token },
+                        cts.Token);
                 }
-                catch { }
+                catch { /* revoke is best effort; local logout continues */ }
             }
 
             await _authStateProvider.MarkUserAsLoggedOut();

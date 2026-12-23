@@ -9,6 +9,7 @@ namespace HortiBts.Api.Repositories.Authentication
     {
         Task<PasswordUpdateResult> UpdateAdminPasswordAsync(string userId, string currentPassword, string newPassword);
         Task<PasswordUpdateResult> UpdateDistrictPasswordAsync(string userId, string currentPassword, string newPassword);
+        Task<PasswordUpdateResult> UpdateRHEOPasswordAsync(string userId, string currentPassword, string newPassword);
         Task<PasswordUpdateResult> ResetAdminPasswordAsync(string userId, string newPassword);
     }
 
@@ -18,8 +19,8 @@ namespace HortiBts.Api.Repositories.Authentication
         {
             var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-            const string fetchSql = "SELECT password FROM tbl_login WHERE district_code = @UserId AND department_code = 3";
-            const string updateSql = "UPDATE tbl_login SET password = @NewPassword, password_flag = 1, ipaddress = @ClientIp, updated_at = CURRENT_TIMESTAMP WHERE district_code = @UserId AND department_code = 3";
+            const string fetchSql = "SELECT password FROM tbl_login WHERE district_code = @UserId AND department_code = 3 AND usertype = 13";
+            const string updateSql = "UPDATE tbl_login SET password = @NewPassword, password_flag = 1, ipaddress = @ClientIp, updated_at = CURRENT_TIMESTAMP WHERE district_code = @UserId AND department_code = 3 AND usertype = 13";
 
             using var connection = dbFactory.CreateConnection(HortiDb.Bts);
             var storedHash = await connection.QuerySingleOrDefaultAsync<string>(fetchSql, new { UserId = userId, ClientIp = clientIp });
@@ -52,13 +53,32 @@ namespace HortiBts.Api.Repositories.Authentication
             return PasswordUpdateResult.Success;
         }
 
-        public async Task<PasswordUpdateResult> ResetAdminPasswordAsync(string userId, string newPassword)
+        public async Task<PasswordUpdateResult> UpdateRHEOPasswordAsync(string userId, string currentPassword, string newPassword)
         {
-            const string existsSql = "";
-            const string updateSql = "";
+            var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
+
+            const string fetchSql = "SELECT password FROM mas_raeo WHERE officer_code = @UserId AND usertype = 3";
+            const string updateSql = "UPDATE mas_raeo SET password = @NewPassword, password_flag = 1, ip_address = @ClientIp, updated_at = CURRENT_TIMESTAMP WHERE officer_code = @UserId AND usertype = 3";
 
             using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-            var exists = await connection.QuerySingleOrDefaultAsync<string>(existsSql, new { UserId = userId });
+            var storedHash = await connection.QuerySingleOrDefaultAsync<string>(fetchSql, new { UserId = userId, ClientIp = clientIp });
+            if (storedHash is null) return PasswordUpdateResult.UserNotFound;
+
+            if (!BCrypt.Net.BCrypt.Verify(currentPassword, storedHash))
+                return PasswordUpdateResult.WrongCurrentPassword;
+
+            var newHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+            await connection.ExecuteAsync(updateSql, new { NewPassword = newHash, UserId = userId, ClientIp = clientIp });
+            return PasswordUpdateResult.Success;
+        }
+
+        public async Task<PasswordUpdateResult> ResetAdminPasswordAsync(string userId, string newPassword)
+        {
+            const string fetchSql = "SELECT password FROM tbl_login WHERE district_code = @UserId AND department_code = 3 AND usertype = 13";
+            const string updateSql = "UPDATE tbl_login SET password = @NewPassword, password_flag = 1, ipaddress = @ClientIp, updated_at = CURRENT_TIMESTAMP WHERE district_code = @UserId AND department_code = 3 AND usertype = 13";
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            var exists = await connection.QuerySingleOrDefaultAsync<string>(fetchSql, new { UserId = userId });
             if (exists is null) return PasswordUpdateResult.UserNotFound;
 
             var newHash = BCrypt.Net.BCrypt.HashPassword(newPassword);

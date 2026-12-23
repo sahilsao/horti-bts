@@ -7,9 +7,10 @@ namespace HortiBts.Api.Repositories.Users
 {
     public interface IUsersRepository
     {
-        // district users password reset
         Task<Result<List<DistrictUsersDto>>> GetDistrictsUsersAsync(int departmentCode, int userType);
 
+
+        // district users password reset
         Task<Result<bool>> DistrictResetPasswordAsync(
             int districtCode, int departmentCode, int userType,
             string passwordHash, int passwordFlag, string? ipAddress);

@@ -11,6 +11,7 @@ namespace HortiBts.Api.Repositories.Authentication
         Task<Result<LoginResponseDto>> RefreshTokenAsync(string refreshToken);
         Task<Result<PasswordUpdateResult>> ChangeAdminPasswordAsync(string currentPassword, string newPassword);
         Task<Result<PasswordUpdateResult>> ChangeDistrictPasswordAsync(string currentPassword, string newPassword);
+        Task<Result<PasswordUpdateResult>> ChangeRHEOPasswordAsync(string currentPassword, string newPassword);
         Task<Result<PasswordUpdateResult>> ResetAdminPasswordAsync(string userId, string newPassword);
         Task LogoutAsync(string? refreshToken = null);
     }
@@ -145,6 +146,16 @@ namespace HortiBts.Api.Repositories.Authentication
                 return Result<PasswordUpdateResult>.Failure("Not authenticated.");
 
             var result = await passwordRepository.UpdateDistrictPasswordAsync(userId, currentPassword, newPassword);
+            return Result<PasswordUpdateResult>.Success(result);
+        }
+
+        public async Task<Result<PasswordUpdateResult>> ChangeRHEOPasswordAsync(string currentPassword, string newPassword)
+        {
+            var userId = httpContextAccessor.HttpContext?.User.Identity?.Name;
+            if (string.IsNullOrEmpty(userId))
+                return Result<PasswordUpdateResult>.Failure("Not authenticated.");
+
+            var result = await passwordRepository.UpdateRHEOPasswordAsync(userId, currentPassword, newPassword);
             return Result<PasswordUpdateResult>.Success(result);
         }
 
