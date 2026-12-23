@@ -848,6 +848,7 @@
 </MudPaper>
 
 @code {
+
     // 1. Form references
     private MudForm? _personalInfoForm;
     private MudForm? _landForm;
@@ -2086,13 +2087,13 @@ _scheme.ComponentId.Value.ToString(),
                 { x => x.FarmerName, _farmerNameEng }, // TODO field name
                 { x => x.FarmerNameHi, _farmerNameHi }, // TODO field name
                 { x => x.FatherName, _fatherName }, // TODO field name
-                { x => x.Aadhaar, _aadhaarNo }, // TODO field name (the dialog masks it)
-                { x => x.Mobile, _primaryMobile }, // TODO field name (the dialog masks it)
+                { x => x.Aadhaar, CleanAadhaar is { Length: >= 4 } ? "XXXX XXXX " + CleanAadhaar[^4..] : "" }, // TODO field name (the dialog masks it)
+                { x => x.Mobile, Plain(_primaryMobile) }, // TODO field name (the dialog masks it)
                 { x => x.Address, $"{_houseNo}, {_wardNo}, {_address}, {_pinCode}" }, // TODO field names
 
                 // ---- bank (from the request you already built) ----
-                { x => x.Ifsc, request.IfscCode ?? "" },
-                { x => x.AccountMasked, request.AccountNo is { Length: > 4 } ac
+                { x => x.Ifsc, Plain(request.IfscCode) ?? "" },
+                { x => x.AccountMasked, Plain(request.AccountNo) is { Length: > 4 } ac
                                           ? new string('X', ac.Length - 4) + ac[^4..] : "" },
                 { x => x.Bank, BankDisplay() }, // see helper below
 
@@ -2127,6 +2128,12 @@ _scheme.ComponentId.Value.ToString(),
         {
             if (_isSaving) { _isSaving = false; await InvokeAsync(StateHasChanged); }
         }
+    }
+
+    private static string Plain(string? s)
+    {
+        if (string.IsNullOrWhiteSpace(s)) return "";
+        return DataEncoder.TryDecode(s, out var d) ? d : s;
     }
 
     private SubmitApplicationRequest BuildApplicationRequest() => new()

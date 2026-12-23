@@ -37,7 +37,7 @@ namespace HortiBts.Client.Services.Authentication
                     };
 
                     var refreshResponse = await plainClient.PostAsJsonAsync(
-                        "api/auth/refresh",
+                        "api/authentication/refresh",
                         dto,
                         cancellationToken);
 

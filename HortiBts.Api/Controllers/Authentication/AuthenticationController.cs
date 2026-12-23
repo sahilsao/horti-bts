@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace HortiBts.Api.Controllers.Authentication;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/authentication")]
 public class AuthenticationController(IAuthenticationRepository AuthenticationRepository, ILogger<AuthenticationController> logger) : ControllerBase
 {
     [HttpPost("login")]

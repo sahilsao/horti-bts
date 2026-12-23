@@ -13,7 +13,7 @@ namespace HortiBts.Client.Services.Authentication
         {
             try
             {
-                var response = await http.PostAsJsonAsync("api/auth/login", new LoginRequestDto
+                var response = await http.PostAsJsonAsync("api/authentication/login", new LoginRequestDto
                 {
                     LoginType = loginType,
                     UserId = userId,
@@ -41,7 +41,7 @@ namespace HortiBts.Client.Services.Authentication
         {
             try
             {
-                var response = await http.PostAsJsonAsync("api/auth/refresh", new RefreshTokenRequestDto
+                var response = await http.PostAsJsonAsync("api/authentication/refresh", new RefreshTokenRequestDto
                 {
                     RefreshToken = refreshToken
                 });
@@ -68,7 +68,7 @@ namespace HortiBts.Client.Services.Authentication
         {
             try
             {
-                var response = await http.PostAsJsonAsync("api/auth/admin-change-password", new ChangePasswordDto(currentPassword, newPassword));
+                var response = await http.PostAsJsonAsync("api/authentication/admin-change-password", new ChangePasswordDto(currentPassword, newPassword));
                 if (!response.IsSuccessStatusCode)
                     return Result<PasswordUpdateResult>.Failure(await response.Content.ReadAsStringAsync());
 
@@ -85,7 +85,7 @@ namespace HortiBts.Client.Services.Authentication
         {
             try
             {
-                var response = await http.PostAsJsonAsync("api/auth/district-change-password", new ChangePasswordDto(currentPassword, newPassword));
+                var response = await http.PostAsJsonAsync("api/authentication/district-change-password", new ChangePasswordDto(currentPassword, newPassword));
                 if (!response.IsSuccessStatusCode)
                     return Result<PasswordUpdateResult>.Failure(await response.Content.ReadAsStringAsync());
 
@@ -102,7 +102,7 @@ namespace HortiBts.Client.Services.Authentication
         {
             try
             {
-                var response = await http.PostAsJsonAsync("api/auth/admin-reset-password", new AdminResetPasswordDto(userId, newPassword));
+                var response = await http.PostAsJsonAsync("api/authentication/admin-reset-password", new AdminResetPasswordDto(userId, newPassword));
                 if (!response.IsSuccessStatusCode)
                     return Result<PasswordUpdateResult>.Failure(await response.Content.ReadAsStringAsync());
 
@@ -123,7 +123,7 @@ namespace HortiBts.Client.Services.Authentication
                 try
                 {
                     await http.PostAsJsonAsync(
-                    "api/auth/logout",
+                    "api/authentication/logout",
                     new RefreshTokenRequestDto
                     {
                         RefreshToken = token

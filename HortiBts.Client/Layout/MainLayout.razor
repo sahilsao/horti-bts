@@ -3,7 +3,6 @@
 @using HortiBts.Client.Services.Common
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Authorization
-@using Microsoft.AspNetCore.Components.WebAssembly.Hosting
 @using MudBlazor
 
 @inject LanguageService Lang
@@ -41,7 +40,7 @@
             <MudImage Src="images/icons/HortiLogo.jpg" Alt="Logo" Height="40" />
         </MudAvatar>
 
-        <MudHidden Breakpoint="Breakpoint.Lg" Invert >
+        <MudHidden Breakpoint="Breakpoint.Lg" Invert>
             <MudText Typo="Typo.h6" Class="ml-3">
                 @Lang.Text(
                     "Chhattisgarh Horticulture Beneficiary Tracking System",
@@ -49,7 +48,7 @@
             </MudText>
         </MudHidden>
         <MudSpacer />
-        <MudChip T="string" Label  Style="m-2" Size="Size.Large" Color="Color.Primary" Variant="Variant.Filled">
+        <MudChip T="string" Label Style="m-2" Size="Size.Large" Color="Color.Primary" Variant="Variant.Filled">
             <MudStack Spacing="0">
                 <MudText Typo="Typo.body2" Align="Align.Center">
                     @UserContextService.GetUserRoleText(_currentUser)
@@ -61,7 +60,7 @@
         <!-- Dark Mode -->
         <MudTooltip Text="@(_isDarkMode ? Lang.Text("Light Mode", "लाइट मोड") : Lang.Text("Dark Mode", "डार्क मोड"))">
             <MudToggleIconButton Toggled="@_isDarkMode" ToggledChanged="ToggleDarkMode" Color="Color.Primary"
-                                 Icon="@Icons.Material.Filled.DarkMode" ToggledIcon="@Icons.Material.Filled.LightMode" />
+                                 Icon="@Icons.Material.Filled.LightMode" ToggledIcon="@Icons.Material.Filled.DarkMode" />
         </MudTooltip>
 
         <!-- Language -->
@@ -72,16 +71,8 @@
         </MudTooltip>
 
         <!-- Settings -->
-        <MudTooltip Text="@Lang.Text("Open Settings", "सेटिंग्स खोले")">
-            <MudMenu Icon="@Icons.Material.Filled.Settings" Color="Color.Primary" AriaLabel="Open user menu">
-
-                <MudMenuItem Icon="@Icons.Material.Filled.DisplaySettings" IconColor="Color.Primary"
-                             Href="admin/update-password" Label="@Lang.Text("Update Admin Password", "एडमिन पासवर्ड अपडेट")" />
-
-                <MudMenuItem Icon="@Icons.Material.Filled.Logout" IconColor="Color.Primary" OnClick="Logout"
-                             Label="@Lang.Text("Log Out", "लॉग आउट")" />
-
-            </MudMenu>
+        <MudTooltip Text="@Lang.Text("Log Out", "लॉग आउट")">      
+            <MudIconButton Icon="@Icons.Material.Filled.Logout" Color="Color.Primary" OnClick="Logout" />       
         </MudTooltip>
 
     </MudAppBar>
