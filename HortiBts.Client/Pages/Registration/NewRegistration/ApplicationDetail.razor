@@ -86,39 +86,69 @@
 }
 else if (_d is null)
 {
-    <MudPaper Class="pa-6 ma-4" Style="max-width:480px; margin-inline:auto;">
-        <MudText Typo="Typo.h6" Class="mb-1">@Lang.Text("View application", "आवेदन देखें")</MudText>
-        @if (string.IsNullOrWhiteSpace(ApplicationId))
-        {
-            <MudTextField @bind-Value="_appNo" Immediate="true" Label="@Lang.Text("Application No.", "आवेदन क्रमांक")"
-                          MaxLength="12" Variant="Variant.Outlined" InputMode="InputMode.numeric" Class="mb-3" OnKeyDown="OnKeyDown" />
-        }
-        else
-        {
-            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-3">
-                @Lang.Text("Application No.", "आवेदन क्रमांक"): <b>@ApplicationId</b>
-            </MudText>
-        }
+    <div class="d-flex justify-center align-center pa-4" style="min-height:70vh;">
+        <MudPaper Elevation="3" Class="pa-6" Style="width:100%; max-width:460px; border-radius:16px;">
+            <MudStack AlignItems="AlignItems.Center" Spacing="1" Class="mb-5 text-center">
+                <MudAvatar Color="Color.Primary" Size="Size.Large">
+                    <MudIcon Icon="@Icons.Material.Filled.ManageSearch" Size="Size.Large" />
+                </MudAvatar>
+                <MudText Typo="Typo.h5" Class="fw-bold">
+                    @Lang.Text("Application Status", "आवेदन की स्थिति")
+                </MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    @Lang.Text("Enter your application number and the last 4 digits of your Aadhaar to view your application.",
+                               "आवेदन देखने के लिए अपना आवेदन क्रमांक एवं आधार के अंतिम 4 अंक दर्ज करें।")
+                </MudText>
+            </MudStack>
 
-        @if (!string.IsNullOrEmpty(_error))
-        {
-            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-3">@_error</MudAlert>
-        }
+            @if (!string.IsNullOrEmpty(_error))
+            {
+                <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Dense="true" Class="mb-4">@_error</MudAlert>
+            }
 
-        <MudTextField @bind-Value="_last4" Label="@Lang.Text("Last 4 digits of Aadhaar", "आधार के अंतिम 4 अंक")"
-                      MaxLength="4" Variant="Variant.Outlined" InputMode="InputMode.numeric" Class="mb-3" OnKeyDown="OnKeyDown"
-                      Immediate="true" />
+            @if (string.IsNullOrWhiteSpace(ApplicationId))
+            {
+                <MudTextField @bind-Value="_appNo" Immediate="true" Label="@Lang.Text("Application No.", "आवेदन क्रमांक")"
+                              Variant="Variant.Outlined" MaxLength="12" InputMode="InputMode.numeric" Adornment="Adornment.Start"
+                              AdornmentIcon="@Icons.Material.Filled.Tag" Class="mb-4" OnKeyDown="OnKeyDown" />
+            }
+            else
+            {
+                <MudTextField Value="ApplicationId" ReadOnly="true" Label="@Lang.Text("Application No.", "आवेदन क्रमांक")"
+                              Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Tag"
+                              Class="mb-4" />
+            }
 
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Disabled="_verifying"
-                   OnClick="VerifyAsync">
-            @(_verifying ? Lang.Text("Checking…", "जाँच हो रही है…") : Lang.Text("View", "देखें"))
-        </MudButton>
-    </MudPaper>
+            <MudTextField @bind-Value="_last4" Immediate="true"
+                          Label="@Lang.Text("Last 4 digits of Aadhaar", "आधार के अंतिम 4 अंक")"
+                          HelperText="@Lang.Text("Only the last 4 digits are needed", "केवल अंतिम 4 अंक आवश्यक हैं")"
+                          Variant="Variant.Outlined" MaxLength="4" InputMode="InputMode.numeric" Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Fingerprint" Class="mb-5" OnKeyDown="OnKeyDown" />
+
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true"
+                       Disabled="_verifying" OnClick="VerifyAsync">
+                @if (_verifying)
+                {
+                    <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                    @Lang.Text("Checking…", "जाँच हो रही है…")
+                }
+                else
+                {
+                    @Lang.Text("View application", "आवेदन देखें")
+                }
+            </MudButton>
+
+            <MudButton Variant="Variant.Text" FullWidth="true" Class="mt-2" StartIcon="@Icons.Material.Filled.Home"
+                       Href="/">
+                @Lang.Text("Back to home", "होम पर जाएँ")
+            </MudButton>
+        </MudPaper>
+    </div>
 }
 else
 {
     var b = _d.Basic;
-    <div id="print-area">   
+    <div id="print-area">
         <MudPaper Class="pa-4 ma-2">
             <MudStack AlignItems="AlignItems.Center" Class="text-center">
                 <MudText Typo="Typo.h5" Class="fw-bold">@Lang.Text("Application Form", "आवेदन पत्र")</MudText>
@@ -497,5 +527,12 @@ else
         }
     }
 
-    private void Close() => Navigation.NavigateTo("/"); // change to the page you want
+    private void Close()
+    {
+        _d = null;
+        _error = null;
+        _last4 = "";
+        _categoryName = _subCategoryName = null;
+        if (string.IsNullOrWhiteSpace(ApplicationId)) _appNo = ""; // keep the number if it came from the URL
+    }
 }
