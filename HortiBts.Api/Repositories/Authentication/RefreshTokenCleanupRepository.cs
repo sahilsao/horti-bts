@@ -18,7 +18,7 @@ namespace HortiBts.Api.Repositories.Authentication
                     using var connection = db.CreateConnection(HortiDb.Bts);
 
                     const string sql = """
-                    DELETE FROM mas_refresh_tokens
+                    DELETE FROM refresh_tokens
                     WHERE expires_at < UTC_TIMESTAMP()
                        OR (revoked_at IS NOT NULL AND revoked_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY))
                     """;
