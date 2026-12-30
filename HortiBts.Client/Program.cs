@@ -85,7 +85,7 @@ builder.Services.AddAuthorizationCore();
 builder.Services.AddTransient<AuthorizationMessageHandler>();
 builder.Services.AddTransient<RefreshTokenDelegatingHandler>();
 builder.Services.AddScoped<AuthenticationApiService>();
-builder.Services.AddScoped<IUserContextService, UserContextService>();
+builder.Services.AddScoped<UserContextService>();
 builder.Services.AddScoped<LocalStorageService>();
 
 // HttpClient pointed at the Api project (not the WASM host itself)
