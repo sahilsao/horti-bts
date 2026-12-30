@@ -9,7 +9,7 @@ namespace HortiBts.Api.Controllers.Bank
     {
         [HttpGet("all")]
         [EndpointSummary("Get all banks")]
-        [EndpointDescription("Retrieves the list of all banks available in the system.")]
+        [EndpointDescription("Retrieves the list of all banks.")]
         public async Task<IActionResult> GetAllBanks()
         {
 
@@ -24,7 +24,7 @@ namespace HortiBts.Api.Controllers.Bank
 
         [HttpGet("banks-from-state")]
         [EndpointSummary("Get all banks from state")]
-        [EndpointDescription("Retrieves the list of all banks from state available in the system.")]
+        [EndpointDescription("Retrieves the list of all banks from state.")]
         public async Task<IActionResult> GetAllBanksFromState()
         {
 
@@ -39,7 +39,7 @@ namespace HortiBts.Api.Controllers.Bank
 
         [HttpGet("banks-from-district-code")]
         [EndpointSummary("Get all bank from district code")]
-        [EndpointDescription("Retrieves the list of all bank from district code available in the system.")]
+        [EndpointDescription("Retrieves the list of all bank from district code.")]
         public async Task<IActionResult> GetBanksFromDistrictCode([FromQuery] int districtCode)
         {
 
@@ -54,7 +54,7 @@ namespace HortiBts.Api.Controllers.Bank
 
         [HttpGet("bank-branches-from-state-by-bank-code")]
         [EndpointSummary("Get all bank branches from state by bank code")]
-        [EndpointDescription("Retrieves the list of all bank branches from bank code available in the system.")]
+        [EndpointDescription("Retrieves the list of all bank branches from bank code.")]
         public async Task<IActionResult> GetBankBranchesFromStateByBankCode([FromQuery] int bankCode)
         {
 
@@ -69,7 +69,7 @@ namespace HortiBts.Api.Controllers.Bank
 
         [HttpGet("bank-branches-from-district-code-and-bank-code")]
         [EndpointSummary("Get all bank branches from district code and bank code")]
-        [EndpointDescription("Retrieves the list of all bank branches from district code and bank code available in the system.")]
+        [EndpointDescription("Retrieves the list of all bank branches from district code and bank code.")]
         public async Task<IActionResult> GetBankBranchesByDistrictCodeAndBankCode([FromQuery] int districtCode, [FromQuery] int bankCode)
         {
 

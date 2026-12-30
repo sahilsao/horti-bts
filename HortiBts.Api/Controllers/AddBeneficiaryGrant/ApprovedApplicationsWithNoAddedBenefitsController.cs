@@ -11,7 +11,7 @@ namespace HortiBts.Api.Controllers.AddBeneficiaryGrant
     {
         [HttpGet("with-no-added-benefits-by-district")]
         [EndpointSummary("Get all approved applications with no added benefits by district code")]
-        [EndpointDescription("Retrieves the list of all approved applications with no added benefits by district code available in the system.")]
+        [EndpointDescription("Retrieves the list of all approved applications with no added benefits by district code.")]
         public async Task<IActionResult> GetApprovedApplicationsWithNoAddedBenefitsByDistrictCode(int districtCode, int financialYear)
         {
 
@@ -27,7 +27,7 @@ namespace HortiBts.Api.Controllers.AddBeneficiaryGrant
 
         [HttpGet("with-no-added-benefits-by-application-id")]
         [EndpointSummary("Get all approved applications with no added benefits by application id")]
-        [EndpointDescription("Retrieves the list of all approved applications with no added benefits by application id available in the system.")]
+        [EndpointDescription("Retrieves the list of all approved applications with no added benefits by application id.")]
         public async Task<IActionResult> GetApprovedApplicationsWithNoAddedBenefitsByApplicationId(int applicationId, int financialYear)
         {
 

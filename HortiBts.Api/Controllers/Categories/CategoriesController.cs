@@ -9,7 +9,7 @@ namespace HortiBts.Api.Controllers.Categories
     {
         [HttpGet("all-categories")]
         [EndpointSummary("Get all categories")]
-        [EndpointDescription("Retrieves the list of all categories available in the system.")]
+        [EndpointDescription("Retrieves the list of all categories.")]
         public async Task<IActionResult> GetCategories()
         {
 
@@ -24,7 +24,7 @@ namespace HortiBts.Api.Controllers.Categories
 
         [HttpGet("subcategories-by-castecode")]
         [EndpointSummary("Get sub categories")]
-        [EndpointDescription("Retrieves the list of sub categories for caste code available in the system.")]
+        [EndpointDescription("Retrieves the list of sub categories for caste code.")]
         public async Task<IActionResult> GetSubCategories([FromQuery] int casteCode)
         {
             var result = await CategoriesRepository.GetSubCategoriesAsync(casteCode);

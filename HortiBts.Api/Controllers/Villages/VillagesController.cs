@@ -9,7 +9,7 @@ namespace HortiBts.Api.Controllers.Villages
     {
         [HttpGet("villages-from-sub-district")]
         [EndpointSummary("Get all villages from selected sub-district")]
-        [EndpointDescription("Retrieves the list of all villages of the selected sub-district available in the system.")]
+        [EndpointDescription("Retrieves the list of all villages of the selected sub-district.")]
         public async Task<IActionResult> GetVillages([FromQuery] string SubDistrictCode)
         {
             var result = await villagesRepository.GetVillagesAsync(SubDistrictCode);
@@ -23,7 +23,7 @@ namespace HortiBts.Api.Controllers.Villages
 
         [HttpGet("villages-for-rheo")]
         [EndpointSummary("Get all villages for rheo from selected sub-district")]
-        [EndpointDescription("Retrieves the list of all villages for rheo of the selected sub-district available in the system.")]
+        [EndpointDescription("Retrieves the list of all villages for rheo of the selected sub-district.")]
         public async Task<IActionResult> GetVillagesForRheo([FromQuery] int DepartmentCode, [FromQuery] string SubDistrictCode)
         {
 

@@ -9,7 +9,7 @@ namespace HortiBts.Api.Controllers.Khasra
     {
         [HttpGet("khasra-usage-for-backlog-registration")]
         [EndpointSummary("Get Khasra Usage Details for backlog registration")]
-        [EndpointDescription("Retrieves the khasra usage details for backlog registration available in the system.")]
+        [EndpointDescription("Retrieves the khasra usage details for backlog registration.")]
         public async Task<IActionResult> GetKhasraUsageForBacklogRegistration([FromQuery] int villageCode, [FromQuery] string khasraNo, [FromQuery] int financialYear)
         {
 
@@ -25,7 +25,7 @@ namespace HortiBts.Api.Controllers.Khasra
 
         [HttpGet("khasra-usage-for-new-registration")]
         [EndpointSummary("Get Khasra Usage Details for new registration")]
-        [EndpointDescription("Retrieves the khasra usage details for new registration available in the system.")]
+        [EndpointDescription("Retrieves the khasra usage details for new registration.")]
         public async Task<IActionResult> GetKhasraUsageForNewRegistration([FromQuery] int villageCode, [FromQuery] string khasraNo, [FromQuery] int financialYear)
         {
 

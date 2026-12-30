@@ -9,7 +9,7 @@ namespace HortiBts.Api.Controllers.Crop
     {
         [HttpGet("crop-categories")]
         [EndpointSummary("Get all crop categories")]
-        [EndpointDescription("Retrieves the list of all crop categories available in the system.")]
+        [EndpointDescription("Retrieves the list of all crop categories.")]
         public async Task<IActionResult> GetCropCategories()
         {
 

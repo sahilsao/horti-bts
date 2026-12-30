@@ -9,7 +9,7 @@ namespace HortiBts.Api.Controllers.Districts
     {
         [HttpGet]
         [EndpointSummary("Get all districts")]
-        [EndpointDescription("Retrieves the list of all districts available in the system.")]
+        [EndpointDescription("Retrieves the list of all districts.")]
         public async Task<IActionResult> GetDistricts()
         {
 
@@ -24,7 +24,7 @@ namespace HortiBts.Api.Controllers.Districts
 
         [HttpGet("by-state-code")]
         [EndpointSummary("Get all districts by state code")]
-        [EndpointDescription("Retrieves the list of all districts by state cod available in the system.")]
+        [EndpointDescription("Retrieves the list of all districts by state cod.")]
         public async Task<IActionResult> GetDistrictsByStateCode([FromQuery] int stateCode)
         {
 

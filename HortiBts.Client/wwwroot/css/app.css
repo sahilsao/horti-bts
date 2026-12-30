@@ -108,7 +108,17 @@ code {
     color: var(--mud-palette-text-primary) !important;
     border: 1px solid var(--mud-palette-lines-default) !important;
 }
+
 .apexcharts-tooltip-title {
     background: var(--mud-palette-background-gray) !important;
     border-bottom: 1px solid var(--mud-palette-lines-default) !important;
+}
+
+.report-header-row th,
+.mud-table-container td {
+    border: 1px solid var(--mud-palette-table-lines) !important;
+}
+
+.mud-table-container table {
+    border-collapse: collapse;
 }

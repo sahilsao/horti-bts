@@ -9,7 +9,7 @@ namespace HortiBts.Api.Controllers.Units
     {
         [HttpGet("all-units")]
         [EndpointSummary("Get all units")]
-        [EndpointDescription("Retrieves the list of all units available in the system.")]
+        [EndpointDescription("Retrieves the list of all units.")]
         public async Task<IActionResult> GetUnits()
         {
 

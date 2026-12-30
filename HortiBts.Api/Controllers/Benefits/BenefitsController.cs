@@ -13,7 +13,7 @@ namespace HortiBts.Api.Controllers.Benefits
     {
         [HttpGet("benefits-types")]
         [EndpointSummary("Get all benefits types")]
-        [EndpointDescription("Retrieves the list of all benefits types available in the system.")]
+        [EndpointDescription("Retrieves the list of all benefits types.")]
         public async Task<IActionResult> GetBenefits()
         {
 
@@ -28,7 +28,7 @@ namespace HortiBts.Api.Controllers.Benefits
 
         [HttpGet("benefits-list")]
         [EndpointSummary("Get all benefits list")]
-        [EndpointDescription("Retrieves the list of all benefits available in the system.")]
+        [EndpointDescription("Retrieves the list of all benefits.")]
         public async Task<IActionResult> GetBenefitsList()
         {
 

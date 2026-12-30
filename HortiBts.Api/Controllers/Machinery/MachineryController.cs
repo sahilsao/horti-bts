@@ -9,7 +9,7 @@ namespace HortiBts.Api.Controllers.Machinery
     {
         [HttpGet("all-machinery")]
         [EndpointSummary("Get all machinery")]
-        [EndpointDescription("Retrieves a list of all machinery available in the system.")]
+        [EndpointDescription("Retrieves a list of all machinery.")]
         public async Task<IActionResult> GetAllMachinery()
         {
 

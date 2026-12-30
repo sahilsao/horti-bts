@@ -9,7 +9,7 @@ namespace HortiBts.Api.Controllers.Farmers
     {
         [HttpGet]
         [EndpointSummary("Get Farmer Land Details by HFID")]
-        [EndpointDescription("Retrieves the farmer land details by HFID available in the system.")]
+        [EndpointDescription("Retrieves the farmer land details by HFID.")]
         public async Task<IActionResult> GetFarmerLandDetailsByHFID([FromQuery] int hfId, [FromQuery] int officerCode, [FromQuery] int financialYear, [FromQuery] string villageType)
         {
 

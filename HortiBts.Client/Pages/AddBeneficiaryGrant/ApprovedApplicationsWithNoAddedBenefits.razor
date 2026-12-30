@@ -26,16 +26,6 @@
     @Lang.Text("add Beneficiary grant to approved applications", "स्वीकृत आवेदनों में लाभार्थी अनुदान जोड़ें।")
 </MudText>
 
-<style>
-    .report-header-row th,
-    .mud-table-container td {
-        border: 1px solid var(--mud-palette-table-lines) !important;
-    }
-
-    .mud-table-container table {
-        border-collapse: collapse;
-    }
-</style>
 <MudGrid Spacing="3" Class="mb-4">
     <MudItem xs="12" sm="4">
         <MudSelect T="int?" @bind-Value="_selectedDistrictCensus" Label="@Lang.Text("District", "जिला")"

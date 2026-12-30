@@ -13,7 +13,7 @@ namespace HortiBts.Api.Controllers.NewRegistration
     {
         [HttpGet("check-beneficiary-last-year-data")]
         [EndpointSummary("check beneficiary last year data")]
-        [EndpointDescription("checks the beneficiary last year data available in the system.")]
+        [EndpointDescription("checks the beneficiary last year data.")]
         public async Task<IActionResult> GetBeneficiaryHistoryCheck([FromQuery] int ufId, [FromQuery] string khasraNo, [FromQuery] string componentId, [FromQuery] string villageCode)
         {
 
