@@ -7,9 +7,7 @@ namespace HortiBts.Api.Controllers.ApplicationVerification
 
     [Route("api/district")]
     [ApiController]
-    public class SchemeTypeWiseOldFarmerVerificationController(
-   ISchemeTypeWiseOldFarmerVerificationRepository repository,
-   ILogger<SchemeTypeWiseOldFarmerVerificationController> logger) : ControllerBase
+    public class SchemeTypeWiseOldFarmerVerificationController(SchemeTypeWiseOldFarmerVerificationRepository repository) : ControllerBase
     {
         [HttpGet("scheme-type-wise-old-applications")]
         [EndpointSummary("Get scheme type wise district old applications")]
@@ -23,16 +21,9 @@ namespace HortiBts.Api.Controllers.ApplicationVerification
             [FromQuery] int financialYear)
         {
 
-            try
-            {
-                var result = await repository.GetSchemeTypeWiseOldFarmerVerificationAsync(districtCode, subDistrictCode, villageCode, officerCode, schemeTypeId, financialYear);
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to load applications list");
-                return Problem("Failed to load applications list details.", statusCode: 500);
-            }
+            var result = await repository.GetSchemeTypeWiseOldFarmerVerificationAsync(districtCode, subDistrictCode, villageCode, officerCode, schemeTypeId, financialYear);
+            return Ok(result);
+
         }
     }
 }

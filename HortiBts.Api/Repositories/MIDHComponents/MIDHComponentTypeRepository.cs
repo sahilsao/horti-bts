@@ -7,23 +7,13 @@ using System.Data;
 
 namespace HortiBts.Api.Repositories.MIDHComponents
 {
-    public interface IMIDHComponentTypeRepository
-    {
-        Task<Result<List<MIDHComponentTypeDto>>> GetMIDHComponentTypeListAsync();
-        Task<Result<List<MIDHComponentTypeDto>>> GetMIDHComponentTypeListBySchemeIdAsync(int schemeId);
-        Task<Result<int>> SaveMIDHComponentTypeAsync(AddMIDHComponentTypeDto dto, string userId, string clientIp);
-        Task<Result<int>> UpdateMIDHComponentTypeAsync(AddMIDHComponentTypeDto dto, string userId, string clientIp);
-        Task<Result<bool>> UpdateMIDHComponentTypeActiveFlagAsync(int componentId, bool flag, string userId, string clientIp);
-
-    }
-    public class MIDHComponentTypeRepository(IDbConnectionFactory dbFactory) : IMIDHComponentTypeRepository
+    public class MIDHComponentTypeRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<Result<List<MIDHComponentTypeDto>>> GetMIDHComponentTypeListAsync()
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     ct.component_type_id AS ComponentTypeId,
                     ct.scheme_id AS MIDHSchemeId,
@@ -40,21 +30,16 @@ namespace HortiBts.Api.Repositories.MIDHComponents
                 INNER
                 JOIN mas_scheme_new s ON s.scheme_id=ct.scheme_id
                 """;
-                var result = await connection.QueryAsync<MIDHComponentTypeDto>(sql);
-                return Result<List<MIDHComponentTypeDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<MIDHComponentTypeDto>>.Failure($"Failed to fetch MIDH Component Type: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<MIDHComponentTypeDto>(sql);
+            return Result<List<MIDHComponentTypeDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<MIDHComponentTypeDto>>> GetMIDHComponentTypeListBySchemeIdAsync(int schemeId)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     ct.component_type_id AS ComponentTypeId,
                     ct.scheme_id AS MIDHSchemeId,
@@ -72,13 +57,9 @@ namespace HortiBts.Api.Repositories.MIDHComponents
                 JOIN mas_scheme_new s ON s.scheme_id=ct.scheme_id
                 WHERE ct.flag=1 AND ct.scheme_id=@SchemeId
                 """;
-                var result = await connection.QueryAsync<MIDHComponentTypeDto>(sql, new { SchemeId = schemeId });
-                return Result<List<MIDHComponentTypeDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<MIDHComponentTypeDto>>.Failure($"Failed to fetch MIDH Component Type: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<MIDHComponentTypeDto>(sql, new { SchemeId = schemeId });
+            return Result<List<MIDHComponentTypeDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<int>> SaveMIDHComponentTypeAsync(AddMIDHComponentTypeDto dto, string userId, string clientIp)
@@ -135,11 +116,7 @@ namespace HortiBts.Api.Repositories.MIDHComponents
                 transaction.Rollback();
                 return Result<int>.Failure("A MIDH Component Type with this name already exists.");
             }
-            catch (Exception ex)
-            {
-                transaction.Rollback();
-                return Result<int>.Failure($"Unable to save MIDH Component Type: {ex.Message}");
-            }
+
         }
 
         public async Task<Result<int>> UpdateMIDHComponentTypeAsync(AddMIDHComponentTypeDto dto, string userId, string clientIp)
@@ -213,13 +190,6 @@ namespace HortiBts.Api.Repositories.MIDHComponents
 
                 return Result<int>.Failure("A MIDH Component Type with this name already exists.");
             }
-            catch (Exception ex)
-            {
-                transaction.Rollback();
-
-                return Result<int>.Failure(
-                    $"Unable to update MIDH Component Type: {ex.Message}");
-            }
         }
 
         public async Task<Result<bool>> UpdateMIDHComponentTypeActiveFlagAsync(int componentTypeId, bool flag, string userId, string clientIp)
@@ -231,9 +201,8 @@ namespace HortiBts.Api.Repositories.MIDHComponents
 
             using var transaction = connection.BeginTransaction();
 
-            try
-            {
-                const string UpdateFlagSql = @"
+
+            const string UpdateFlagSql = @"
                 UPDATE mas_component_type_new
                 SET
                     flag =  @Flag,
@@ -241,34 +210,28 @@ namespace HortiBts.Api.Repositories.MIDHComponents
                     ip_address = @IpAddress
                 WHERE component_type_id = @ComponentTypeId";
 
-                var rows = await connection.ExecuteAsync(
-                    UpdateFlagSql,
-                    new
-                    {
-                        ComponentTypeId = componentTypeId,
-                        Flag = flag ? 1 : 0,
-                        UserId = userId,
-                        IpAddress = clientIp
-                    },
-                    transaction);
-
-                if (rows == 0)
+            var rows = await connection.ExecuteAsync(
+                UpdateFlagSql,
+                new
                 {
-                    transaction.Rollback();
+                    ComponentTypeId = componentTypeId,
+                    Flag = flag ? 1 : 0,
+                    UserId = userId,
+                    IpAddress = clientIp
+                },
+                transaction);
 
-                    return Result<bool>.Failure("MIDH Component Type not found or already deactivated.");
-                }
-
-                transaction.Commit();
-
-                return Result<bool>.Success(flag);
-            }
-            catch (Exception ex)
+            if (rows == 0)
             {
                 transaction.Rollback();
 
-                return Result<bool>.Failure($"Unable to deactivate MIDH Component Type: {ex.Message}");
+                return Result<bool>.Failure("MIDH Component Type not found or already deactivated.");
             }
+
+            transaction.Commit();
+
+            return Result<bool>.Success(flag);
+
         }
     }
 }

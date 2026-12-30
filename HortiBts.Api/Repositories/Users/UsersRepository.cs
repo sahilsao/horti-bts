@@ -5,37 +5,14 @@ using HortiBts.Shared.Dtos.Users;
 
 namespace HortiBts.Api.Repositories.Users
 {
-    public interface IUsersRepository
-    {
-        Task<Result<List<DistrictUsersDto>>> GetDistrictsUsersAsync(int departmentCode, int userType);
 
-
-        // district users password reset
-        Task<Result<bool>> DistrictResetPasswordAsync(
-            int districtCode, int departmentCode, int userType,
-            string passwordHash, int passwordFlag, string? ipAddress);
-
-        // shdo user password reset
-
-        Task<Result<bool>> ShdoResetPasswordAsync(
-        int officerCode, int userType,
-        string passwordHash, int passwordFlag, string? ipAddress);
-
-        // rheo user password reset
-
-        Task<Result<bool>> RheoResetPasswordAsync(
-        int officerCode, int userType,
-        string passwordHash, int passwordFlag, string? ipAddress);
-    }
-
-    public class UsersRepository(IDbConnectionFactory dbFactory) : IUsersRepository
+    public class UsersRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<Result<List<DistrictUsersDto>>> GetDistrictsUsersAsync(int departmentCode, int userType)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT
                     tl.district_code,
                     tl.district_name,
@@ -53,23 +30,17 @@ namespace HortiBts.Api.Repositories.Users
                 ORDER BY
                     tl.district_name
                 """;
-                var result = await connection.QueryAsync<DistrictUsersDto>(sql, new { DepartmentCode = departmentCode, UserType = userType });
-                return Result<List<DistrictUsersDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<DistrictUsersDto>>.Failure($"Failed to fetch districts users: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<DistrictUsersDto>(sql, new { DepartmentCode = departmentCode, UserType = userType });
+            return Result<List<DistrictUsersDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<bool>> DistrictResetPasswordAsync(
         int districtCode, int departmentCode, int userType,
         string passwordHash, int passwordFlag, string? ipAddress)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 UPDATE tbl_login
                 SET PASSWORD      = @PasswordHash,
                     password_flag = @PasswordFlag,
@@ -79,34 +50,28 @@ namespace HortiBts.Api.Repositories.Users
                 AND usertype        = @UserType
                 """;
 
-                var rows = await connection.ExecuteAsync(sql, new
-                {
-                    PasswordHash = passwordHash,
-                    PasswordFlag = passwordFlag,
-                    IpAddress = ipAddress,
-                    DistrictCode = districtCode,
-                    DepartmentCode = departmentCode,
-                    UserType = userType
-                });
-
-                return rows > 0
-                    ? Result<bool>.Success(true)
-                    : Result<bool>.Failure("Failed to reset password.");
-            }
-            catch (Exception ex)
+            var rows = await connection.ExecuteAsync(sql, new
             {
-                return Result<bool>.Failure($"Failed to reset password: {ex.Message}");
-            }
+                PasswordHash = passwordHash,
+                PasswordFlag = passwordFlag,
+                IpAddress = ipAddress,
+                DistrictCode = districtCode,
+                DepartmentCode = departmentCode,
+                UserType = userType
+            });
+
+            return rows > 0
+                ? Result<bool>.Success(true)
+                : Result<bool>.Failure("Failed to reset password.");
+
         }
 
         public async Task<Result<bool>> ShdoResetPasswordAsync(
         int officerCode, int userType,
         string passwordHash, int passwordFlag, string? ipAddress)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 UPDATE mas_raeo
                 SET PASSWORD      = @PasswordHash,
                     password_flag = @PasswordFlag,
@@ -115,33 +80,28 @@ namespace HortiBts.Api.Repositories.Users
                 AND usertype        = @UserType
                 """;
 
-                var rows = await connection.ExecuteAsync(sql, new
-                {
-                    PasswordHash = passwordHash,
-                    PasswordFlag = passwordFlag,
-                    IpAddress = ipAddress,
-                    OfficerCode = officerCode,
-                    UserType = userType
-                });
-
-                return rows > 0
-                    ? Result<bool>.Success(true)
-                    : Result<bool>.Failure("Failed to reset password.");
-            }
-            catch (Exception ex)
+            var rows = await connection.ExecuteAsync(sql, new
             {
-                return Result<bool>.Failure($"Failed to reset password: {ex.Message}");
-            }
+                PasswordHash = passwordHash,
+                PasswordFlag = passwordFlag,
+                IpAddress = ipAddress,
+                OfficerCode = officerCode,
+                UserType = userType
+            });
+
+            return rows > 0
+                ? Result<bool>.Success(true)
+                : Result<bool>.Failure("Failed to reset password.");
+
         }
 
         public async Task<Result<bool>> RheoResetPasswordAsync(
         int officerCode, int userType,
         string passwordHash, int passwordFlag, string? ipAddress)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 UPDATE mas_raeo
                 SET PASSWORD      = @PasswordHash,
                     password_flag = @PasswordFlag,
@@ -150,23 +110,19 @@ namespace HortiBts.Api.Repositories.Users
                 AND usertype        = @UserType
                 """;
 
-                var rows = await connection.ExecuteAsync(sql, new
-                {
-                    PasswordHash = passwordHash,
-                    PasswordFlag = passwordFlag,
-                    IpAddress = ipAddress,
-                    OfficerCode = officerCode,
-                    UserType = userType
-                });
-
-                return rows > 0
-                   ? Result<bool>.Success(true)
-                   : Result<bool>.Failure("Failed to reset password.");
-            }
-            catch (Exception ex)
+            var rows = await connection.ExecuteAsync(sql, new
             {
-                return Result<bool>.Failure($"Failed to reset password: {ex.Message}");
-            }
+                PasswordHash = passwordHash,
+                PasswordFlag = passwordFlag,
+                IpAddress = ipAddress,
+                OfficerCode = officerCode,
+                UserType = userType
+            });
+
+            return rows > 0
+               ? Result<bool>.Success(true)
+               : Result<bool>.Failure("Failed to reset password.");
+
         }
     }
 }

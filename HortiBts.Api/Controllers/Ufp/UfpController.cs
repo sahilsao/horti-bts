@@ -7,7 +7,7 @@ namespace HortiBts.Api.Controllers.Ufp;
 
 [Route("api/ufp")]
 [ApiController]
-public sealed class UfpController(IUfpService ufpService) : ControllerBase
+public sealed class UfpController(UfpService ufpService) : ControllerBase
 {
     [HttpPost("farmer-details-by-aadhaar")]
     [EndpointSummary("Get farmer details by Aadhaar")]

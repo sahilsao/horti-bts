@@ -11,13 +11,11 @@ namespace HortiBts.Api.Controllers.Registration.BacklogRegistration
     [ApiController]
     [Route("api/backlog-registration")]
     [Authorize(Roles = "RHEO")]
-    public class BacklogRegistrationController(
-    IBacklogRegistrationRepository repo,
-    IEndDateRepository endDates,
-    IHttpContextAccessor httpContextAccessor,
-    ILogger<BacklogRegistrationController> logger) : ControllerBase
+    public class BacklogRegistrationController(BacklogRegistrationRepository repo, EndDateRepository endDates, IHttpContextAccessor httpContextAccessor) : ControllerBase
     {
         [HttpPost("land-records")]
+        [EndpointSummary("Get land-records for backlog registration")]
+        [EndpointDescription("Gets the land-records for backlog registration.")]
         public async Task<IActionResult> SaveLandRecords([FromBody] SaveLandRecordsRequest request)
         {
             // 1. Basic validation
@@ -44,13 +42,13 @@ namespace HortiBts.Api.Controllers.Registration.BacklogRegistration
             var ip = IpAddressHelper.GetClientIp(httpContextAccessor);
             var result = await repo.SaveLandRecordsAsync(request, userId, ip);
 
-            if (!result.IsSuccess)
-                logger.LogWarning("Land save failed for hf {HfId}: {Error}", request.HfId, result.Error);
-
             return Ok(result);
         }
 
         [HttpPost("save-horti-details")]
+        [EndpointSummary("Saves the backlog registration")]
+        [EndpointDescription("Saves the backlog registration for a specified financial year.")]
+
         public async Task<IActionResult> SaveHortiDetails([FromBody] SaveHortiDetailsRequest request)
         {
             if (request.HfId <= 0 || request.UfId <= 0 || request.FdId <= 0

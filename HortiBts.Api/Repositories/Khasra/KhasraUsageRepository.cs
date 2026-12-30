@@ -5,20 +5,15 @@ using HortiBts.Shared.Dtos.Khasra;
 
 namespace HortiBts.Api.Repositories.Khasra;
 
-public interface IKhasraUsageRepository
-{
-    Task<Result<List<KhasraUsageDto>>> GetKhasraUsageForBacklogRegistrationAsync(int villageCode, string khasraNo, int financialYear);
-    Task<Result<List<KhasraUsageDto>>> GetKhasraUsageForNewRegistrationAsync(int villageCode, string khasraNo, int financialYear);
-}
 
-public class KhasraUsageRepository(IDbConnectionFactory dbFactory, ILogger<KhasraUsageRepository> logger) : IKhasraUsageRepository
+
+public class KhasraUsageRepository(MySqlConnectionFactory dbFactory)
 {
     public async Task<Result<List<KhasraUsageDto>>> GetKhasraUsageForBacklogRegistrationAsync(int villageCode, string khasraNo, int financialYear)
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-            const string sql = """
+
+        using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+        const string sql = """
             SELECT ld.ld_id AS LdId,
                    ms.farmer_name_hi AS Fname,
                    ms.uf_id AS UfId,
@@ -34,25 +29,19 @@ public class KhasraUsageRepository(IDbConnectionFactory dbFactory, ILogger<Khasr
               AND ld.financial_year = @FinancialYear
             """;
 
-            var khasra = khasraNo.Replace('-', '/');
-            var rows = await connection.QueryAsync<KhasraUsageDto>(sql,
-                new { VillageCode = villageCode, KhasraNo = khasra, FinancialYear = financialYear });
+        var khasra = khasraNo.Replace('-', '/');
+        var rows = await connection.QueryAsync<KhasraUsageDto>(sql,
+            new { VillageCode = villageCode, KhasraNo = khasra, FinancialYear = financialYear });
 
-            return Result<List<KhasraUsageDto>>.Success(rows.ToList());
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Khasra usage check failed for {Khasra} in village {Village}", khasraNo, villageCode);
-            return Result<List<KhasraUsageDto>>.Failure($"Failed to check khasra: {ex.Message}");
-        }
+        return Result<List<KhasraUsageDto>>.Success(rows.ToList());
+
     }
 
     public async Task<Result<List<KhasraUsageDto>>> GetKhasraUsageForNewRegistrationAsync(int villageCode, string khasraNo, int financialYear)
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-            const string sql = """
+
+        using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+        const string sql = """
             SELECT 
                 ld.ld_id AS LdId,
                 ms.farmer_name_hi AS fname,
@@ -70,16 +59,11 @@ public class KhasraUsageRepository(IDbConnectionFactory dbFactory, ILogger<Khasr
               AND ld.financial_year = @FinancialYear
             """;
 
-            var khasra = khasraNo.Replace('-', '/');
-            var rows = await connection.QueryAsync<KhasraUsageDto>(sql,
-                new { VillageCode = villageCode, KhasraNo = khasra, FinancialYear = financialYear });
+        var khasra = khasraNo.Replace('-', '/');
+        var rows = await connection.QueryAsync<KhasraUsageDto>(sql,
+            new { VillageCode = villageCode, KhasraNo = khasra, FinancialYear = financialYear });
 
-            return Result<List<KhasraUsageDto>>.Success(rows.ToList());
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Khasra usage check failed for {Khasra} in village {Village}", khasraNo, villageCode);
-            return Result<List<KhasraUsageDto>>.Failure($"Failed to check khasra: {ex.Message}");
-        }
+        return Result<List<KhasraUsageDto>>.Success(rows.ToList());
+
     }
 }

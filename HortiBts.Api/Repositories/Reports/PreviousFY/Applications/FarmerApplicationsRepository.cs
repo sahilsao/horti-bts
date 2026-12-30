@@ -5,18 +5,7 @@ using HortiBts.Shared.Dtos.Reports.PreviousFY.Applications;
 
 namespace HortiBts.Api.Repositories.Reports.PreviousFY.Applications;
 
-public interface IFarmerApplicationsRepository
-{
-
-    Task<Result<List<DistrictWiseFarmerApplicationsDto>>> GetRptOfDistrictWiseApplicationsAsync(int financialYear);
-    Task<Result<List<BlockWiseFarmerApplicationsDto>>> GetRptOfBlockWiseApplicationsAsync(int districtCode, int financialYear);
-    Task<Result<List<RHEOWiseFarmerApplicationsDto>>> GetRptOfRheoWiseApplicationsAsync(int departmentCode, int districtCode, int subDistrictCode, int financialYear);
-    Task<Result<List<VillageWiseFarmerApplicationsDto>>> GetRptOfVillageWiseApplicationsAsync(int officerCode, int financialYear);
-    Task<Result<List<FarmerWiseFarmerApplicationsDto>>> GetRptOfFarmerWiseApplicationsAsync(int districtCode, int subDistrictCode, int villageCode, int officerCode, int financialYear);
-    Task<Result<List<ApprovedFarmerApplicationsDto>>> GetRptOfApprovedFarmersApplicationsAsync(int districtCode, int subDistrictCode, int villageCode, int officerCode, int schemeTypeId, int schemeId, char statusCode, int financialYear);
-
-}
-public class FarmerApplicationsRepository(IDbConnectionFactory connectionFactory) : IFarmerApplicationsRepository
+public class FarmerApplicationsRepository(MySqlConnectionFactory connectionFactory)
 {
     public async Task<Result<List<DistrictWiseFarmerApplicationsDto>>> GetRptOfDistrictWiseApplicationsAsync(int financialYear)
     {

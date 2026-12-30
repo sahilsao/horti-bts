@@ -4,17 +4,7 @@ using HortiBts.Api.Dtos.Authentication;
 
 namespace HortiBts.Api.Repositories.Authentication
 {
-    public interface ILoginHistoryRepository
-    {
-        Task<bool> IsAlreadyLoggedInAsync(int userId);
-
-        Task AddAsync(int userId, string userType, long loginHistoryId, string jwtToken, string? ipAddress, string? browserVersion);
-
-        Task LogoutAsync(long loginHistoryId);
-
-        Task<LoginHistoryRecord?> GetActiveLoginAsync(int userId, string userType);
-    }
-    internal class LoginHistoryRepository(IDbConnectionFactory dbFactory) : ILoginHistoryRepository
+    public class LoginHistoryRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<bool> IsAlreadyLoggedInAsync(int userId)
         {

@@ -5,15 +5,8 @@ using HortiBts.Shared.Enums.Authentication;
 
 namespace HortiBts.Api.Repositories.Authentication
 {
-    internal interface IPasswordRepository
-    {
-        Task<PasswordUpdateResult> UpdateAdminPasswordAsync(string userId, string currentPassword, string newPassword);
-        Task<PasswordUpdateResult> UpdateDistrictPasswordAsync(string userId, string currentPassword, string newPassword);
-        Task<PasswordUpdateResult> UpdateRHEOPasswordAsync(string userId, string currentPassword, string newPassword);
-        Task<PasswordUpdateResult> ResetAdminPasswordAsync(string userId, string newPassword);
-    }
 
-    public class PasswordRepository(IDbConnectionFactory dbFactory, IHttpContextAccessor httpContextAccessor) : IPasswordRepository
+    public class PasswordRepository(MySqlConnectionFactory dbFactory, IHttpContextAccessor httpContextAccessor) 
     {
         public async Task<PasswordUpdateResult> UpdateAdminPasswordAsync(string userId, string currentPassword, string newPassword)
         {

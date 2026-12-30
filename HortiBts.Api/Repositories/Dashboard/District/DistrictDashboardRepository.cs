@@ -5,55 +5,38 @@ using HortiBts.Shared.Dtos.Dashboard.District;
 
 namespace HortiBts.Api.Repositories.Dashboard.District;
 
-public interface IDistrictDashboardRepository
-{
-    Task<Result<List<DistrictDashboardCountDto>>> GetTotRHEOCountAsync(int districtCode);
-
-    Task<Result<List<DistrictDashboardCountDto>>> GetTotRegFarmersCountAsync(int districtCode);
-
-    Task<Result<List<DistrictDashboardCountDto>>> GetTotRegBacklogFarmersCountAsync(string finYear, int districtCode);
-
-    Task<Result<List<DistrictApplicationDashboardDto>>> GetApplicationDashboardAsync(string finYear, int districtCode);
-}
-public class DistrictDashboardRepository(IDbConnectionFactory dbFactory) : IDistrictDashboardRepository
+public class DistrictDashboardRepository(MySqlConnectionFactory dbFactory)
 {
     public async Task<Result<List<DistrictDashboardCountDto>>> GetTotRHEOCountAsync(int districtCode)
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
 
-            const string sql = """
+        using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+
+        const string sql = """
             SELECT COUNT(1)
             FROM mas_raeo
             WHERE usertype = 3 AND district_code = @DistrictCode
             """;
 
-            var count = await connection.QuerySingleAsync<int>(sql, new { DistrictCode = districtCode });
+        var count = await connection.QuerySingleAsync<int>(sql, new { DistrictCode = districtCode });
 
-            return Result<List<DistrictDashboardCountDto>>.Success(
-                new List<DistrictDashboardCountDto>
-                {
+        return Result<List<DistrictDashboardCountDto>>.Success(
+            new List<DistrictDashboardCountDto>
+            {
                     new DistrictDashboardCountDto
                     {
                         Count = count
                     }
-                });
-        }
-        catch (Exception ex)
-        {
-            return Result<List<DistrictDashboardCountDto>>.Failure(
-                $"Failed to fetch Total RHEO Count: {ex.Message}");
-        }
+            });
+
     }
 
     public async Task<Result<List<DistrictDashboardCountDto>>> GetTotRegFarmersCountAsync(int districtCode)
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
 
-            const string sql = """
+        using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+
+        const string sql = """
             SELECT COUNT(DISTINCT fd.hf_id)
             FROM farmer_detail_horti fd
             INNER JOIN mas_farmer_horti mf
@@ -64,32 +47,26 @@ public class DistrictDashboardRepository(IDbConnectionFactory dbFactory) : IDist
                 ON v.village_code = e.village_code  WHERE fd.district_census = @DistrictCode
             """;
 
-            var count = await connection.QuerySingleAsync<int>(sql, new { DistrictCode = districtCode });
+        var count = await connection.QuerySingleAsync<int>(sql, new { DistrictCode = districtCode });
 
-            return Result<List<DistrictDashboardCountDto>>.Success(
-                new List<DistrictDashboardCountDto>
-                {
+        return Result<List<DistrictDashboardCountDto>>.Success(
+            new List<DistrictDashboardCountDto>
+            {
                     new DistrictDashboardCountDto
                     {
                         Count = count
                     }
-                });
-        }
-        catch (Exception ex)
-        {
-            return Result<List<DistrictDashboardCountDto>>.Failure(
-                $"Failed to fetch Total Registered Farmers Count: {ex.Message}");
-        }
+            });
+
     }
 
     public async Task<Result<List<DistrictDashboardCountDto>>> GetTotRegBacklogFarmersCountAsync(
     string finYear, int districtCode)
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
 
-            const string sql = """
+        using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+
+        const string sql = """
             SELECT COUNT(DISTINCT fd.hf_id)
             FROM farmer_detail_horti fd
             INNER JOIN mas_farmer_horti mf
@@ -101,34 +78,28 @@ public class DistrictDashboardRepository(IDbConnectionFactory dbFactory) : IDist
             WHERE e.financial_year < @FinYear AND fd.district_census = @DistrictCode
             """;
 
-            var count = await connection.QuerySingleAsync<int>(
-                sql,
-                new { FinYear = finYear, DistrictCode = districtCode });
+        var count = await connection.QuerySingleAsync<int>(
+            sql,
+            new { FinYear = finYear, DistrictCode = districtCode });
 
-            return Result<List<DistrictDashboardCountDto>>.Success(
-                new List<DistrictDashboardCountDto>
-                {
+        return Result<List<DistrictDashboardCountDto>>.Success(
+            new List<DistrictDashboardCountDto>
+            {
                     new DistrictDashboardCountDto
                     {
                         Count = count
                     }
-                });
-        }
-        catch (Exception ex)
-        {
-            return Result<List<DistrictDashboardCountDto>>.Failure(
-                $"Failed to fetch Total Registered Backlog Farmers Count: {ex.Message}");
-        }
+            });
+
     }
 
     public async Task<Result<List<DistrictApplicationDashboardDto>>> GetApplicationDashboardAsync(string finYear, int districtCode)
     {
-        try
-        {
-            using var connection =
-                dbFactory.CreateConnection(HortiDb.Bts);
 
-            const string sql = """
+        using var connection =
+            dbFactory.CreateConnection(HortiDb.Bts);
+
+        const string sql = """
             SELECT
                 COUNT(fa.application_id) AS TotalApplications,
 
@@ -163,17 +134,12 @@ public class DistrictDashboardRepository(IDbConnectionFactory dbFactory) : IDist
               AND fa.financial_year = @FinYear AND fa.district_code = @DistrictCode
             """;
 
-            var result =
-                await connection.QuerySingleAsync<DistrictApplicationDashboardDto>(
-                    sql,
-                    new { FinYear = finYear, DistrictCode = districtCode });
+        var result =
+            await connection.QuerySingleAsync<DistrictApplicationDashboardDto>(
+                sql,
+                new { FinYear = finYear, DistrictCode = districtCode });
 
-            return Result<List<DistrictApplicationDashboardDto>>.Success(new List<DistrictApplicationDashboardDto> { result });
-        }
-        catch (Exception ex)
-        {
-            return Result<List<DistrictApplicationDashboardDto>>.Failure(
-                $"Failed to fetch application dashboard: {ex.Message}");
-        }
+        return Result<List<DistrictApplicationDashboardDto>>.Success(new List<DistrictApplicationDashboardDto> { result });
+
     }
 }

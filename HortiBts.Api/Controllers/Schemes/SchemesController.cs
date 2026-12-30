@@ -8,7 +8,7 @@ namespace HortiBts.Api.Controllers.Schemes;
 
 [ApiController]
 [Route("api/schemes")]
-public class SchemesController(ISchemeRepository repository, IHttpContextAccessor httpContextAccessor, ILogger<SchemesController> logger) : ControllerBase
+public class SchemesController(SchemeRepository repository, IHttpContextAccessor httpContextAccessor) : ControllerBase
 {
     // GET api/schemes/2  (2 = centrally sponsored)
     // GET api/schemes/1  (1 = state sponsored)
@@ -17,16 +17,10 @@ public class SchemesController(ISchemeRepository repository, IHttpContextAccesso
     [EndpointDescription("Retrieves the list of schemes based on the specified scheme type. Use 1 for state-sponsored schemes and 2 for centrally sponsored schemes.")]
     public async Task<ActionResult<IEnumerable<SchemeDto>>> GetByType([FromQuery] int stId)
     {
-        try
-        {
-            var schemes = await repository.GetSchemesByTypeAsync(stId);
-            return Ok(schemes);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to load schemes for stId={StId}", stId);
-            return Problem("Failed to load schemes.", statusCode: 500);
-        }
+
+        var schemes = await repository.GetSchemesByTypeAsync(stId);
+        return Ok(schemes);
+
     }
 
     [HttpGet("schemes-types")]
@@ -34,20 +28,14 @@ public class SchemesController(ISchemeRepository repository, IHttpContextAccesso
     [EndpointDescription("Retrieves the list of available schemes types.")]
     public async Task<ActionResult<IEnumerable<SchemeTypeDto>>> GetSchemesTypes()
     {
-        try
-        {
-            var result = await repository.GetSchemesTypesAsync();
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        var result = await repository.GetSchemesTypesAsync();
 
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to load scheme types.");
-            return Problem("Failed to load scheme types.", statusCode: 500);
-        }
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
+
+        return Ok(result);
+
     }
 
     [HttpGet("schemes-list")]
@@ -55,20 +43,14 @@ public class SchemesController(ISchemeRepository repository, IHttpContextAccesso
     [EndpointDescription("Retrieves the list of available schemes.")]
     public async Task<ActionResult<IEnumerable<SchemeDto>>> GetSchemesList()
     {
-        try
-        {
-            var result = await repository.GetSchemesListAsync();
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        var result = await repository.GetSchemesListAsync();
 
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to load schemes.");
-            return Problem("Failed to load schemes.", statusCode: 500);
-        }
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
+
+        return Ok(result);
+
     }
 
     [HttpPost("save-scheme-data")]
@@ -84,20 +66,14 @@ public class SchemesController(ISchemeRepository repository, IHttpContextAccesso
         var userId = User.Identity?.Name ?? "0";
         var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-        try
-        {
-            var result = await repository.SaveSchemeAsync(dto, file, userId, clientIp);
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        var result = await repository.SaveSchemeAsync(dto, file, userId, clientIp);
 
-            return Ok(result); // new scheme_id
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to save scheme.");
-            return Problem("Failed to save scheme.", statusCode: 500);
-        }
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
+
+        return Ok(result); // new scheme_id
+
     }
 
     [HttpPost("update-scheme-data")]
@@ -116,20 +92,14 @@ public class SchemesController(ISchemeRepository repository, IHttpContextAccesso
         var userId = User.Identity?.Name ?? "0";
         var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-        try
-        {
-            var result = await repository.UpdateSchemeAsync(dto, file, userId, clientIp);
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        var result = await repository.UpdateSchemeAsync(dto, file, userId, clientIp);
 
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to update scheme.");
-            return Problem("Failed to update scheme.", statusCode: 500);
-        }
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
+
+        return Ok(result);
+
     }
 
     [HttpPatch("{id}/beneficiary-flag")]
@@ -139,20 +109,14 @@ public class SchemesController(ISchemeRepository repository, IHttpContextAccesso
     {
         var userId = User.Identity?.Name ?? "0";
         var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
-        try
-        {
-            var result = await repository.UpdateBeneficiaryFlagAsync(id, dto.Flag, userId, clientIp);
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        var result = await repository.UpdateBeneficiaryFlagAsync(id, dto.Flag, userId, clientIp);
 
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to update beneficiary flag for scheme {SchemeId}", id);
-            return Problem("Failed to update beneficiary flag.", statusCode: 500);
-        }
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
+
+        return Ok(result);
+
     }
 
     [HttpPatch("{id}/active-flag")]
@@ -162,20 +126,14 @@ public class SchemesController(ISchemeRepository repository, IHttpContextAccesso
     {
         var userId = User.Identity?.Name ?? "0";
         var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
-        try
-        {
-            var result = await repository.UpdateActiveFlagAsync(id, dto.Flag, userId, clientIp);
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        var result = await repository.UpdateActiveFlagAsync(id, dto.Flag, userId, clientIp);
 
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to update active flag for scheme {SchemeId}", id);
-            return Problem("Failed to update active flag.", statusCode: 500);
-        }
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
+
+        return Ok(result);
+
     }
 
     private static string? ValidatePdf(IFormFile? file, bool required)

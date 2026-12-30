@@ -5,14 +5,8 @@ using HortiBts.Shared.Dtos.Reports.PreviousFY.BeneficiaryStatus;
 
 namespace HortiBts.Api.Repositories.Reports.PreviousFY.BeneficiaryStatus
 {
-    public interface IFarmerBeneficiaryStatusRepository
-    {
-        Task<Result<List<DistWiseFarmerBeneficiaryStatusDto>>> GetRptOfDistWiseFarmerBeneficiaryStatusAsync();
-        Task<Result<List<BlockWiseFarmerBeneficiaryStatusDto>>> GetRptOfBlockWiseFarmerBeneficiaryStatusAsync(int districtCode);
-        Task<Result<List<VillageWiseFarmerBeneficiaryStatusDto>>> GetRptOfVillageWiseFarmerBeneficiaryStatusAsync(int subDistrictCode);
-        Task<Result<List<FarmerWiseFarmerBeneficiaryStatusDto>>> GetRptOfFarmerWiseFarmerBeneficiaryStatusAsync(int villageCode, int? statusCode = null);
-    }
-    public class FarmerBeneficiaryStatusRepository(IDbConnectionFactory connectionFactory) : IFarmerBeneficiaryStatusRepository
+
+    public class FarmerBeneficiaryStatusRepository(MySqlConnectionFactory connectionFactory)
     {
 
         public async Task<Result<List<DistWiseFarmerBeneficiaryStatusDto>>> GetRptOfDistWiseFarmerBeneficiaryStatusAsync()

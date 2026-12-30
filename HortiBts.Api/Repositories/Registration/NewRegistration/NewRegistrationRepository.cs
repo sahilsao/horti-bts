@@ -9,25 +9,15 @@ using MySqlConnector;
 
 namespace HortiBts.Api.Repositories.Registration.NewRegistration;
 
-public interface INewRegistrationRepository
-{
-    Task<Result<List<BeneficiaryHistoryCheckDto>>> GetBeneficiaryHistoryCheckAsync(int ufId, string khasraNo, string componentId, string villageCode);
 
-    Task<Result<SubmitApplicationResult>> SubmitApplicationAsync(SubmitApplicationRequest r, string clientIp, CancellationToken ct);
-
-    Task<Result<ApplicationDetailDto>> GetApplicationDetailAsync(long applicationId);
-    Task<bool> ApplicationMatchesLast4Async(long applicationId, string last4);
-}
-
-public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<NewRegistrationRepository> logger, ILandVerificationService landVerification, ICaptchaService captcha) : INewRegistrationRepository
+public class NewRegistrationRepository(MySqlConnectionFactory dbFactory, LandVerificationService landVerification, CaptchaService captcha)
 {
     public async Task<Result<List<BeneficiaryHistoryCheckDto>>> GetBeneficiaryHistoryCheckAsync(
     int ufId, string khasraNo, string componentId, string villageCode)
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-            const string sql = """
+
+        using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+        const string sql = """
             SELECT e.equipment_id AS EquipmentId, e.hf_id AS HfId, e.fd_id AS FdId, e.uf_id AS UfId,
                    e.village_code AS VillageCode, s.scheme_name AS SchemeName, mc.cname AS Cname,
                    mbt.benefit_name_hi AS BenefitNameHi,
@@ -45,20 +35,15 @@ public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<N
               AND e.village_code = @VillageCode
               AND e.created_at > DATE_SUB(CURDATE(), INTERVAL 3 YEAR)
             """;
-            var rows = await connection.QueryAsync<BeneficiaryHistoryCheckDto>(sql, new
-            {
-                UfId = ufId,
-                ComponentId = componentId,
-                KhasraNo = khasraNo.Replace('-', '/'),
-                VillageCode = villageCode
-            });
-            return Result<List<BeneficiaryHistoryCheckDto>>.Success(rows.ToList());
-        }
-        catch (Exception ex)
+        var rows = await connection.QueryAsync<BeneficiaryHistoryCheckDto>(sql, new
         {
-            logger.LogError(ex, "Beneficiary history check failed for khasra {KhasraNo}", khasraNo);
-            return Result<List<BeneficiaryHistoryCheckDto>>.Failure("Failed to fetch beneficiary history.");
-        }
+            UfId = ufId,
+            ComponentId = componentId,
+            KhasraNo = khasraNo.Replace('-', '/'),
+            VillageCode = villageCode
+        });
+        return Result<List<BeneficiaryHistoryCheckDto>>.Success(rows.ToList());
+
     }
 
     private sealed record TakenKhasra(string? Fname, long UfId);
@@ -97,7 +82,7 @@ public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<N
         }
 
         using var con = dbFactory.CreateConnection(HortiDb.Bts);
-        if (con.State != ConnectionState.Open) con.Open();
+        await con.OpenAsync();
 
         // entry window, DB clock
         var open = await con.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM enddate WHERE TYPE='HR' AND enddatetime >= NOW()");
@@ -105,7 +90,7 @@ public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<N
 
         // one submit at a time per farmer
         var lockName = $"app-{r.AadhaarNo}";
-        var got = await con.ExecuteScalarAsync<int>("SELECT GET_LOCK(@n, 10)", new { n = lockName });
+        var got = await con.ExecuteScalarAsync<int?>("SELECT GET_LOCK(@n, 10)", new { n = lockName });
         if (got != 1) return Fail("Another submission is in progress, please wait and try again.");
 
         try
@@ -116,7 +101,7 @@ public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<N
                 {
                     var h = await GetBeneficiaryHistoryCheckAsync(r.UfId.Value, k,
                                 r.Scheme.ComponentId.ToString(), r.Scheme.VillageCode.ToString());
-                    if (h.IsSuccess && h.Data is { Count: > 0 })
+                    if (h.Data is { Count: > 0 })
                         return Fail($"Khasra {k} already took benefit under '{h.Data[0].SchemeName}' in {h.Data[0].FinancialYear}.");
                 }
 
@@ -134,7 +119,7 @@ public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<N
                     return Fail($"Khasra {l.KhasraNo} is already saved for {taken.Fname} (UF ID {taken.UfId}).");
             }
 
-            using var tx = con.BeginTransaction();
+            await using var tx = await con.BeginTransactionAsync();
             try
             {
                 var fy = r.FinancialYearId;
@@ -487,25 +472,19 @@ public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<N
                         Ip = clientIp
                     }, tx);
 
-                tx.Commit();
+                await tx.CommitAsync();
                 return Result<SubmitApplicationResult>.Success(
                     new() { UfId = ufId, ApplicationId = applicationId });
             }
             catch (MySqlException ex) when (ex.ErrorCode == MySqlErrorCode.DuplicateKeyEntry)
             {
-                tx.Rollback();
                 return Fail("An application for this farmer already exists.");
-            }
-            catch (Exception ex)
-            {
-                tx.Rollback();
-                logger.LogError(ex, "Public application submit failed");   // never log Aadhaar or account numbers
-                return Fail("Problem saving the application, please try again.");
             }
         }
         finally
         {
-            await con.ExecuteAsync("SELECT RELEASE_LOCK(@n)", new { n = lockName });
+            try { await con.ExecuteScalarAsync<int?>("SELECT RELEASE_LOCK(@n)", new { n = lockName }); }
+            catch { /* released automatically when the connection closes */ }
         }
 
         static Result<SubmitApplicationResult> Fail(string m) => Result<SubmitApplicationResult>.Failure(m);
@@ -513,12 +492,11 @@ public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<N
 
     public async Task<Result<ApplicationDetailDto>> GetApplicationDetailAsync(long applicationId)
     {
-        try
-        {
-            using var con = dbFactory.CreateConnection(HortiDb.Bts);
-            var p = new { id = applicationId };
 
-            var basic = await con.QueryFirstOrDefaultAsync<ApplicationBasicDto>("""
+        using var con = dbFactory.CreateConnection(HortiDb.Bts);
+        var p = new { id = applicationId };
+
+        var basic = await con.QueryFirstOrDefaultAsync<ApplicationBasicDto>("""
             SELECT fa.application_id AS ApplicationId, fa.created_at AS ApplicationDate, fa.uf_id AS UfId,
                    b.farmer_name_eng AS FarmerNameEng, b.farmer_name_hi AS FarmerNameHi, b.relation AS Relation,
                    b.father_name AS FatherName, b.dob AS Dob, b.gender AS Gender,
@@ -530,22 +508,22 @@ public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<N
             WHERE fa.application_id = @id
             LIMIT 1
             """, p);
-            if (basic is null) return Result<ApplicationDetailDto>.Failure("Application not found.");
+        if (basic is null) return Result<ApplicationDetailDto>.Failure("Application not found.");
 
-            static string? Mask(string? s) => string.IsNullOrWhiteSpace(s) || s.Length <= 4 ? s : new string('X', s.Length - 4) + s[^4..];
-            basic.MobileNo = Mask(basic.MobileNo);
-            basic.MobileNo1 = Mask(basic.MobileNo1);
+        static string? Mask(string? s) => string.IsNullOrWhiteSpace(s) || s.Length <= 4 ? s : new string('X', s.Length - 4) + s[^4..];
+        basic.MobileNo = Mask(basic.MobileNo);
+        basic.MobileNo1 = Mask(basic.MobileNo1);
 
-            var dto = new ApplicationDetailDto { Basic = basic };
+        var dto = new ApplicationDetailDto { Basic = basic };
 
-            // status (assumption: 0 = pending, 1 = approved)
-            dto.Status = await con.QueryFirstAsync<ApplicationStatusDto>("""
+        // status (assumption: 0 = pending, 1 = approved)
+        dto.Status = await con.QueryFirstAsync<ApplicationStatusDto>("""
             SELECT rheo_approval_status AS RheoStatus, rheo_remark AS RheoRemark,
                    ddh_approval_status AS DdhStatus, ddh_remark AS DdhRemark
             FROM temp_farmer_application WHERE application_id = @id
             """, p);
 
-            dto.Addresses = (await con.QueryAsync<ApplicationAddressDto>("""
+        dto.Addresses = (await con.QueryAsync<ApplicationAddressDto>("""
             SELECT a.house_no AS HouseNo, a.ward_no AS WardNo, a.address AS Address, a.pincode AS Pincode,
                    rv.village_name AS VillageName, rb.BlockNameEng AS SubdistrictName, rv.DistrictName AS DistrictName
             FROM temp_farmer_application fa
@@ -556,7 +534,7 @@ public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<N
             LIMIT 5
             """, p)).ToList();
 
-            dto.Banks = (await con.QueryAsync<ApplicationBankDto>("""
+        dto.Banks = (await con.QueryAsync<ApplicationBankDto>("""
             SELECT bd.bank_state AS BankState, mb.bank_name AS BankName, mb.branch_name AS BranchName,
                    bd.ifsc_code AS IfscCode,
                    CONCAT(REPEAT('X', GREATEST(CHAR_LENGTH(bd.account_no) - 4, 0)), RIGHT(bd.account_no, 4)) AS AccountNoMasked,
@@ -568,7 +546,7 @@ public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<N
             LIMIT 5
             """, p)).ToList();
 
-            var lands = (await con.QueryAsync<ApplicationLandDto>("""
+        var lands = (await con.QueryAsync<ApplicationLandDto>("""
             SELECT mv.village_name AS VillageName, ld.OwnerName AS OwnerName, ld.FatherName AS FatherName,
                    ld.ownertype AS OwnerType, ld.patwari_halka AS PatwariHalka, ld.khasra_no AS KhasraNo, ld.area AS Area
             FROM temp_land_details ld
@@ -577,7 +555,7 @@ public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<N
             ORDER BY ld.ld_id
             """, p)).ToList();
 
-            dto.Schemes = (await con.QueryAsync<ApplicationSchemeDto>("""
+        dto.Schemes = (await con.QueryAsync<ApplicationSchemeDto>("""
             SELECT v.village_name AS VillageName, t.scheme_name AS SchemeTypeName, ms.scheme_name AS SchemeName,
                    mc.cname AS ComponentName, s.khasra_no AS KhasraNo, s.area AS Area, s.quantity AS Quantity
             FROM temp_scheme_details s
@@ -588,7 +566,7 @@ public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<N
             WHERE s.application_id = @id
             """, p)).ToList();
 
-            dto.Crops = (await con.QueryAsync<ApplicationCropDto>("""
+        dto.Crops = (await con.QueryAsync<ApplicationCropDto>("""
             SELECT v.village_name AS VillageName, cd.khasra_no AS KhasraNo, mcc.subcrop AS CropCategoryName,
                    mc.crop_name_en AS CropNameEn, mc.crop_name_hi AS CropNameHi, cd.ccrop_veriety AS Variety,
                    cd.crop_season AS Season, cd.ccrop_area AS Area
@@ -599,7 +577,7 @@ public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<N
             WHERE cd.application_id = @id
             """, p)).ToList();
 
-            dto.Machinery = (await con.QueryAsync<ApplicationMachineryDto>("""
+        dto.Machinery = (await con.QueryAsync<ApplicationMachineryDto>("""
             SELECT v.village_name AS VillageName, i.item_name_en AS ItemNameEn, i.item_name_hi AS ItemNameHi,
                    ic.itemcategory_name_en AS CategoryNameEn, ic.itemcategory_name_hi AS CategoryNameHi, m.quantity AS Quantity
             FROM temp_machinary_self_owned m
@@ -609,21 +587,15 @@ public class NewRegistrationRepository(IDbConnectionFactory dbFactory, ILogger<N
             WHERE m.application_id = @id
             """, p)).ToList();
 
-            // like Angular: show only khasras used in the scheme or crops (fall back to all)
-            var used = dto.Schemes
-                .SelectMany(s => (s.KhasraNo ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-                .Concat(dto.Crops.Select(c => c.KhasraNo ?? ""))
-                .ToHashSet();
-            var usedLands = lands.Where(l => used.Contains(l.KhasraNo ?? "")).ToList();
-            dto.Lands = usedLands.Count > 0 ? usedLands : lands;
+        // like Angular: show only khasras used in the scheme or crops (fall back to all)
+        var used = dto.Schemes
+            .SelectMany(s => (s.KhasraNo ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            .Concat(dto.Crops.Select(c => c.KhasraNo ?? ""))
+            .ToHashSet();
+        var usedLands = lands.Where(l => used.Contains(l.KhasraNo ?? "")).ToList();
+        dto.Lands = usedLands.Count > 0 ? usedLands : lands;
 
-            return Result<ApplicationDetailDto>.Success(dto);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to load application detail {ApplicationId}", applicationId);
-            return Result<ApplicationDetailDto>.Failure("Could not load the application.");
-        }
+        return Result<ApplicationDetailDto>.Success(dto);
     }
 
     public async Task<bool> ApplicationMatchesLast4Async(long applicationId, string last4)

@@ -8,14 +8,11 @@ namespace HortiBts.Api.Controllers.Soil;
 
 [Route("api")]
 [ApiController]
-public sealed class SoilDetailsController(ISoilDetailsService service) : ControllerBase
+public sealed class SoilDetailsController(SoilDetailsService service) : ControllerBase
 {
     // Existing: ownership / land details
     [HttpGet("soil-details")]
-    public async Task<IActionResult> GetSoilDetails(
-        [FromQuery] string villageCode,
-        [FromQuery] string khasraNo,
-        CancellationToken ct)
+    public async Task<IActionResult> GetSoilDetails([FromQuery] string villageCode, [FromQuery] string khasraNo, CancellationToken ct)
     {
         var result = await service.GetSoilDetailsAsync(villageCode, khasraNo, ct);
         return result.IsSuccess ? Ok(result) : StatusCode(502, result);
@@ -23,10 +20,7 @@ public sealed class SoilDetailsController(ISoilDetailsService service) : Control
 
     // New: crop details
     [HttpGet("crop-details")]
-    public async Task<IActionResult> GetCrop(
-        [FromQuery] string villageCode,
-        [FromQuery] string khasraNo,
-        CancellationToken ct)
+    public async Task<IActionResult> GetCrop([FromQuery] string villageCode, [FromQuery] string khasraNo, CancellationToken ct)
     {
         var result = await service.GetCropDetailsAsync(villageCode, khasraNo, ct);
         return result.IsSuccess ? Ok(result) : StatusCode(502, result);
@@ -34,9 +28,7 @@ public sealed class SoilDetailsController(ISoilDetailsService service) : Control
 
     // New: bulk crop details
     [HttpPost("crop-details-bulk")]
-    public async Task<IActionResult> GetCropDetailsBulk(
-        [FromBody] List<GirdawariSearchParam> parameters,
-        CancellationToken ct)
+    public async Task<IActionResult> GetCropDetailsBulk([FromBody] List<GirdawariSearchParam> parameters, CancellationToken ct)
     {
         if (parameters is null || parameters.Count == 0)
         {

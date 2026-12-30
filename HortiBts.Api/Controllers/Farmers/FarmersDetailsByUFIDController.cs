@@ -5,27 +5,21 @@ namespace HortiBts.Api.Controllers.Farmers
 {
     [Route("api/farmer-details-by-ufid")]
     [ApiController]
-    public class FarmersDetailsByUFIDController(IFarmersDetailsByUFIDRepository farmersDetailsRepository, ILogger<FarmersDetailsByUFIDController> logger) : ControllerBase
+    public class FarmersDetailsByUFIDController(FarmersDetailsByUFIDRepository farmersDetailsRepository) : ControllerBase
     {
         [HttpGet("basic-details")]
         [EndpointSummary("Get farmer basic details")]
         [EndpointDescription("Retrieves the basic details of a farmer using their Unique Farmer ID (UFID).")]
         public async Task<IActionResult> GetFarmersBasicByUFIDDetails([FromQuery] string UFID)
         {
-            try
-            {
-                var result = await farmersDetailsRepository.GetFarmersBasicDetailsByUFIDAsync(UFID);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await farmersDetailsRepository.GetFarmersBasicDetailsByUFIDAsync(UFID);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while retrieving farmer basic details for UFID: {UFID}", UFID);
-                return Problem(detail: "An unexpected error occurred while processing your request.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
 
         [HttpGet("address-details")]
@@ -33,20 +27,14 @@ namespace HortiBts.Api.Controllers.Farmers
         [EndpointDescription("Retrieves the address details of a farmer using their Unique Farmer ID (UFID).")]
         public async Task<IActionResult> GetFarmersAddressByUFIDDetails([FromQuery] string UFID)
         {
-            try
-            {
-                var result = await farmersDetailsRepository.GetFarmersAddressDetailsByUFIDAsync(UFID);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await farmersDetailsRepository.GetFarmersAddressDetailsByUFIDAsync(UFID);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while retrieving farmer address details for UFID: {UFID}", UFID);
-                return Problem(detail: "An unexpected error occurred while processing your request.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
 
         [HttpGet("bank-details")]
@@ -54,20 +42,14 @@ namespace HortiBts.Api.Controllers.Farmers
         [EndpointDescription("Retrieves the bank details of a farmer using their Unique Farmer ID (UFID).")]
         public async Task<IActionResult> GetFarmersBankByUFIDDetails([FromQuery] string UFID)
         {
-            try
-            {
-                var result = await farmersDetailsRepository.GetFarmersBankDetailsByUFIDAsync(UFID);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await farmersDetailsRepository.GetFarmersBankDetailsByUFIDAsync(UFID);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while retrieving farmer bank details for UFID: {UFID}", UFID);
-                return Problem(detail: "An unexpected error occurred while processing your request.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
 
         [HttpGet("land-details")]
@@ -75,20 +57,14 @@ namespace HortiBts.Api.Controllers.Farmers
         [EndpointDescription("Retrieves the land details of a farmer using their Unique Farmer ID (UFID).")]
         public async Task<IActionResult> GetFarmersLandByUFIDDetails([FromQuery] string UFID, string FinYear)
         {
-            try
-            {
-                var result = await farmersDetailsRepository.GetFarmersLandDetailsByUFIDAsync(UFID, FinYear);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await farmersDetailsRepository.GetFarmersLandDetailsByUFIDAsync(UFID, FinYear);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while retrieving farmer land details for UFID: {UFID} and FinYear: {FinYear}", UFID, FinYear);
-                return Problem(detail: "An unexpected error occurred while processing your request.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
 
         [HttpGet("scheme-details")]
@@ -96,20 +72,14 @@ namespace HortiBts.Api.Controllers.Farmers
         [EndpointDescription("Retrieves the scheme details of a farmer using their Unique Farmer ID (UFID).")]
         public async Task<IActionResult> GetFarmersSchemeByUFIDDetails([FromQuery] string UFID, string FinYear)
         {
-            try
-            {
-                var result = await farmersDetailsRepository.GetFarmersSchemeDetailsByUFIDAsync(UFID, FinYear);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await farmersDetailsRepository.GetFarmersSchemeDetailsByUFIDAsync(UFID, FinYear);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while retrieving farmer scheme details for UFID: {UFID} and FinYear: {FinYear}", UFID, FinYear);
-                return Problem(detail: "An unexpected error occurred while processing your request.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
 
         [HttpGet("crop-details")]
@@ -117,20 +87,13 @@ namespace HortiBts.Api.Controllers.Farmers
         [EndpointDescription("Retrieves the crop details of a farmer using their Unique Farmer ID (UFID).")]
         public async Task<IActionResult> GetFarmersCropDetails([FromQuery] string UFID, string FinYear)
         {
-            try
-            {
-                var result = await farmersDetailsRepository.GetFarmersCropDetailsByUFIDAsync(UFID, FinYear);
+            var result = await farmersDetailsRepository.GetFarmersCropDetailsByUFIDAsync(UFID, FinYear);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while retrieving farmer crop details for UFID: {UFID} and FinYear: {FinYear}", UFID, FinYear);
-                return Problem(detail: "An unexpected error occurred while processing your request.", statusCode: 500);
-            }
+            return Ok(result);
+
         }
     }
 }

@@ -5,15 +5,8 @@ using HortiBts.Shared.Dtos.Reports.PreviousFY.BacklogYearly;
 
 namespace HortiBts.Api.Repositories.Reports.PreviousFY.BacklogYearly
 {
-    public interface IBacklogFarmerRegistrationRepository
-    {
-        Task<Result<List<DistWiseFarmerRegistrationDto>>> GetBacklogRptOfDistWiseFarmerRegistrationAsync(int financialYear);
-        Task<Result<List<BlockWiseFarmerRegistrationDto>>> GetBacklogRptOfBlockWiseFarmerRegistrationAsync(int districtCode, int financialYear);
-        Task<Result<List<RheoWiseFarmerRegistrationDto>>> GetBacklogRptOfRheoWiseFarmerRegistrationAsync(RheoWiseFarmerFilterDto filter);
-        Task<Result<List<VillageWiseFarmerRegistrationDto>>> GetBacklogRptOfVillageWiseFarmerRegistrationAsync(int officerCode, int financialYear);
-        Task<Result<List<FarmerWiseFarmerRegistrationDto>>> GetBacklogRptOfFarmerWiseFarmerRegistrationAsync(FarmerWiseReportFilterDto filter);
-    }
-    public class BacklogYearlyFarmerRegistrationRepository(IDbConnectionFactory connectionFactory) : IBacklogFarmerRegistrationRepository
+
+    public class BacklogYearlyFarmerRegistrationRepository(MySqlConnectionFactory connectionFactory)
     {
         public async Task<Result<List<DistWiseFarmerRegistrationDto>>> GetBacklogRptOfDistWiseFarmerRegistrationAsync(int financialYear)
         {

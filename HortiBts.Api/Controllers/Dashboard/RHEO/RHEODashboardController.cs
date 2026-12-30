@@ -5,7 +5,7 @@ namespace HortiBts.Api.Controllers.Dashboard.RHEO
 {
     [Route("api/dashboard/rheo")]
     [ApiController]
-    public class RHEODashboardController(IRHEODashboardRepository dashboardRepository, ILogger<RHEODashboardController> logger) : ControllerBase
+    public class RHEODashboardController(RHEODashboardRepository dashboardRepository) : ControllerBase
     {
         [HttpGet("application-registration-trend")]
         [EndpointSummary("Get application registration trend")]
@@ -17,21 +17,14 @@ namespace HortiBts.Api.Controllers.Dashboard.RHEO
             int? officerCode = null,
             int? villageCode = null)
         {
-            try
-            {
-                var result = await dashboardRepository.GetApplicationRegistrationTrendAsync(
+            var result = await dashboardRepository.GetApplicationRegistrationTrendAsync(
                     financialYear, districtCode, subDistrictCode, officerCode, villageCode);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while retrieving application registration trend.");
-                return Problem(detail: "An unexpected error occurred.", statusCode: 500);
-            }
+            return Ok(result);
+
         }
 
         [HttpGet("application-registration-status")]
@@ -44,21 +37,15 @@ namespace HortiBts.Api.Controllers.Dashboard.RHEO
             int? officerCode = null,
             int? villageCode = null)
         {
-            try
-            {
-                var result = await dashboardRepository.GetApplicationRegistrationStatusAsync(
-                    financialYear, districtCode, subDistrictCode, officerCode, villageCode);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await dashboardRepository.GetApplicationRegistrationStatusAsync(
+                financialYear, districtCode, subDistrictCode, officerCode, villageCode);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while retrieving application registration status.");
-                return Problem(detail: "An unexpected error occurred.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
 
         [HttpGet("application-category-count")]
@@ -71,24 +58,20 @@ namespace HortiBts.Api.Controllers.Dashboard.RHEO
             int? officerCode = null,
             int? villageCode = null)
         {
-            try
-            {
-                var result = await dashboardRepository.GetApplicationCategoryCountAsync(
-                    financialYear, districtCode, subDistrictCode, officerCode, villageCode);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await dashboardRepository.GetApplicationCategoryCountAsync(
+                financialYear, districtCode, subDistrictCode, officerCode, villageCode);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while retrieving application category count.");
-                return Problem(detail: "An unexpected error occurred.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
 
         [HttpGet("application-scheme-count")]
+        [EndpointSummary("Get application scheme count")]
+        [EndpointDescription("Retrieves the application scheme count.")]
         public async Task<IActionResult> GetApplicationSchemeCount(
         int financialYear,
         int? districtCode = null,
@@ -96,25 +79,21 @@ namespace HortiBts.Api.Controllers.Dashboard.RHEO
         int? officerCode = null,
         int? villageCode = null)
         {
-            try
-            {
-                var result = await dashboardRepository.GetApplicationSchemeCountAsync(
-                    financialYear,
-                    districtCode,
-                    subDistrictCode,
-                    officerCode,
-                    villageCode);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while retrieving application scheme count.");
-                return Problem(detail: "An unexpected error occurred.", statusCode: 500);
-            }
+            var result = await dashboardRepository.GetApplicationSchemeCountAsync(
+                financialYear,
+                districtCode,
+                subDistrictCode,
+                officerCode,
+                villageCode);
+
+            return Ok(result);
+
         }
 
         [HttpGet("recent-applications")]
+        [EndpointSummary("Get recent applications")]
+        [EndpointDescription("Retrieves the recent applications.")]
         public async Task<IActionResult> GetRecentApplications(
         int financialYear,
         int? districtCode = null,
@@ -122,22 +101,16 @@ namespace HortiBts.Api.Controllers.Dashboard.RHEO
         int? officerCode = null,
         int? villageCode = null)
         {
-            try
-            {
-                var result = await dashboardRepository.GetRecentApplicationsAsync(
-                    financialYear,
-                    districtCode,
-                    subDistrictCode,
-                    officerCode,
-                    villageCode);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while retrieving recent applications.");
-                return Problem(detail: "An unexpected error occurred.", statusCode: 500);
-            }
+            var result = await dashboardRepository.GetRecentApplicationsAsync(
+                financialYear,
+                districtCode,
+                subDistrictCode,
+                officerCode,
+                villageCode);
+
+            return Ok(result);
+
         }
     }
 }

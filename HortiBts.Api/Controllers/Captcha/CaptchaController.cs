@@ -9,7 +9,7 @@ namespace HortiBts.Api.Controllers.Captcha
     [Route("api/captcha")]
     [ApiController]
     [AllowAnonymous]
-    public sealed class CaptchaController(ICaptchaService captcha) : ControllerBase
+    public sealed class CaptchaController(CaptchaService captcha) : ControllerBase
     {
         [HttpGet]
         [ResponseCache(NoStore = true)]

@@ -5,12 +5,8 @@ using HortiBts.Shared.Enums.Authentication;
 
 namespace HortiBts.Api.Repositories.Authentication
 {
-    internal interface IPasswordPolicyRepository
-    {
-        Task<PasswordPolicyResult> CheckPolicyAsync(LoginType loginType, string loginId);
-    }
-    internal class PasswordPolicyRepository(IDbConnectionFactory dbFactory)
-      : IPasswordPolicyRepository
+
+    public class PasswordPolicyRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<PasswordPolicyResult> CheckPolicyAsync(LoginType loginType, string loginId)
         {

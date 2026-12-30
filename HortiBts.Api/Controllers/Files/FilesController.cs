@@ -7,9 +7,7 @@ namespace HortiBts.Api.Controllers.Files;
 // forcing a download (Content-Disposition: attachment)
 [ApiController]
 [Route("api/files")]
-public class FilesController(
-    IWebHostEnvironment env,
-    ILogger<FilesController> logger) : ControllerBase
+public class FilesController(IWebHostEnvironment env) : ControllerBase
 {
     private static readonly FileExtensionContentTypeProvider ContentTypeProvider = new();
 
@@ -88,7 +86,6 @@ public class FilesController(
 
         if (!System.IO.File.Exists(fullPath))
         {
-            logger.LogWarning("File not found: {FullPath}", fullPath);
             return NotFound();
         }
 

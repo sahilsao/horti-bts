@@ -5,21 +5,13 @@ using HortiBts.Shared.Dtos.Farmers;
 
 namespace HortiBts.Api.Repositories.Farmers;
 
-public interface IFarmerDetailsByAadhaarRepository
-{
-    /// <summary>Returns farmers basic details</summary>
-    Task<Result<List<FarmerDetailsByAadhaarDto>>> GetFarmersDetailsByAadhaarAsync(long aadharNumber);
-    Task<Result<List<FarmerDetailsFromAgriSocietyByAadhaarDto>>> GetFarmersDetailsFromAgriSocietyByAadhaarAsync(long aadharNumber);
-}
-
-public class FarmerDetailsByAadhaarRepository(IDbConnectionFactory dbFactory, ILogger<FarmerDetailsByAadhaarRepository> logger) : IFarmerDetailsByAadhaarRepository
+public class FarmerDetailsByAadhaarRepository(MySqlConnectionFactory dbFactory)
 {
     public async Task<Result<List<FarmerDetailsByAadhaarDto>>> GetFarmersDetailsByAadhaarAsync(long aadharNumber)
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-            const string sql = """
+
+        using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+        const string sql = """
                 SELECT 
                     b.category AS Category,
                     b.subcategory AS Subcategory,
@@ -42,25 +34,18 @@ public class FarmerDetailsByAadhaarRepository(IDbConnectionFactory dbFactory, IL
                 ORDER BY membership_no DESC LIMIT 1
                 """;
 
-            var result = await connection.QuerySingleOrDefaultAsync<FarmerDetailsByAadhaarDto>(
-                sql,
-                new { AadharNumber = aadharNumber });
+        var result = await connection.QuerySingleOrDefaultAsync<FarmerDetailsByAadhaarDto>(
+            sql,
+            new { AadharNumber = aadharNumber });
 
-            return Result<List<FarmerDetailsByAadhaarDto>>.Success(result is null ? [] : [result]);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to fetch farmer details for Aadhaar {AadhaarNumber}", aadharNumber);
-            return Result<List<FarmerDetailsByAadhaarDto>>.Failure($"Failed to fetch farmer details: {ex.Message}");
-        }
+        return Result<List<FarmerDetailsByAadhaarDto>>.Success(result is null ? [] : [result]);
+
     }
 
     public async Task<Result<List<FarmerDetailsFromAgriSocietyByAadhaarDto>>> GetFarmersDetailsFromAgriSocietyByAadhaarAsync(long aadharNumber)
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Ufp);
-            const string sql = """
+        using var connection = dbFactory.CreateConnection(HortiDb.Ufp);
+        const string sql = """
                 SELECT 
                     b.category AS Category,
                     b.subcategory AS Subcategory,
@@ -81,16 +66,11 @@ public class FarmerDetailsByAadhaarRepository(IDbConnectionFactory dbFactory, IL
                 ORDER BY b.uf_id DESC LIMIT 1
                 """;
 
-            var result = await connection.QuerySingleOrDefaultAsync<FarmerDetailsFromAgriSocietyByAadhaarDto>(
-                sql,
-                new { AadharNumber = aadharNumber });
+        var result = await connection.QuerySingleOrDefaultAsync<FarmerDetailsFromAgriSocietyByAadhaarDto>(
+            sql,
+            new { AadharNumber = aadharNumber });
 
-            return Result<List<FarmerDetailsFromAgriSocietyByAadhaarDto>>.Success(result is null ? [] : [result]);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to fetch farmer details from agri for Aadhaar {AadhaarNumber}", aadharNumber);
-            return Result<List<FarmerDetailsFromAgriSocietyByAadhaarDto>>.Failure($"Failed to fetch farmer details from agri society:  {ex.Message}");
-        }
+        return Result<List<FarmerDetailsFromAgriSocietyByAadhaarDto>>.Success(result is null ? [] : [result]);
+
     }
 }

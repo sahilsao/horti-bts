@@ -5,14 +5,8 @@ using HortiBts.Shared.Dtos.Reports.PreviousFY.Comparative;
 
 namespace HortiBts.Api.Repositories.Reports.PreviousFY.Comparative
 {
-    public interface IComparativeFarmerRegistrationRepository
-    {
-        Task<Result<List<DistWiseComparativeFarmerRegistrationDto>>> GetRptOfDistWiseComparativeFarmerRegistrationAsync(int financialYear);
-        Task<Result<List<BlockWiseComparativeFarmerRegistrationDto>>> GetRptOfBlockWiseComparativeFarmerRegistrationAsync(int districtCode, int financialYear);
-        Task<Result<List<RheoWiseComparativeFarmerRegistrationDto>>> GetRptOfRheoWiseComparativeFarmerRegistrationAsync(RheoWiseFarmerFilterDto filter);
-        Task<Result<List<VillageWiseComparativeFarmerRegistrationDto>>> GetRptOfVillageWiseComparativeFarmerRegistrationAsync(int officerCode, int financialYear);
-    }
-    public class ComparativeFarmerRegistrationRepository(IDbConnectionFactory connectionFactory) : IComparativeFarmerRegistrationRepository
+
+    public class ComparativeFarmerRegistrationRepository(MySqlConnectionFactory connectionFactory)
     {
         public async Task<Result<List<DistWiseComparativeFarmerRegistrationDto>>> GetRptOfDistWiseComparativeFarmerRegistrationAsync(int financialYear)
         {

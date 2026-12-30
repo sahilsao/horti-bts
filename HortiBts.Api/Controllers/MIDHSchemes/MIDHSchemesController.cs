@@ -9,7 +9,7 @@ namespace HortiBts.Api.Controllers.MIDHSchemes;
 
 [ApiController]
 [Route("api/midh-schemes")]
-public class MIDHSchemesController(IMIDHSchemeRepository repository, IHttpContextAccessor httpContextAccessor, ILogger<MIDHSchemesController> logger) : ControllerBase
+public class MIDHSchemesController(MIDHSchemeRepository repository, IHttpContextAccessor httpContextAccessor) : ControllerBase
 {
 
     [HttpGet("midh-schemes-list")]
@@ -17,20 +17,14 @@ public class MIDHSchemesController(IMIDHSchemeRepository repository, IHttpContex
     [EndpointDescription("Retrieves the list of available MIDH schemes.")]
     public async Task<ActionResult<IEnumerable<SchemeDto>>> GetMIDHSchemesList()
     {
-        try
-        {
-            var result = await repository.GetMIDHSchemesListAsync();
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        var result = await repository.GetMIDHSchemesListAsync();
 
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to load schemes.");
-            return Problem("Failed to load schemes.", statusCode: 500);
-        }
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
+
+        return Ok(result);
+
     }
 
     [HttpGet("midh-schemes-list-by-scheme-id")]
@@ -38,20 +32,14 @@ public class MIDHSchemesController(IMIDHSchemeRepository repository, IHttpContex
     [EndpointDescription("Retrieves the list of available MIDH schemes for a specific scheme type.")]
     public async Task<ActionResult<IEnumerable<MIDHSchemeDto>>> GetMIDHSchemesListBySchemeType([FromQuery] int schemeTypeId)
     {
-        try
-        {
-            var result = await repository.GetMIDHSchemesBySchemeIDAsync(schemeTypeId);
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        var result = await repository.GetMIDHSchemesBySchemeIDAsync(schemeTypeId);
 
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to load schemes.");
-            return Problem("Failed to load schemes.", statusCode: 500);
-        }
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
+
+        return Ok(result);
+
     }
 
     [HttpPost("save-midh-scheme-data")]
@@ -67,20 +55,14 @@ public class MIDHSchemesController(IMIDHSchemeRepository repository, IHttpContex
         var userId = User.Identity?.Name ?? "0";
         var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-        try
-        {
-            var result = await repository.SaveMIDHSchemeAsync(dto, file, userId, clientIp);
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        var result = await repository.SaveMIDHSchemeAsync(dto, file, userId, clientIp);
 
-            return Ok(result); // new scheme_id
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to save midh scheme.");
-            return Problem("Failed to save midh scheme.", statusCode: 500);
-        }
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
+
+        return Ok(result); // new scheme_id
+
     }
 
     [HttpPost("update-midh-scheme-data")]
@@ -99,20 +81,14 @@ public class MIDHSchemesController(IMIDHSchemeRepository repository, IHttpContex
         var userId = User.Identity?.Name ?? "0";
         var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-        try
-        {
-            var result = await repository.UpdateMIDHSchemeAsync(dto, file, userId, clientIp);
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        var result = await repository.UpdateMIDHSchemeAsync(dto, file, userId, clientIp);
 
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to update midh scheme.");
-            return Problem("Failed to update midh scheme.", statusCode: 500);
-        }
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
+
+        return Ok(result);
+
     }
 
     [HttpPatch("{schemeId}/active-flag")]
@@ -122,20 +98,14 @@ public class MIDHSchemesController(IMIDHSchemeRepository repository, IHttpContex
     {
         var userId = User.Identity?.Name ?? "0";
         var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
-        try
-        {
-            var result = await repository.UpdateMIDHActiveFlagAsync(schemeId, dto.Flag, userId, clientIp);
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        var result = await repository.UpdateMIDHActiveFlagAsync(schemeId, dto.Flag, userId, clientIp);
 
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to update active flag for midh scheme {schemeId}", schemeId);
-            return Problem("Failed to update active flag.", statusCode: 500);
-        }
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
+
+        return Ok(result);
+
     }
 
     private static string? ValidatePdf(IFormFile? file, bool required)

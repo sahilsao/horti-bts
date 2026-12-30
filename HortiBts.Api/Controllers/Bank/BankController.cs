@@ -5,27 +5,21 @@ namespace HortiBts.Api.Controllers.Bank
 {
     [Route("api/bank")]
     [ApiController]
-    public class BankController(IBankRepository bankRepository, ILogger<BankController> logger) : ControllerBase
+    public class BankController(BankRepository bankRepository) : ControllerBase
     {
         [HttpGet("all")]
         [EndpointSummary("Get all banks")]
         [EndpointDescription("Retrieves the list of all banks available in the system.")]
         public async Task<IActionResult> GetAllBanks()
         {
-            try
-            {
-                var result = await bankRepository.GetAllBanksAsync();
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await bankRepository.GetAllBanksAsync();
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while retrieving banks.");
-                return Problem(detail: "An unexpected error occurred.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
 
         [HttpGet("banks-from-state")]
@@ -33,20 +27,14 @@ namespace HortiBts.Api.Controllers.Bank
         [EndpointDescription("Retrieves the list of all banks from state available in the system.")]
         public async Task<IActionResult> GetAllBanksFromState()
         {
-            try
-            {
-                var result = await bankRepository.GetAllBanksFromStateAsync();
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await bankRepository.GetAllBanksFromStateAsync();
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while retrieving banks from state.");
-                return Problem(detail: "An unexpected error occurred.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
 
         [HttpGet("banks-from-district-code")]
@@ -54,20 +42,14 @@ namespace HortiBts.Api.Controllers.Bank
         [EndpointDescription("Retrieves the list of all bank from district code available in the system.")]
         public async Task<IActionResult> GetBanksFromDistrictCode([FromQuery] int districtCode)
         {
-            try
-            {
-                var result = await bankRepository.GetBanksByDistrictCodeAsync(districtCode);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await bankRepository.GetBanksByDistrictCodeAsync(districtCode);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while retrieving banks from district code.");
-                return Problem(detail: "An unexpected error occurred.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
 
         [HttpGet("bank-branches-from-state-by-bank-code")]
@@ -75,20 +57,14 @@ namespace HortiBts.Api.Controllers.Bank
         [EndpointDescription("Retrieves the list of all bank branches from bank code available in the system.")]
         public async Task<IActionResult> GetBankBranchesFromStateByBankCode([FromQuery] int bankCode)
         {
-            try
-            {
-                var result = await bankRepository.GetAllBankBranchesFromStateByBankCodeAsync(bankCode);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await bankRepository.GetAllBankBranchesFromStateByBankCodeAsync(bankCode);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while retrieving bank branches from state by bank code.");
-                return Problem(detail: "An unexpected error occurred.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
 
         [HttpGet("bank-branches-from-district-code-and-bank-code")]
@@ -96,20 +72,14 @@ namespace HortiBts.Api.Controllers.Bank
         [EndpointDescription("Retrieves the list of all bank branches from district code and bank code available in the system.")]
         public async Task<IActionResult> GetBankBranchesByDistrictCodeAndBankCode([FromQuery] int districtCode, [FromQuery] int bankCode)
         {
-            try
-            {
-                var result = await bankRepository.GetBankBranchesByDistrictCodeAndBankCodeAsync(districtCode, bankCode);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await bankRepository.GetBankBranchesByDistrictCodeAndBankCodeAsync(districtCode, bankCode);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while retrieving bank branches from district code and bank code.");
-                return Problem(detail: "An unexpected error occurred.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
     }
 }

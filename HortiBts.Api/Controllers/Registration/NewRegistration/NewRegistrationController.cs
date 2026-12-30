@@ -9,30 +9,25 @@ namespace HortiBts.Api.Controllers.NewRegistration
 {
     [Route("api/new-registration")]
     [ApiController]
-    public class NewRegistrationController(INewRegistrationRepository newRegistrationRepository, ILogger<NewRegistrationController> logger) : ControllerBase
+    public class NewRegistrationController(NewRegistrationRepository newRegistrationRepository) : ControllerBase
     {
         [HttpGet("check-beneficiary-last-year-data")]
         [EndpointSummary("check beneficiary last year data")]
         [EndpointDescription("checks the beneficiary last year data available in the system.")]
         public async Task<IActionResult> GetBeneficiaryHistoryCheck([FromQuery] int ufId, [FromQuery] string khasraNo, [FromQuery] string componentId, [FromQuery] string villageCode)
         {
-            try
-            {
-                var result = await newRegistrationRepository.GetBeneficiaryHistoryCheckAsync(ufId, khasraNo, componentId, villageCode);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await newRegistrationRepository.GetBeneficiaryHistoryCheckAsync(ufId, khasraNo, componentId, villageCode);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while checking beneficiary last year data");
-                return Problem(detail: "An unexpected error occurred while processing your request.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
         }
 
         [HttpPost("submit")]
+        [EndpointSummary("Saves the new registration")]
+        [EndpointDescription("Saves the new registration for a current financial year.")]
         [AllowAnonymous]
         public async Task<IActionResult> Submit([FromBody] SubmitApplicationRequest request)
         {
@@ -53,6 +48,8 @@ namespace HortiBts.Api.Controllers.NewRegistration
         }
 
         [HttpGet("application-detail/{applicationId:long}")]
+        [EndpointSummary("Gets the application detail for specified application id")]
+        [EndpointDescription("Gets the application detail for specified application id.")]
         [AllowAnonymous]
         public async Task<IActionResult> GetApplicationDetail(long applicationId)
         {
@@ -61,6 +58,8 @@ namespace HortiBts.Api.Controllers.NewRegistration
         }
 
         [HttpPost("application-detail")]
+        [EndpointSummary("Gets the application detail for specified application id with aadhaar for verification")]
+        [EndpointDescription("Gets the application detail for specified application id with aadhaar for verification.")]
         [AllowAnonymous]
         public async Task<IActionResult> GetApplicationDetail([FromBody] ApplicationDetailRequest req)
         {

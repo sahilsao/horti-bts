@@ -5,24 +5,14 @@ using HortiBts.Shared.Dtos.HPMIS;
 
 namespace HortiBts.Api.Repositories.HPMIS
 {
-    public interface IFarmersDetailsHPMISRepository
-    {
-        /// <summary>Returns farmers basic details</summary>
-        Task<Result<List<FarmerBasicDetailsHPMISDto>>> GetFarmersBasicDetailsAsync(string applicationId);
-        Task<Result<List<FarmerApplicationDetailsHPMISDto>>> GetFarmersApplicationDetailsAsync(string applicationId);
-        Task<Result<List<FarmerLandDetailsHPMISDto>>> GetFarmersLandDetailsAsync(string applicationId);
-        Task<Result<List<FarmerCropDetailsHPMISDto>>> GetFarmersCropDetailsAsync(string applicationId);
-        Task<Result<List<FarmerMarketLinkageDetailsHPMISDto>>> GetFarmersMarketLinkageDetailsAsync(string applicationId);
-        Task<Result<List<FarmerSchemeDetailsHPMISDto>>> GetFarmersSchemeDetailsAsync(string applicationId);
-    }
-    public class FarmersDetailsHPMISRepository(IDbConnectionFactory dbFactory, ILogger<FarmersDetailsHPMISRepository> logger) : IFarmersDetailsHPMISRepository
+
+    public class FarmersDetailsHPMISRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<Result<List<FarmerBasicDetailsHPMISDto>>> GetFarmersBasicDetailsAsync(string applicationId)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Hpmis);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Hpmis);
+            const string sql = """
                 SELECT 
                     f.f_id AS FId,
                     fa.application_id AS ApplicationId,
@@ -78,22 +68,16 @@ namespace HortiBts.Api.Repositories.HPMIS
                 JOIN mas_caste sc ON sc.subcaste_code = f.subcategory
                 WHERE fa.application_id =@ApplicationId
                 """;
-                var result = await connection.QuerySingleAsync<FarmerBasicDetailsHPMISDto>(sql, new { ApplicationId = applicationId });
-                return Result<List<FarmerBasicDetailsHPMISDto>>.Success([result]);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to fetch farmer basic details for ApplicationId {ApplicationId}", applicationId);
-                return Result<List<FarmerBasicDetailsHPMISDto>>.Failure($"Failed to fetch farmer basic details: {ex.Message}");
-            }
+            var result = await connection.QuerySingleAsync<FarmerBasicDetailsHPMISDto>(sql, new { ApplicationId = applicationId });
+            return Result<List<FarmerBasicDetailsHPMISDto>>.Success([result]);
+
         }
 
         public async Task<Result<List<FarmerApplicationDetailsHPMISDto>>> GetFarmersApplicationDetailsAsync(string applicationId)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Hpmis);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Hpmis);
+            const string sql = """
                 SELECT 
                     fa.application_id AS ApplicationId,
                     fa.f_id AS FId,
@@ -112,22 +96,16 @@ namespace HortiBts.Api.Repositories.HPMIS
                 FROM farmer_application fa
                 WHERE fa.application_id = @ApplicationId
                 """;
-                var result = await connection.QuerySingleAsync<FarmerApplicationDetailsHPMISDto>(sql, new { ApplicationId = applicationId });
-                return Result<List<FarmerApplicationDetailsHPMISDto>>.Success([result]);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to fetch farmer application details for ApplicationId {ApplicationId}", applicationId);
-                return Result<List<FarmerApplicationDetailsHPMISDto>>.Failure($"Failed to fetch farmer application details: {ex.Message}");
-            }
+            var result = await connection.QuerySingleAsync<FarmerApplicationDetailsHPMISDto>(sql, new { ApplicationId = applicationId });
+            return Result<List<FarmerApplicationDetailsHPMISDto>>.Success([result]);
+
         }
 
         public async Task<Result<List<FarmerLandDetailsHPMISDto>>> GetFarmersLandDetailsAsync(string applicationId)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Hpmis);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Hpmis);
+            const string sql = """
                 SELECT 
                     fa.application_id AS ApplicationId,
                     fa.is_land_entered AS IsLandEntered,
@@ -167,22 +145,16 @@ namespace HortiBts.Api.Repositories.HPMIS
                 JOIN mas_sub_district sd ON sd.subdistrict_code = v.subdistrictcode_census
                 WHERE fa.application_id =@ApplicationId
                 """;
-                var result = await connection.QueryAsync<FarmerLandDetailsHPMISDto>(sql, new { ApplicationId = applicationId });
-                return Result<List<FarmerLandDetailsHPMISDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to fetch farmer land details for applicationId {ApplicationId}", applicationId);
-                return Result<List<FarmerLandDetailsHPMISDto>>.Failure($"Failed to fetch farmer land details: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<FarmerLandDetailsHPMISDto>(sql, new { ApplicationId = applicationId });
+            return Result<List<FarmerLandDetailsHPMISDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<FarmerCropDetailsHPMISDto>>> GetFarmersCropDetailsAsync(string applicationId)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Hpmis);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Hpmis);
+            const string sql = """
                 SELECT 
                     fa.application_id AS ApplicationId,
                     c.cd_id AS CdId,
@@ -217,22 +189,16 @@ namespace HortiBts.Api.Repositories.HPMIS
                 JOIN mas_financialyear y ON y.id = c.financial_year
                 WHERE fa.application_id =@ApplicationId
                 """;
-                var result = await connection.QueryAsync<FarmerCropDetailsHPMISDto>(sql, new { ApplicationId = applicationId });
-                return Result<List<FarmerCropDetailsHPMISDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to fetch farmer crop details for applicationId {ApplicationId}", applicationId);
-                return Result<List<FarmerCropDetailsHPMISDto>>.Failure($"Failed to fetch farmer crop details: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<FarmerCropDetailsHPMISDto>(sql, new { ApplicationId = applicationId });
+            return Result<List<FarmerCropDetailsHPMISDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<FarmerMarketLinkageDetailsHPMISDto>>> GetFarmersMarketLinkageDetailsAsync(string applicationId)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Hpmis);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Hpmis);
+            const string sql = """
                 SELECT 
                     l.m_id AS MId,
                     f.f_id AS FId,
@@ -278,22 +244,16 @@ namespace HortiBts.Api.Repositories.HPMIS
                 JOIN mas_state s ON s.state_census = l.state_code
                 WHERE fa.application_id =@ApplicationId
                 """;
-                var result = await connection.QueryAsync<FarmerMarketLinkageDetailsHPMISDto>(sql, new { ApplicationId = applicationId });
-                return Result<List<FarmerMarketLinkageDetailsHPMISDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to fetch farmer market linkage details for applicationId {ApplicationId}", applicationId);
-                return Result<List<FarmerMarketLinkageDetailsHPMISDto>>.Failure($"Failed to fetch farmer market linkage details: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<FarmerMarketLinkageDetailsHPMISDto>(sql, new { ApplicationId = applicationId });
+            return Result<List<FarmerMarketLinkageDetailsHPMISDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<FarmerSchemeDetailsHPMISDto>>> GetFarmersSchemeDetailsAsync(string applicationId)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Hpmis);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Hpmis);
+            const string sql = """
                 SELECT 
                     sd.s_id AS SId,
                     sd.f_id AS FId,
@@ -317,14 +277,9 @@ namespace HortiBts.Api.Repositories.HPMIS
                 JOIN farmer_application fa ON fa.f_id = f.f_id
                 WHERE fa.application_id =@ApplicationId
                 """;
-                var result = await connection.QueryAsync<FarmerSchemeDetailsHPMISDto>(sql, new { ApplicationId = applicationId });
-                return Result<List<FarmerSchemeDetailsHPMISDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to fetch farmer scheme details for applicationId {ApplicationId}", applicationId);
-                return Result<List<FarmerSchemeDetailsHPMISDto>>.Failure($"Failed to fetch farmer scheme details: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<FarmerSchemeDetailsHPMISDto>(sql, new { ApplicationId = applicationId });
+            return Result<List<FarmerSchemeDetailsHPMISDto>>.Success(result.ToList());
+
         }
     }
 }

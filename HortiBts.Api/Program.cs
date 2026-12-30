@@ -57,6 +57,7 @@ DefaultTypeMap.MatchNamesWithUnderscores = true;
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddHttpContextAccessor();
@@ -64,96 +65,95 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddMemoryCache();
 
 // ── Database Factory
-builder.Services.AddScoped<IDbConnectionFactory, MySqlConnectionFactory>();
+builder.Services.AddScoped<MySqlConnectionFactory, MySqlConnectionFactory>();
 
 // ── Services
-builder.Services.AddHttpClient<ISoilDetailsService, SoilDetailsService>();
-builder.Services.AddHttpClient<IUfpService, UfpService>();
+builder.Services.AddHttpClient<SoilDetailsService>();
+builder.Services.AddHttpClient<UfpService>();
 
 // Authentication and Authorization Related
-builder.Services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
-builder.Services.AddScoped<ILoginRepository, LoginRepository>();
-builder.Services.AddScoped<IPasswordPolicyRepository, PasswordPolicyRepository>();
-builder.Services.AddScoped<ILoginHistoryRepository, LoginHistoryRepository>();
-builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
-builder.Services.AddScoped<IJwtTokenRepository, JwtTokenRepository>();
-builder.Services.AddScoped<IPasswordRepository, PasswordRepository>();
+builder.Services.AddScoped<AuthenticationRepository>();
+builder.Services.AddScoped<LoginRepository>();
+builder.Services.AddScoped<PasswordPolicyRepository>();
+builder.Services.AddScoped<LoginHistoryRepository>();
+builder.Services.AddScoped<RefreshTokenRepository>();
+builder.Services.AddScoped<JwtTokenRepository>();
+builder.Services.AddScoped<PasswordRepository>();
 
 // Common Related
-builder.Services.AddScoped<IDistrictsRepository, DistrictsRepository>();
-builder.Services.AddScoped<ISubDistrictsRepository, SubDistrictsRepository>();
-builder.Services.AddScoped<IVillagesRepository, VillagesRepository>();
-builder.Services.AddScoped<IFinancialYearsRepository, FinancialYearsRepository>();
-builder.Services.AddScoped<IOfficersRepository, OfficersRepository>();
-builder.Services.AddScoped<IUsersRepository, UsersRepository>();
-builder.Services.AddScoped<ICategoriesRepository, CategoriesRepository>();
-builder.Services.AddScoped<IBankRepository, BankRepository>();
-builder.Services.AddScoped<IEndDateRepository, EndDateRepository>();
-builder.Services.AddScoped<IMachineryRepository, MachineryRepository>();
-builder.Services.AddScoped<ICropRepository, CropRepository>();
-builder.Services.AddSingleton<ICaptchaService, CaptchaService>();
+builder.Services.AddScoped<DistrictsRepository>();
+builder.Services.AddScoped<SubDistrictsRepository>();
+builder.Services.AddScoped<VillagesRepository>();
+builder.Services.AddScoped<FinancialYearsRepository>();
+builder.Services.AddScoped<OfficersRepository>();
+builder.Services.AddScoped<UsersRepository>();
+builder.Services.AddScoped<CategoriesRepository>();
+builder.Services.AddScoped<BankRepository>();
+builder.Services.AddScoped<EndDateRepository>();
+builder.Services.AddScoped<MachineryRepository>();
+builder.Services.AddScoped<CropRepository>();
+builder.Services.AddSingleton<CaptchaService>();
 
 // Dashboard Related
-builder.Services.AddScoped<IAdminDashboardRepository, AdminDashboardRepository>();
-builder.Services.AddScoped<IDistrictDashboardRepository, DistrictDashboardRepository>();
-builder.Services.AddScoped<IRHEODashboardRepository, RHEODashboardRepository>();
+builder.Services.AddScoped<AdminDashboardRepository>();
+builder.Services.AddScoped<DistrictDashboardRepository>();
+builder.Services.AddScoped<RHEODashboardRepository>();
 
 // Master Entry Related
-builder.Services.AddScoped<ISchemeRepository, SchemeRepository>();
-builder.Services.AddScoped<ISchemeDocRepository, SchemeDocRepository>();
-builder.Services.AddScoped<IFarmersDetailsByUFIDRepository, FarmersDetailsByUFIDRepository>();
-builder.Services.AddScoped<IFarmersVerificationRepository, FarmersVerificationRepository>();
-builder.Services.AddScoped<IBenefitsRepository, BenefitsRepository>();
-builder.Services.AddScoped<INoticeRepository, NoticeRepository>();
-builder.Services.AddScoped<INoticeDocRepository, NoticeDocRepository>();
-builder.Services.AddScoped<IComponentRepository, ComponentRepository>();
-builder.Services.AddScoped<IUnitRepository, UnitRepository>();
-builder.Services.AddScoped<ITargetRepository, TargetRepository>();
-builder.Services.AddScoped<IMIDHSchemeRepository, MIDHSchemeRepository>();
-builder.Services.AddScoped<IMIDHSchemeDocRepository, MIDHSchemeDocRepository>();
-builder.Services.AddScoped<IMIDHComponentTypeRepository, MIDHComponentTypeRepository>();
-builder.Services.AddScoped<IMIDHComponentRepository, MIDHComponentRepository>();
-builder.Services.AddScoped<IMIDHSubComponentRepository, MIDHSubComponentRepository>();
+builder.Services.AddScoped<SchemeRepository>();
+builder.Services.AddScoped<SchemeDocRepository>();
+builder.Services.AddScoped<FarmersDetailsByUFIDRepository>();
+builder.Services.AddScoped<FarmersVerificationRepository>();
+builder.Services.AddScoped<BenefitsRepository>();
+builder.Services.AddScoped<NoticeRepository>();
+builder.Services.AddScoped<NoticeDocRepository>();
+builder.Services.AddScoped<ComponentRepository>();
+builder.Services.AddScoped<UnitRepository>();
+builder.Services.AddScoped<TargetRepository>();
+builder.Services.AddScoped<MIDHSchemeRepository>();
+builder.Services.AddScoped<MIDHSchemeDocRepository>();
+builder.Services.AddScoped<MIDHComponentTypeRepository>();
+builder.Services.AddScoped<MIDHComponentRepository>();
+builder.Services.AddScoped<MIDHSubComponentRepository>();
 
 // Reports Related
-builder.Services.AddScoped<IYearlyFarmerRegistrationRepository, YearlyFarmerRegistrationRepository>();
-builder.Services.AddScoped<IBacklogFarmerRegistrationRepository, BacklogYearlyFarmerRegistrationRepository>();
-builder.Services.AddScoped<IComparativeFarmerRegistrationRepository, ComparativeFarmerRegistrationRepository>();
-builder.Services.AddScoped<IFarmerBeneficiaryStatusRepository, FarmerBeneficiaryStatusRepository>();
-builder.Services.AddScoped<IFarmerApplicationsRepository, FarmerApplicationsRepository>();
-builder.Services.AddScoped<INewFarmerApplicationsRepository, NewFarmerApplicationsRepository>();
+builder.Services.AddScoped<YearlyFarmerRegistrationRepository>();
+builder.Services.AddScoped<BacklogYearlyFarmerRegistrationRepository>();
+builder.Services.AddScoped<ComparativeFarmerRegistrationRepository>();
+builder.Services.AddScoped<FarmerBeneficiaryStatusRepository>();
+builder.Services.AddScoped<FarmerApplicationsRepository>();
+builder.Services.AddScoped<NewFarmerApplicationsRepository>();
 // HPMIS report
-builder.Services.AddScoped<IFarmersListHPMISRepository, FarmersListHPMISRepository>();
-builder.Services.AddScoped<IFarmersDetailsHPMISRepository, FarmersDetailsHPMISRepository>();
+builder.Services.AddScoped<FarmersListHPMISRepository>();
+builder.Services.AddScoped<FarmersDetailsHPMISRepository>();
 // Scheme & Component
-builder.Services.AddScoped<IBacklogYearlySchemeWiseRegistrationRepository, BacklogYearlySchemeWiseRegistrationRepository>();
-builder.Services.AddScoped<IBacklogYearlyComponentWiseRegistrationRepository, BacklogYearlyComponentWiseRegistrationRepository>();
+builder.Services.AddScoped<BacklogYearlySchemeWiseRegistrationRepository>();
+builder.Services.AddScoped<BacklogYearlyComponentWiseRegistrationRepository>();
 
 // Application Verification Related
-builder.Services.AddScoped<ISchemeTypeWiseNewFarmerVerificationRepository, SchemeTypeWiseNewFarmerVerificationRepository>();
-builder.Services.AddScoped<ISchemeWiseNewBeneficiaryApplicationRepository, SchemeWiseNewBeneficiaryApplicationRepository>();
+builder.Services.AddScoped<SchemeTypeWiseNewFarmerVerificationRepository>();
+builder.Services.AddScoped<SchemeWiseNewBeneficiaryApplicationRepository>();
 
-builder.Services.AddScoped<ISchemeTypeWiseOldFarmerVerificationRepository, SchemeTypeWiseOldFarmerVerificationRepository>();
-builder.Services.AddScoped<ISchemeWiseOldBeneficiaryApplicationRepository, SchemeWiseOldBeneficiaryApplicationRepository>();
+builder.Services.AddScoped<SchemeTypeWiseOldFarmerVerificationRepository>();
+builder.Services.AddScoped<SchemeWiseOldBeneficiaryApplicationRepository>();
 
-builder.Services.AddScoped<IFarmersDetailsByApplicationIdRepository, FarmersDetailsByApplicationIdRepository>();
-builder.Services.AddScoped<IFarmersDetailsRepository, FarmersDetailsRepository>();
-builder.Services.AddScoped<IFarmerDetailsByAadhaarRepository, FarmerDetailsByAadhaarRepository>();
-builder.Services.AddScoped<IFarmerDetailsFromAgriSocietyByUFIDRepository, FarmerDetailsFromAgriSocietyByUFIDRepository>();
-builder.Services.AddScoped<IFarmerDetailsByHFIDRepository, FarmerDetailsByHFIDRepository>();
+builder.Services.AddScoped<FarmersDetailsByApplicationIdRepository>();
+builder.Services.AddScoped<FarmersDetailsRepository>();
+builder.Services.AddScoped<FarmerDetailsByAadhaarRepository>();
+builder.Services.AddScoped<FarmerDetailsFromAgriSocietyByUFIDRepository>();
+builder.Services.AddScoped<FarmerDetailsByHFIDRepository>();
 
-builder.Services.AddScoped<IApproveRejectFarmerApplicationByDDHRepository, ApproveRejectFarmerApplicationByDDHRepository>();
-builder.Services.AddScoped<IApproveRejectFarmerApplicationByRHEORepository, ApproveRejectFarmerApplicationByRHEORepository>();
-
-builder.Services.AddScoped<IApprovedApplicationsWithNoAddedBenefitsRepository, ApprovedApplicationsWithNoAddedBenefitsRepository>();
+builder.Services.AddScoped<ApproveRejectFarmerApplicationByDDHRepository>();
+builder.Services.AddScoped<ApproveRejectFarmerApplicationByRHEORepository>();
+builder.Services.AddScoped<ApprovedApplicationsWithNoAddedBenefitsRepository>();
 
 // Registration Related
-builder.Services.AddScoped<IFarmerLandDetailsByHFIDRepository, FarmerLandDetailsByHFIDRepository>();
-builder.Services.AddScoped<IKhasraUsageRepository, KhasraUsageRepository>();
-builder.Services.AddScoped<IBacklogRegistrationRepository, BacklogRegistrationRepository>();
-builder.Services.AddScoped<IInvalidWordsRepository, InvalidWordsRepository>();
-builder.Services.AddScoped<INewRegistrationRepository, NewRegistrationRepository>();
-builder.Services.AddScoped<ILandVerificationService, LandVerificationService>();
+builder.Services.AddScoped<FarmerLandDetailsByHFIDRepository>();
+builder.Services.AddScoped<KhasraUsageRepository>();
+builder.Services.AddScoped<BacklogRegistrationRepository>();
+builder.Services.AddScoped<InvalidWordsRepository>();
+builder.Services.AddScoped<NewRegistrationRepository>();
+builder.Services.AddScoped<LandVerificationService>();
 
 // CORS: required because the Blazor client is a STANDALONE app (separate origin),
 // not hosted by this server project. Update the origin list for your actual client URLs.
@@ -202,6 +202,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -214,11 +215,12 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
 }
+
+app.UseStaticFiles();
 app.UseCors(BtsClientCorsPolicy);
 app.UseCors(PublicClientCorsPolicy);
 
 app.UseAuthentication(); // will start doing something once JWT is added
 app.UseAuthorization();
 app.MapControllers();
-app.UseStaticFiles();
 app.Run();

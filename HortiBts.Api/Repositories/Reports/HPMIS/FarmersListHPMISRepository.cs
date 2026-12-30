@@ -5,10 +5,7 @@ using HortiBts.Shared.Dtos.Reports.HPMIS;
 
 namespace HortiBts.Api.Repositories.Reports.HPMIS;
 
-public interface IFarmersListHPMISRepository
-{
-    Task<Result<List<FarmersListHPMISDto>>> GetFarmerListByIdAsync(FarmerListQueryParams query);
-}
+
 
 public class FarmerListQueryParams
 {
@@ -17,7 +14,7 @@ public class FarmerListQueryParams
     public int? Id { get; set; }
 }
 
-public class FarmersListHPMISRepository(IDbConnectionFactory connectionFactory) : IFarmersListHPMISRepository
+public class FarmersListHPMISRepository(MySqlConnectionFactory connectionFactory)
 {
     public async Task<Result<List<FarmersListHPMISDto>>> GetFarmerListByIdAsync(FarmerListQueryParams query)
     {

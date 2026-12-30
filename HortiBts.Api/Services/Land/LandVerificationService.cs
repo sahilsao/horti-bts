@@ -26,12 +26,7 @@ public class VerifiedLandRow
 
 public record VerifiedLand(List<VerifiedLandRow> Rows, List<SoilDetailsDto> Raw);
 
-public interface ILandVerificationService
-{
-    Task<Result<VerifiedLand>> GetVerifiedLandAsync(IEnumerable<LandKey> keys, CancellationToken ct);
-}
-
-public sealed class LandVerificationService(ISoilDetailsService soil) : ILandVerificationService
+public sealed class LandVerificationService(SoilDetailsService soil)
 {
     public async Task<Result<VerifiedLand>> GetVerifiedLandAsync(IEnumerable<LandKey> keys, CancellationToken ct)
     {

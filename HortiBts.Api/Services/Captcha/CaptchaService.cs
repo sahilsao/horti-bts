@@ -2,13 +2,9 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Caching.Memory;
 
-public interface ICaptchaService
-{
-    (string Id, string ImageDataUri) Create();
-    bool Verify(string? id, string? text);
-}
 
-public sealed class CaptchaService(IMemoryCache cache) : ICaptchaService
+
+public sealed class CaptchaService(IMemoryCache cache)
 {
     private const string Chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
     private const int Length = 6;

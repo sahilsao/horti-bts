@@ -4,12 +4,9 @@ using HortiBts.Shared.Dtos.MIDHSchemes;
 
 namespace HortiBts.Api.Repositories.MIDHSchemes;
 
-public interface IMIDHSchemeDocRepository
-{
-    Task<IEnumerable<MIDHSchemeDocDto>> GetByMidhSchemeIdAsync(int schemeId);
-}
 
-public class MIDHSchemeDocRepository(IDbConnectionFactory connectionFactory) : IMIDHSchemeDocRepository
+
+public class MIDHSchemeDocRepository(MySqlConnectionFactory connectionFactory)
 {
 
     // NOTE: the Node source has a commented-out mas_scheme_file_path_new table for

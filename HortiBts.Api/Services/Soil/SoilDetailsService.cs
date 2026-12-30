@@ -18,26 +18,12 @@ public sealed class SoilServiceOptions
     public string Key { get; set; } = "food@^652!192";
 }
 
-public interface ISoilDetailsService
-{
-    // Existing functionality
-    Task<Result<List<SoilDetailsDto>>> GetSoilDetailsAsync(
-        string villageCode, string khasraNo, CancellationToken ct);
-
-    // New crop-detail functionality
-    Task<Result<List<SoilDetailsDto>>> GetCropDetailsAsync(
-        string villageCode, string khasraNo, CancellationToken ct);
-
-    // New bulk crop-detail functionality
-    Task<Result<List<SoilDetailsDto>>> GetMultipleCropDetailsAsync(
-        List<GirdawariSearchParam> parameters, CancellationToken ct);
-}
 
 public sealed class SoilDetailsService(
     HttpClient http,
     IOptions<SoilServiceOptions> options,
-    IInvalidWordsRepository invalidWordsRepository,
-    ILogger<SoilDetailsService> logger) : ISoilDetailsService
+    InvalidWordsRepository invalidWordsRepository,
+    ILogger<SoilDetailsService> logger)
 {
     private const string SoilOperation = "GetSoilDetailsWSJSon";
     private const string CropOperation = "GetCropDetailWSJSon";
@@ -120,115 +106,98 @@ public sealed class SoilDetailsService(
         string khasraNo,
         CancellationToken ct)
     {
-        try
-        {
-            var o = options.Value;
 
-            var envelope = new XDocument(
-                new XDeclaration("1.0", "utf-8", null),
-                new XElement(Soap + "Envelope",
-                    new XAttribute(
-                        XNamespace.Xmlns + "soap",
-                        Soap.NamespaceName),
-                    new XElement(Soap + "Body",
-                        new XElement(Tns + operation,
-                            new XElement(Tns + "VillageCensuscode", villageCode),
-                            new XElement(Tns + "KhasraNo", khasraNo),
-                            new XElement(Tns + "deptid", o.DeptId),
-                            new XElement(Tns + "key", o.Key)))));
+        var o = options.Value;
 
-            using var content = new StringContent(
-                envelope.ToString(SaveOptions.DisableFormatting),
-                Encoding.UTF8,
-                "text/xml");
+        var envelope = new XDocument(
+            new XDeclaration("1.0", "utf-8", null),
+            new XElement(Soap + "Envelope",
+                new XAttribute(
+                    XNamespace.Xmlns + "soap",
+                    Soap.NamespaceName),
+                new XElement(Soap + "Body",
+                    new XElement(Tns + operation,
+                        new XElement(Tns + "VillageCensuscode", villageCode),
+                        new XElement(Tns + "KhasraNo", khasraNo),
+                        new XElement(Tns + "deptid", o.DeptId),
+                        new XElement(Tns + "key", o.Key)))));
 
-            content.Headers.Add(
-                "SOAPAction",
-                $"\"{Tns.NamespaceName}{operation}\"");
+        using var content = new StringContent(
+            envelope.ToString(SaveOptions.DisableFormatting),
+            Encoding.UTF8,
+            "text/xml");
 
-            using var response = await http.PostAsync(
-                o.Endpoint,
-                content,
-                ct);
+        content.Headers.Add(
+            "SOAPAction",
+            $"\"{Tns.NamespaceName}{operation}\"");
 
-            var body = await response.Content.ReadAsStringAsync(ct);
+        using var response = await http.PostAsync(
+            o.Endpoint,
+            content,
+            ct);
 
-            if (!response.IsSuccessStatusCode)
-            {
-                logger.LogError(
-                    "{Operation} returned {Status}: {Body}",
-                    operation,
-                    (int)response.StatusCode,
-                    body);
+        var body = await response.Content.ReadAsStringAsync(ct);
 
-                return Result<List<SoilDetailsDto>>.Failure(
-                    $"Land record service returned {(int)response.StatusCode}.");
-            }
-
-            var json = XDocument.Parse(body)
-                .Descendants()
-                .FirstOrDefault(e =>
-                    e.Name.LocalName == $"{operation}Result")?.Value;
-
-            if (string.IsNullOrWhiteSpace(json))
-            {
-                return Result<List<SoilDetailsDto>>.Failure(
-                    $"{operation} returned an empty result.");
-            }
-
-            var records = JsonSerializer.Deserialize<List<SoilDetailsDto>>(json, JsonOptions) ?? [];
-
-            if (records.Count > 0 && records[0].Status == "0")
-                records = [];
-
-            // Validate owner names only for the soil-details operation.
-            if (operation == SoilOperation && records.Count > 0)
-            {
-                var wordsResult = await invalidWordsRepository.GetInvalidWordsAsync();
-
-                if (!wordsResult.IsSuccess || wordsResult.Data is null)
-                {
-                    logger.LogError(
-                        "Unable to retrieve invalid words for owner-name validation: {Error}",
-                        wordsResult.Error);
-
-                    return Result<List<SoilDetailsDto>>.Failure(
-                        "Unable to validate owner names.");
-                }
-
-                foreach (var record in records)
-                {
-                    var validation = await ValidateOwnerAsync(
-                        record, wordsResult.Data);
-
-                    if (!validation.IsSuccess)
-                    {
-                        return Result<List<SoilDetailsDto>>.Failure(
-                            validation.Error ?? "Owner-name validation failed.");
-                    }
-
-                    record.isValid = validation.Data;
-                }
-            }
-
-            return Result<List<SoilDetailsDto>>.Success(records);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
+        if (!response.IsSuccessStatusCode)
         {
             logger.LogError(
-                ex,
-                "{Operation} failed for village {Village}, khasra {Khasra}",
+                "{Operation} returned {Status}: {Body}",
                 operation,
-                villageCode,
-                khasraNo);
+                (int)response.StatusCode,
+                body);
 
             return Result<List<SoilDetailsDto>>.Failure(
-                $"{operation} lookup failed: {ex.Message}");
+                $"Land record service returned {(int)response.StatusCode}.");
         }
+
+        var json = XDocument.Parse(body)
+            .Descendants()
+            .FirstOrDefault(e =>
+                e.Name.LocalName == $"{operation}Result")?.Value;
+
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return Result<List<SoilDetailsDto>>.Failure(
+                $"{operation} returned an empty result.");
+        }
+
+        var records = JsonSerializer.Deserialize<List<SoilDetailsDto>>(json, JsonOptions) ?? [];
+
+        if (records.Count > 0 && records[0].Status == "0")
+            records = [];
+
+        // Validate owner names only for the soil-details operation.
+        if (operation == SoilOperation && records.Count > 0)
+        {
+            var wordsResult = await invalidWordsRepository.GetInvalidWordsAsync();
+
+            if (!wordsResult.IsSuccess || wordsResult.Data is null)
+            {
+                logger.LogError(
+                    "Unable to retrieve invalid words for owner-name validation: {Error}",
+                    wordsResult.Error);
+
+                return Result<List<SoilDetailsDto>>.Failure(
+                    "Unable to validate owner names.");
+            }
+
+            foreach (var record in records)
+            {
+                var validation = await ValidateOwnerAsync(
+                    record, wordsResult.Data);
+
+                if (!validation.IsSuccess)
+                {
+                    return Result<List<SoilDetailsDto>>.Failure(
+                        validation.Error ?? "Owner-name validation failed.");
+                }
+
+                record.isValid = validation.Data;
+            }
+        }
+
+        return Result<List<SoilDetailsDto>>.Success(records);
+
     }
 
     private async Task<Result<bool>> ValidateOwnerAsync(
@@ -251,43 +220,32 @@ public sealed class SoilDetailsService(
 
         var ownerName = record.OwnerName ?? string.Empty;
 
-        try
-        {
-            var validPatterns = invalidWords
-                .Where(x => !string.IsNullOrWhiteSpace(x.ValidWords))
-                .SelectMany(x => x.ValidWords!.Split(','))
-                .Where(x => !string.IsNullOrWhiteSpace(x))
-                .ToList();
 
-            var invalidPatterns = invalidWords
-                .Where(x => !string.IsNullOrWhiteSpace(x.InvalidWords))
-                .SelectMany(x => x.InvalidWords!.Split(','))
-                .Where(x => !string.IsNullOrWhiteSpace(x))
-                .ToList();
+        var validPatterns = invalidWords
+            .Where(x => !string.IsNullOrWhiteSpace(x.ValidWords))
+            .SelectMany(x => x.ValidWords!.Split(','))
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .ToList();
 
-            // Valid words take precedence over invalid words.
-            if (validPatterns.Any(pattern =>
-                    Regex.IsMatch(ownerName, pattern, RegexOptions.None,
-                        TimeSpan.FromSeconds(2))))
-            {
-                return Result<bool>.Success(true);
-            }
+        var invalidPatterns = invalidWords
+            .Where(x => !string.IsNullOrWhiteSpace(x.InvalidWords))
+            .SelectMany(x => x.InvalidWords!.Split(','))
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .ToList();
 
-            var isInvalid = invalidPatterns.Any(pattern =>
+        // Valid words take precedence over invalid words.
+        if (validPatterns.Any(pattern =>
                 Regex.IsMatch(ownerName, pattern, RegexOptions.None,
-                    TimeSpan.FromSeconds(2)));
+                    TimeSpan.FromSeconds(2))))
+        {
+            return Result<bool>.Success(true);
+        }
 
-            return Result<bool>.Success(!isInvalid);
-        }
-        catch (RegexMatchTimeoutException ex)
-        {
-            logger.LogError(ex, "Owner-name validation regex timed out.");
-            return Result<bool>.Failure("Owner-name validation timed out.");
-        }
-        catch (ArgumentException ex)
-        {
-            logger.LogError(ex, "Invalid regex pattern in mas_invalid_words.");
-            return Result<bool>.Failure("Invalid owner-name validation pattern.");
-        }
+        var isInvalid = invalidPatterns.Any(pattern =>
+            Regex.IsMatch(ownerName, pattern, RegexOptions.None,
+                TimeSpan.FromSeconds(2)));
+
+        return Result<bool>.Success(!isInvalid);
+
     }
 }

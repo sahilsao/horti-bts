@@ -5,11 +5,8 @@ using HortiBts.Shared.Dtos.Reports.Scheme;
 
 namespace HortiBts.Api.Repositories.Reports.Scheme
 {
-    public interface IBacklogYearlySchemeWiseRegistrationRepository
-    {
-        Task<Result<List<SchemeWiseRegistrationDto>>> GetYearlyRptOfSchemeWiseFarmerRegistrationAsync(SchemeWiseReportFilterDto filter);
-    }
-    public class BacklogYearlySchemeWiseRegistrationRepository(IDbConnectionFactory connectionFactory) : IBacklogYearlySchemeWiseRegistrationRepository
+
+    public class BacklogYearlySchemeWiseRegistrationRepository(MySqlConnectionFactory connectionFactory)
     {
         public async Task<Result<List<SchemeWiseRegistrationDto>>> GetYearlyRptOfSchemeWiseFarmerRegistrationAsync(SchemeWiseReportFilterDto filter)
         {

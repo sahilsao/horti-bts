@@ -5,27 +5,20 @@ namespace HortiBts.Api.Controllers.FinancialYears
 {
     [Route("api/financial-years")]
     [ApiController]
-    public class FinancialYearsController(IFinancialYearsRepository repository, ILogger<FinancialYearsController> logger) : ControllerBase
+    public class FinancialYearsController(FinancialYearsRepository repository) : ControllerBase
     {
         [HttpGet("all")]
         [EndpointSummary("Get all financial years")]
         [EndpointDescription("Retrieves the all financial years.")]
         public async Task<IActionResult> GetForReport()
         {
-            try
-            {
-                var result = await repository.GetFYearForReportAsync();
+            var result = await repository.GetFYearForReportAsync();
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "An error occurred while retrieving financial years for reports.");
-                return Problem(detail: "An unexpected error occurred.", statusCode: 500);
-            }
+            return Ok(result);
+
         }
     }
 

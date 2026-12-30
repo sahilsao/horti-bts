@@ -5,19 +5,13 @@ using HortiBts.Shared.Dtos.Farmers;
 
 namespace HortiBts.Api.Repositories.Farmers;
 
-public interface IFarmerDetailsByHFIDRepository
-{
-    Task<Result<List<FarmerDetailsByHFIDDto>>> GetFarmersDetailsByHFIDAsync(int hfId);
-}
 
-public class FarmerDetailsByHFIDRepository(IDbConnectionFactory dbFactory, ILogger<FarmerDetailsByHFIDRepository> logger) : IFarmerDetailsByHFIDRepository
+public class FarmerDetailsByHFIDRepository(MySqlConnectionFactory dbFactory)
 {
     public async Task<Result<List<FarmerDetailsByHFIDDto>>> GetFarmersDetailsByHFIDAsync(int hfId)
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-            const string sql = """
+        using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+        const string sql = """
                 SELECT 
                     a.hf_id AS HfId,
                     a.fd_id AS FdId,
@@ -60,16 +54,10 @@ public class FarmerDetailsByHFIDRepository(IDbConnectionFactory dbFactory, ILogg
                 ORDER BY rv.village_name ASC
                 """;
 
-            var result = await connection.QuerySingleOrDefaultAsync<FarmerDetailsByHFIDDto>(
-                sql,
-                new { HfId = hfId });
+        var result = await connection.QuerySingleOrDefaultAsync<FarmerDetailsByHFIDDto>(
+            sql,
+            new { HfId = hfId });
 
-            return Result<List<FarmerDetailsByHFIDDto>>.Success(result is null ? [] : [result]);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to fetch farmer details from agri for HF ID {HfId}", hfId);
-            return Result<List<FarmerDetailsByHFIDDto>>.Failure($"Failed to fetch farmer details from agri society:  {ex.Message}");
-        }
+        return Result<List<FarmerDetailsByHFIDDto>>.Success(result is null ? [] : [result]);
     }
 }

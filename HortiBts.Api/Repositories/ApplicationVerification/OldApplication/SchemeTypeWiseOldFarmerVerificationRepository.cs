@@ -5,20 +5,8 @@ using HortiBts.Shared.Dtos.ApplicationVerification.OldApplication;
 
 namespace HortiBts.Api.Repositories.ApplicationVerification.OldApplication;
 
-public interface ISchemeTypeWiseOldFarmerVerificationRepository
-{
-    Task<Result<List<SchemeTypeWiseOldApplicationsListDto>>> GetSchemeTypeWiseOldFarmerVerificationAsync(
-        int districtCode,
-        int subDistrictCode,
-        int villageCode,
-        int officerCode,
-        int schemeTypeId,
-        int financialYear);
-}
 
-public class SchemeTypeWiseOldFarmerVerificationRepository(
-    IDbConnectionFactory connectionFactory)
-    : ISchemeTypeWiseOldFarmerVerificationRepository
+public class SchemeTypeWiseOldFarmerVerificationRepository(    MySqlConnectionFactory connectionFactory)
 {
     public async Task<Result<List<SchemeTypeWiseOldApplicationsListDto>>> GetSchemeTypeWiseOldFarmerVerificationAsync(
         int districtCode,

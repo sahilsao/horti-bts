@@ -8,7 +8,7 @@ namespace HortiBts.Api.Controllers;
 
 [ApiController]
 [Route("api/notices")]
-public class NoticesController(INoticeRepository repository, IHttpContextAccessor httpContextAccessor, ILogger<NoticesController> logger) : ControllerBase
+public class NoticesController(NoticeRepository repository, IHttpContextAccessor httpContextAccessor) : ControllerBase
 {
 
     // GET api/notices
@@ -17,16 +17,10 @@ public class NoticesController(INoticeRepository repository, IHttpContextAccesso
     [EndpointDescription("Retrieves all notice documents.")]
     public async Task<ActionResult<IEnumerable<NoticesDto>>> GetAll()
     {
-        try
-        {
-            var notices = await repository.GetActiveAsync();
-            return Ok(notices);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to load notices");
-            return Problem("Failed to load notices.", statusCode: 500);
-        }
+
+        var notices = await repository.GetActiveAsync();
+        return Ok(notices);
+
     }
 
     [HttpPost("save-notice-data")]
@@ -42,20 +36,14 @@ public class NoticesController(INoticeRepository repository, IHttpContextAccesso
         var userId = User.Identity?.Name ?? "0";
         var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-        try
-        {
-            var result = await repository.SaveNoticeAsync(dto, file, userId, clientIp);
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        var result = await repository.SaveNoticeAsync(dto, file, userId, clientIp);
 
-            return Ok(result); // new notice_id
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to save notice.");
-            return Problem("Failed to save notice.", statusCode: 500);
-        }
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
+
+        return Ok(result); // new notice_id
+
     }
 
     [HttpPost("update-notice-data")]
@@ -74,20 +62,14 @@ public class NoticesController(INoticeRepository repository, IHttpContextAccesso
         var userId = User.Identity?.Name ?? "0";
         var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-        try
-        {
-            var result = await repository.UpdateNoticeAsync(dto, file, userId, clientIp);
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        var result = await repository.UpdateNoticeAsync(dto, file, userId, clientIp);
 
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to update notice.");
-            return Problem("Failed to update notice.", statusCode: 500);
-        }
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
+
+        return Ok(result);
+
     }
 
     [HttpPatch("{id}/active-flag")]
@@ -97,20 +79,14 @@ public class NoticesController(INoticeRepository repository, IHttpContextAccesso
     {
         var userId = User.Identity?.Name ?? "0";
         var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
-        try
-        {
-            var result = await repository.UpdateActiveFlagAsync(id, dto.Flag, userId, clientIp);
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        var result = await repository.UpdateActiveFlagAsync(id, dto.Flag, userId, clientIp);
 
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to update active flag for notice {noticeId}", id);
-            return Problem("Failed to update active flag.", statusCode: 500);
-        }
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
+
+        return Ok(result);
+
     }
 
     private static string? ValidatePdf(IFormFile? file, bool required)

@@ -7,22 +7,14 @@ using System.Data;
 
 namespace HortiBts.Api.Repositories.Components
 {
-    public interface IComponentRepository
-    {
-        Task<Result<List<ComponentDto>>> GetComponentListAsync();
-        Task<Result<List<ComponentDto>>> GetComponentListBySchemeIdAsync(int schemeId);
-        Task<Result<int>> SaveComponentAsync(AddComponentDto dto, string userId, string clientIp);
-        Task<Result<int>> UpdateComponentAsync(AddComponentDto dto, string userId, string clientIp);
-        Task<Result<bool>> UpdateComponentActiveFlagAsync(int componentId, bool flag, string userId, string clientIp);
-    }
-    public class ComponentRepository(IDbConnectionFactory dbFactory) : IComponentRepository
+
+    public class ComponentRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<Result<List<ComponentDto>>> GetComponentListAsync()
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     mc.c_id AS ComponentId,
                     mc.cname AS ComponentName,
@@ -39,21 +31,16 @@ namespace HortiBts.Api.Repositories.Components
                 INNER JOIN mas_scheme_horti ms ON ms.s_id=mc.s_id
                 WHERE mc.flag='Y'
                 """;
-                var result = await connection.QueryAsync<ComponentDto>(sql);
-                return Result<List<ComponentDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<ComponentDto>>.Failure($"Failed to fetch components: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<ComponentDto>(sql);
+            return Result<List<ComponentDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<ComponentDto>>> GetComponentListBySchemeIdAsync(int schemeId)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     mc.c_id AS ComponentId,
                     mc.cname AS ComponentName,
@@ -70,13 +57,9 @@ namespace HortiBts.Api.Repositories.Components
                 INNER JOIN mas_scheme_horti ms ON ms.s_id=mc.s_id
                 WHERE mc.flag='Y' and mc.s_id = @SchemeId
                 """;
-                var result = await connection.QueryAsync<ComponentDto>(sql, new { SchemeId = schemeId });
-                return Result<List<ComponentDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<ComponentDto>>.Failure($"Failed to fetch components: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<ComponentDto>(sql, new { SchemeId = schemeId });
+            return Result<List<ComponentDto>>.Success(result.ToList());
+
         }
         public async Task<Result<int>> SaveComponentAsync(AddComponentDto dto, string userId, string clientIp)
         {
@@ -115,11 +98,7 @@ namespace HortiBts.Api.Repositories.Components
                 transaction.Rollback();
                 return Result<int>.Failure("A component with this name already exists.");
             }
-            catch (Exception ex)
-            {
-                transaction.Rollback();
-                return Result<int>.Failure($"Unable to save component: {ex.Message}");
-            }
+
         }
 
         public async Task<Result<int>> UpdateComponentAsync(AddComponentDto dto, string userId, string clientIp)
@@ -193,13 +172,6 @@ namespace HortiBts.Api.Repositories.Components
 
                 return Result<int>.Failure("A component with this name already exists.");
             }
-            catch (Exception ex)
-            {
-                transaction.Rollback();
-
-                return Result<int>.Failure(
-                    $"Unable to update component: {ex.Message}");
-            }
         }
 
         public async Task<Result<bool>> UpdateComponentActiveFlagAsync(int componentId, bool flag, string userId, string clientIp)
@@ -211,42 +183,34 @@ namespace HortiBts.Api.Repositories.Components
 
             using var transaction = connection.BeginTransaction();
 
-            try
-            {
-                const string updateActiveFlagSql = @"               
+            const string updateActiveFlagSql = @"               
 
                 UPDATE mas_component_horti
                 SET flag = @Flag, updated_by = @UserId,
                     ip_address = @IpAddress
                 WHERE c_id = @ComponentId ";
-                var rows = await connection.ExecuteAsync(
-                    updateActiveFlagSql,
-                    new
-                    {
-                        ComponentId = componentId,
-                        Flag = flag ? "Y" : "N",
-                        UserId = userId,
-                        IpAddress = clientIp
-                    },
-                    transaction);
-
-                if (rows == 0)
+            var rows = await connection.ExecuteAsync(
+                updateActiveFlagSql,
+                new
                 {
-                    transaction.Rollback();
+                    ComponentId = componentId,
+                    Flag = flag ? "Y" : "N",
+                    UserId = userId,
+                    IpAddress = clientIp
+                },
+                transaction);
 
-                    return Result<bool>.Failure("Component not found or already deactivated.");
-                }
-
-                transaction.Commit();
-
-                return Result<bool>.Success(flag);
-            }
-            catch (Exception ex)
+            if (rows == 0)
             {
                 transaction.Rollback();
 
-                return Result<bool>.Failure($"Unable to deactivate component: {ex.Message}");
+                return Result<bool>.Failure("Component not found or already deactivated.");
             }
+
+            transaction.Commit();
+
+            return Result<bool>.Success(flag);
+
         }
     }
 }

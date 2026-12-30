@@ -5,19 +5,14 @@ using HortiBts.Shared.Dtos.Farmers;
 
 namespace HortiBts.Api.Repositories.Farmers
 {
-    public interface IFarmersVerificationRepository
-    {
-        /// <summary>Returns farmers verification details from ufp db</summary>
-        Task<Result<List<FarmersListByVillageForUFPVerificationDto>>> GetFarmersListByVillageFromUFPAsync(string VillageCode);
-    }
-    public class FarmersVerificationRepository(IDbConnectionFactory dbFactory, ILogger<FarmersVerificationRepository> logger) : IFarmersVerificationRepository
+
+    public class FarmersVerificationRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<Result<List<FarmersListByVillageForUFPVerificationDto>>> GetFarmersListByVillageFromUFPAsync(string VillageCode)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.NewUfpLive);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.NewUfpLive);
+            const string sql = """
                 WITH crop AS(
                 SELECT DISTINCT
                     ld.khasra_no AS khasra_no,
@@ -90,14 +85,9 @@ namespace HortiBts.Api.Repositories.Farmers
                 WHERE f.uf_id=c.uf_id
                 ORDER BY f.farmer_name_eng;
                 """;
-                var result = await connection.QueryAsync<FarmersListByVillageForUFPVerificationDto>(sql, new { villageCode = VillageCode });
-                return Result<List<FarmersListByVillageForUFPVerificationDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to fetch farmers list by VillageCode {VillageCode}", VillageCode);
-                return Result<List<FarmersListByVillageForUFPVerificationDto>>.Failure($"Failed to fetch farmers list by VillageCode {VillageCode}: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<FarmersListByVillageForUFPVerificationDto>(sql, new { villageCode = VillageCode });
+            return Result<List<FarmersListByVillageForUFPVerificationDto>>.Success(result.ToList());
+
         }
     }
 }

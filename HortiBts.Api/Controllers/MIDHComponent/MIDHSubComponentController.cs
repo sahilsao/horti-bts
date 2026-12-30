@@ -8,7 +8,7 @@ namespace HortiBts.Api.Controllers.MIDHComponent;
 
 [ApiController]
 [Route("api/midh-sub-components")]
-public class MIDHSubComponentController(IMIDHSubComponentRepository repository, IHttpContextAccessor httpContextAccessor, ILogger<MIDHSubComponentController> logger) : ControllerBase
+public class MIDHSubComponentController(MIDHSubComponentRepository repository, IHttpContextAccessor httpContextAccessor) : ControllerBase
 {
 
     [HttpGet("midh-sub-components-list")]
@@ -16,20 +16,14 @@ public class MIDHSubComponentController(IMIDHSubComponentRepository repository, 
     [EndpointDescription("Retrieves the list of available MIDH sub components ")]
     public async Task<ActionResult<IEnumerable<MIDHSubComponentDto>>> GetMIDHSubComponentsList()
     {
-        try
-        {
-            var result = await repository.GetMIDHSubComponentListAsync();
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        var result = await repository.GetMIDHSubComponentListAsync();
 
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to load midh sub component.");
-            return Problem("Failed to load midh sub component.", statusCode: 500);
-        }
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
+
+        return Ok(result);
+
     }
 
 
@@ -41,20 +35,14 @@ public class MIDHSubComponentController(IMIDHSubComponentRepository repository, 
         var userId = User.Identity?.Name ?? "0";
         var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-        try
-        {
-            var result = await repository.SaveMIDHSubComponentAsync(dto, userId, clientIp);
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        var result = await repository.SaveMIDHSubComponentAsync(dto, userId, clientIp);
 
-            return Ok(result); // new scheme_id
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to save midh sub component.");
-            return Problem("Failed to save midh sub component.", statusCode: 500);
-        }
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
+
+        return Ok(result); // new scheme_id
+
     }
 
     [HttpPost("update-midh-sub-component-data")]
@@ -65,20 +53,14 @@ public class MIDHSubComponentController(IMIDHSubComponentRepository repository, 
         var userId = User.Identity?.Name ?? "0";
         var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-        try
-        {
-            var result = await repository.UpdateMIDHSubComponentAsync(dto, userId, clientIp);
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        var result = await repository.UpdateMIDHSubComponentAsync(dto, userId, clientIp);
 
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to update midh sub component.");
-            return Problem("Failed to update midh sub component.", statusCode: 500);
-        }
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
+
+        return Ok(result);
+
     }
 
     [HttpPatch("{subComponentId}/active-flag")]
@@ -88,19 +70,12 @@ public class MIDHSubComponentController(IMIDHSubComponentRepository repository, 
     {
         var userId = User.Identity?.Name ?? "0";
         var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
-        try
-        {
-            var result = await repository.UpdateMIDHSubComponentActiveFlagAsync(subComponentId, dto.Flag, userId, clientIp);
+        var result = await repository.UpdateMIDHSubComponentActiveFlagAsync(subComponentId, dto.Flag, userId, clientIp);
 
-            if (!result.IsSuccess)
-                return Problem(detail: result.Error, statusCode: 500);
+        if (!result.IsSuccess)
+            return Problem(detail: result.Error, statusCode: 500);
 
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to update active flag for midh sub component {subComponentId}", subComponentId);
-            return Problem("Failed to update active flag.", statusCode: 500);
-        }
+        return Ok(result);
+
     }
 }

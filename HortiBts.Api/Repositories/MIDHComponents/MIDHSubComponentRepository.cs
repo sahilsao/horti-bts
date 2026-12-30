@@ -7,22 +7,14 @@ using System.Data;
 
 namespace HortiBts.Api.Repositories.MIDHComponents
 {
-    public interface IMIDHSubComponentRepository
-    {
-        Task<Result<List<MIDHSubComponentDto>>> GetMIDHSubComponentListAsync();
-        Task<Result<int>> SaveMIDHSubComponentAsync(AddMIDHSubComponentDto dto, string userId, string clientIp);
-        Task<Result<int>> UpdateMIDHSubComponentAsync(AddMIDHSubComponentDto dto, string userId, string clientIp);
-        Task<Result<bool>> UpdateMIDHSubComponentActiveFlagAsync(int subComponentId, bool flag, string userId, string clientIp);
 
-    }
-    public class MIDHSubComponentRepository(IDbConnectionFactory dbFactory) : IMIDHSubComponentRepository
+    public class MIDHSubComponentRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<Result<List<MIDHSubComponentDto>>> GetMIDHSubComponentListAsync()
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     c.sub_component_id AS SubComponentId,
                     c.component_id AS ComponentId,
@@ -49,13 +41,9 @@ namespace HortiBts.Api.Repositories.MIDHComponents
                 INNER
                 JOIN mas_scheme_new s ON s.scheme_id = ct.scheme_id
                 """;
-                var result = await connection.QueryAsync<MIDHSubComponentDto>(sql);
-                return Result<List<MIDHSubComponentDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<MIDHSubComponentDto>>.Failure($"Failed to fetch MIDH Sub Component : {ex.Message}");
-            }
+            var result = await connection.QueryAsync<MIDHSubComponentDto>(sql);
+            return Result<List<MIDHSubComponentDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<int>> SaveMIDHSubComponentAsync(AddMIDHSubComponentDto dto, string userId, string clientIp)
@@ -112,11 +100,7 @@ namespace HortiBts.Api.Repositories.MIDHComponents
                 transaction.Rollback();
                 return Result<int>.Failure("A MIDH Sub Component with this name already exists.");
             }
-            catch (Exception ex)
-            {
-                transaction.Rollback();
-                return Result<int>.Failure($"Unable to save MIDH Sub Component : {ex.Message}");
-            }
+
         }
 
         public async Task<Result<int>> UpdateMIDHSubComponentAsync(AddMIDHSubComponentDto dto, string userId, string clientIp)
@@ -190,13 +174,6 @@ namespace HortiBts.Api.Repositories.MIDHComponents
 
                 return Result<int>.Failure("A MIDH Sub Component with this name already exists.");
             }
-            catch (Exception ex)
-            {
-                transaction.Rollback();
-
-                return Result<int>.Failure(
-                    $"Unable to update MIDH Sub Component : {ex.Message}");
-            }
         }
 
         public async Task<Result<bool>> UpdateMIDHSubComponentActiveFlagAsync(int subComponentId, bool flag, string userId, string clientIp)
@@ -208,9 +185,8 @@ namespace HortiBts.Api.Repositories.MIDHComponents
 
             using var transaction = connection.BeginTransaction();
 
-            try
-            {
-                const string UpdateFlagSql = @"
+
+            const string UpdateFlagSql = @"
                 UPDATE mas_sub_component_new
                 SET
                     flag =  @Flag,
@@ -218,34 +194,27 @@ namespace HortiBts.Api.Repositories.MIDHComponents
                     ip_address = @IpAddress
                 WHERE sub_component_id = @SubComponentId";
 
-                var rows = await connection.ExecuteAsync(
-                    UpdateFlagSql,
-                    new
-                    {
-                        SubComponentId = subComponentId,
-                        Flag = flag ? 1 : 0,
-                        UserId = userId,
-                        IpAddress = clientIp
-                    },
-                    transaction);
-
-                if (rows == 0)
+            var rows = await connection.ExecuteAsync(
+                UpdateFlagSql,
+                new
                 {
-                    transaction.Rollback();
+                    SubComponentId = subComponentId,
+                    Flag = flag ? 1 : 0,
+                    UserId = userId,
+                    IpAddress = clientIp
+                },
+                transaction);
 
-                    return Result<bool>.Failure("MIDH Sub Component not found or already deactivated.");
-                }
-
-                transaction.Commit();
-
-                return Result<bool>.Success(flag);
-            }
-            catch (Exception ex)
+            if (rows == 0)
             {
                 transaction.Rollback();
 
-                return Result<bool>.Failure($"Unable to deactivate MIDH Sub Component : {ex.Message}");
+                return Result<bool>.Failure("MIDH Sub Component not found or already deactivated.");
             }
+
+            transaction.Commit();
+
+            return Result<bool>.Success(flag);
         }
     }
 }

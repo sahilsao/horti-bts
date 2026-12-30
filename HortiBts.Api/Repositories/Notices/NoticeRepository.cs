@@ -7,15 +7,9 @@ using System.Data;
 
 namespace HortiBts.Api.Repositories.Notices;
 
-public interface INoticeRepository
-{
-    Task<Result<List<NoticesDto>>> GetActiveAsync();
-    Task<Result<int>> SaveNoticeAsync(AddNoticesDto dto, IFormFile? file, string userId, string clientIp);
-    Task<Result<int>> UpdateNoticeAsync(AddNoticesDto dto, IFormFile? file, string userId, string clientIp);
-    Task<Result<bool>> UpdateActiveFlagAsync(int noticeId, bool flag, string userId, string clientIp);
-}
 
-public class NoticeRepository(IDbConnectionFactory connectionFactory, IWebHostEnvironment env) : INoticeRepository
+
+public class NoticeRepository(MySqlConnectionFactory connectionFactory, IWebHostEnvironment env)
 {
     public async Task<Result<List<NoticesDto>>> GetActiveAsync()
     {
@@ -97,11 +91,6 @@ public class NoticeRepository(IDbConnectionFactory connectionFactory, IWebHostEn
             transaction.Rollback();
             return Result<int>.Failure("A notice with this name already exists.");
         }
-        catch (Exception ex)
-        {
-            transaction.Rollback();
-            return Result<int>.Failure($"Unable to save notice: {ex.Message}");
-        }
     }
 
     public async Task<Result<int>> UpdateNoticeAsync(AddNoticesDto dto, IFormFile? file, string userId, string clientIp)
@@ -113,9 +102,8 @@ public class NoticeRepository(IDbConnectionFactory connectionFactory, IWebHostEn
 
         using var transaction = connection.BeginTransaction();
 
-        try
-        {
-            const string updateSql = @"
+
+        const string updateSql = @"
                 UPDATE noticeboard
                 SET 
                     subject = @Subject,
@@ -128,30 +116,30 @@ public class NoticeRepository(IDbConnectionFactory connectionFactory, IWebHostEn
                     updated_ip_address = @IpAddress
                 WHERE notice_id = @NoticeId;";
 
-            var rows = await connection.ExecuteAsync(updateSql, new
-            {
-                dto.NoticeId,
-                dto.NoticeType,
-                dto.Subject,
-                dto.Description,
-                dto.StartDate,
-                dto.EndDate,
-                dto.Priority,
-                UserId = userId,
-                IpAddress = clientIp
-            }, transaction);
+        var rows = await connection.ExecuteAsync(updateSql, new
+        {
+            dto.NoticeId,
+            dto.NoticeType,
+            dto.Subject,
+            dto.Description,
+            dto.StartDate,
+            dto.EndDate,
+            dto.Priority,
+            UserId = userId,
+            IpAddress = clientIp
+        }, transaction);
 
-            if (rows == 0)
-            {
-                transaction.Rollback();
-                return Result<int>.Failure("Notice not found for update.");
-            }
+        if (rows == 0)
+        {
+            transaction.Rollback();
+            return Result<int>.Failure("Notice not found for update.");
+        }
 
-            if (file is not null)
-            {
-                var savedPath = await SaveFileToDiskAsync(file, dto.NoticeId!);
+        if (file is not null)
+        {
+            var savedPath = await SaveFileToDiskAsync(file, dto.NoticeId!);
 
-                const string upsertFileSql = @"
+            const string upsertFileSql = @"
                 INSERT INTO noticeboard_file_path (notice_id, path, file_name, created_by, ip_address, flag)
                 VALUES (@NoticeId, @Path, @FileName, @UserId, @IpAddress, 1)
                 ON DUPLICATE KEY UPDATE
@@ -161,24 +149,19 @@ public class NoticeRepository(IDbConnectionFactory connectionFactory, IWebHostEn
                     updated_by = @UserId,
                     updated_ip_address = @IpAddress;";
 
-                await connection.ExecuteAsync(upsertFileSql, new
-                {
-                    NoticeId = dto.NoticeId!,
-                    Path = savedPath.Path,
-                    FileName = savedPath.FileName,
-                    UserId = userId,
-                    IpAddress = clientIp
-                }, transaction);
-            }
+            await connection.ExecuteAsync(upsertFileSql, new
+            {
+                NoticeId = dto.NoticeId!,
+                Path = savedPath.Path,
+                FileName = savedPath.FileName,
+                UserId = userId,
+                IpAddress = clientIp
+            }, transaction);
+        }
 
-            transaction.Commit();
-            return Result<int>.Success(dto.NoticeId!);
-        }
-        catch (Exception ex)
-        {
-            transaction.Rollback();
-            return Result<int>.Failure($"Unable to update notice: {ex.Message}");
-        }
+        transaction.Commit();
+        return Result<int>.Success(dto.NoticeId!);
+
     }
 
     public async Task<Result<bool>> UpdateActiveFlagAsync(int noticeId, bool status, string userId, string clientIp)
@@ -190,22 +173,17 @@ public class NoticeRepository(IDbConnectionFactory connectionFactory, IWebHostEn
             SET Status = @Flag, updated_by = @UserId
             WHERE notice_id = @NoticeId;";
 
-        try
-        {
-            var rows = await connection.ExecuteAsync(sql, new
-            {
-                NoticeId = noticeId,
-                Flag = status,
-                UserId = userId,
-                IpAddress = clientIp
-            });
 
-            return rows > 0 ? Result<bool>.Success(true) : Result<bool>.Failure("Notice not found.");
-        }
-        catch (Exception ex)
+        var rows = await connection.ExecuteAsync(sql, new
         {
-            return Result<bool>.Failure($"Unable to update status: {ex.Message}");
-        }
+            NoticeId = noticeId,
+            Flag = status,
+            UserId = userId,
+            IpAddress = clientIp
+        });
+
+        return rows > 0 ? Result<bool>.Success(true) : Result<bool>.Failure("Notice not found.");
+
     }
 
     private const string TargetFolderName = "notifications_files";

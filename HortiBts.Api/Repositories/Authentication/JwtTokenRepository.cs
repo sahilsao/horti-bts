@@ -7,13 +7,7 @@ using System.Text;
 
 namespace HortiBts.Api.Repositories.Authentication
 {
-    internal interface IJwtTokenRepository
-    {
-        (string Token, DateTime ExpiresAtUtc, long LoginHistoryId) GenerateToken(LoginRecord user, string? ipAddress);
-        (string token, DateTime expires) GenerateRefreshToken();
-    }
-
-    internal class JwtTokenRepository(IConfiguration config) : IJwtTokenRepository
+      public class JwtTokenRepository(IConfiguration config) 
     {
         public (string Token, DateTime ExpiresAtUtc, long LoginHistoryId) GenerateToken(LoginRecord user, string? ipAddress)
         {

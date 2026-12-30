@@ -5,12 +5,7 @@ using HortiBts.Shared.Dtos.ApplicationVerification.OldApplication;
 
 namespace HortiBts.Api.Repositories.ApplicationVerification.OldApplication;
 
-public interface ISchemeWiseOldBeneficiaryApplicationRepository
-{
-    Task<Result<List<SchemeWiseOldBeneficiaryApplicationListDto>>> GetSchemeWiseOldBeneficiaryApplicationsAsync(int schemeId, int districtCode, int financialYear);
-}
-
-public class SchemeWiseOldBeneficiaryApplicationRepository(IDbConnectionFactory connectionFactory) : ISchemeWiseOldBeneficiaryApplicationRepository
+public class SchemeWiseOldBeneficiaryApplicationRepository(MySqlConnectionFactory connectionFactory)
 {
 
     public async Task<Result<List<SchemeWiseOldBeneficiaryApplicationListDto>>> GetSchemeWiseOldBeneficiaryApplicationsAsync(int schemeId, int districtCode, int financialYear)

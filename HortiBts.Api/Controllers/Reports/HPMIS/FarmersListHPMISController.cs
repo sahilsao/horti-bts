@@ -7,9 +7,7 @@ namespace HortiBts.Api.Controllers.Reports.HPMIS
     [Route("api/reports/hpmis")]
     [Tags("Farmers List Details (HPMIS)")]
     [ApiController]
-    public class FarmersListHPMISController(
-    IFarmersListHPMISRepository repository,
-    ILogger<FarmersListHPMISController> logger) : ControllerBase
+    public class FarmersListHPMISController(FarmersListHPMISRepository repository) : ControllerBase
     {
         // GET api/reports/farmer-list?searchFlag=DIST&financialYear=2025-26&id=100
         [HttpGet("farmer-list")]
@@ -30,16 +28,9 @@ namespace HortiBts.Api.Controllers.Reports.HPMIS
             if (query.Id is null)
                 return BadRequest("id is required.");
 
-            try
-            {
-                var result = await repository.GetFarmerListByIdAsync(query);
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to load farmer list for searchFlag={SearchFlag}, id={Id}", query.SearchFlag, query.Id);
-                return Problem("Failed to load farmer details.", statusCode: 500);
-            }
+            var result = await repository.GetFarmerListByIdAsync(query);
+            return Ok(result);
+
         }
     }
 }

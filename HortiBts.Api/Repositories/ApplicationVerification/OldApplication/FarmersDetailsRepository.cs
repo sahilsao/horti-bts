@@ -5,25 +5,13 @@ using HortiBts.Shared.Dtos.ApplicationVerification.OldFarmersApplication;
 
 namespace HortiBts.Api.Repositories.ApplicationVerification.OldApplication
 {
-    public interface IFarmersDetailsRepository
-    {
-        /// <summary>Returns farmers basic details</summary>
-        Task<Result<List<OldFarmerApplicationBasicDetailsDto>>> GetFarmersBasicDetailsByHfIdAsync(int hfId);
-        Task<Result<List<OldFarmerApplicationAddressDetailsDto>>> GetFarmersAddressDetailsByFdIdAsync(int fdId);
-        Task<Result<List<OldFarmerApplicationBankDetailsDto>>> GetFarmersBankDetailsByFdIdAsync(int fdId);
-        Task<Result<List<OldFarmerApplicationLandDetailsDto>>> GetFarmersLandDetailsByFdIdAsync(int fdId, string villageType, int financialYear);
-        Task<Result<List<OldFarmerApplicationSchemeDetailsDto>>> GetFarmersSchemeDetailsByFdIdAsync(int fdId, int sdId, int financialYear);
-        Task<Result<List<OldFarmerApplicationCropDetailsDto>>> GetFarmersCropDetailsByFdIdAsync(int fdId, int financialYear);
-        Task<Result<List<OldFarmerApplicationMachineryDetailsDto>>> GetFarmersMachineryDetailsByFdIdAsync(int fdId, int financialYear);
-    }
-    public class FarmersDetailsRepository(IDbConnectionFactory dbFactory) : IFarmersDetailsRepository
+    public class FarmersDetailsRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<Result<List<OldFarmerApplicationBasicDetailsDto>>> GetFarmersBasicDetailsByHfIdAsync(int hfId)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     a.membership_no AS MembershipNo,
                     b.aadhar_number AS AadharNumber,
@@ -46,21 +34,16 @@ namespace HortiBts.Api.Repositories.ApplicationVerification.OldApplication
                 WHERE b.hf_id= @HfId
                 ORDER BY membership_no DESC LIMIT 1
                 """;
-                var result = await connection.QuerySingleAsync<OldFarmerApplicationBasicDetailsDto>(sql, new { HfId = hfId });
-                return Result<List<OldFarmerApplicationBasicDetailsDto>>.Success([result]);
-            }
-            catch (Exception ex)
-            {
-                return Result<List<OldFarmerApplicationBasicDetailsDto>>.Failure($"Failed to fetch farmer basic details: {ex.Message}");
-            }
+            var result = await connection.QuerySingleAsync<OldFarmerApplicationBasicDetailsDto>(sql, new { HfId = hfId });
+            return Result<List<OldFarmerApplicationBasicDetailsDto>>.Success([result]);
+
         }
 
         public async Task<Result<List<OldFarmerApplicationAddressDetailsDto>>> GetFarmersAddressDetailsByFdIdAsync(int fdId)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     a.hf_id AS HfId,
                     a.fd_id AS FdId,
@@ -86,21 +69,16 @@ namespace HortiBts.Api.Repositories.ApplicationVerification.OldApplication
                 WHERE a.fd_id = @FdId
                 ORDER BY rv.village_name ASC
                 """;
-                var result = await connection.QuerySingleAsync<OldFarmerApplicationAddressDetailsDto>(sql, new { FdId = fdId });
-                return Result<List<OldFarmerApplicationAddressDetailsDto>>.Success([result]);
-            }
-            catch (Exception ex)
-            {
-                return Result<List<OldFarmerApplicationAddressDetailsDto>>.Failure($"Failed to fetch farmer address details: {ex.Message}");
-            }
+            var result = await connection.QuerySingleAsync<OldFarmerApplicationAddressDetailsDto>(sql, new { FdId = fdId });
+            return Result<List<OldFarmerApplicationAddressDetailsDto>>.Success([result]);
+
         }
 
         public async Task<Result<List<OldFarmerApplicationBankDetailsDto>>> GetFarmersBankDetailsByFdIdAsync(int fdId)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     a.hf_id AS HfId,
                     a.fd_id AS FdId,
@@ -125,21 +103,16 @@ namespace HortiBts.Api.Repositories.ApplicationVerification.OldApplication
                 JOIN mas_bankbranch mb ON mb.branch_code = bd.branch_code
                 WHERE a.fd_id = @FdId
                 """;
-                var result = await connection.QuerySingleAsync<OldFarmerApplicationBankDetailsDto>(sql, new { FdId = fdId });
-                return Result<List<OldFarmerApplicationBankDetailsDto>>.Success([result]);
-            }
-            catch (Exception ex)
-            {
-                return Result<List<OldFarmerApplicationBankDetailsDto>>.Failure($"Failed to fetch farmer bank details: {ex.Message}");
-            }
+            var result = await connection.QuerySingleAsync<OldFarmerApplicationBankDetailsDto>(sql, new { FdId = fdId });
+            return Result<List<OldFarmerApplicationBankDetailsDto>>.Success([result]);
+
         }
 
         public async Task<Result<List<OldFarmerApplicationLandDetailsDto>>> GetFarmersLandDetailsByFdIdAsync(int fdId, string villageType, int financialYear)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     ld.village_type AS VillageType,
                     ld.ld_id AS LdId,
@@ -174,21 +147,16 @@ namespace HortiBts.Api.Repositories.ApplicationVerification.OldApplication
                 AND ld.financial_year= @Financialyear
                 ORDER BY ld.hf_id
                 """;
-                var result = await connection.QueryAsync<OldFarmerApplicationLandDetailsDto>(sql, new { FdId = fdId, VillageType = villageType, FinancialYear = financialYear });
-                return Result<List<OldFarmerApplicationLandDetailsDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<OldFarmerApplicationLandDetailsDto>>.Failure($"Failed to fetch farmer land details: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<OldFarmerApplicationLandDetailsDto>(sql, new { FdId = fdId, VillageType = villageType, FinancialYear = financialYear });
+            return Result<List<OldFarmerApplicationLandDetailsDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<OldFarmerApplicationSchemeDetailsDto>>> GetFarmersSchemeDetailsByFdIdAsync(int fdId, int sdId, int financialYear)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     s.sd_id AS SdId,
                     s.fd_id AS FdId,
@@ -226,21 +194,16 @@ namespace HortiBts.Api.Repositories.ApplicationVerification.OldApplication
                 AND s.financial_year= @FinancialYear
                 ORDER BY s.hf_id
                 """;
-                var result = await connection.QueryAsync<OldFarmerApplicationSchemeDetailsDto>(sql, new { FdId = fdId, SdId = sdId, FinancialYear = financialYear });
-                return Result<List<OldFarmerApplicationSchemeDetailsDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<OldFarmerApplicationSchemeDetailsDto>>.Failure($"Failed to fetch farmer scheme details: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<OldFarmerApplicationSchemeDetailsDto>(sql, new { FdId = fdId, SdId = sdId, FinancialYear = financialYear });
+            return Result<List<OldFarmerApplicationSchemeDetailsDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<OldFarmerApplicationCropDetailsDto>>> GetFarmersCropDetailsByFdIdAsync(int fdId, int financialYear)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     cd.cd_id AS CdId,
                     cd.fd_id AS FdId,
@@ -271,21 +234,16 @@ namespace HortiBts.Api.Repositories.ApplicationVerification.OldApplication
                 WHERE cd.fd_id= @FdId
                 AND cd.financial_year= @FinancialYear
                 """;
-                var result = await connection.QueryAsync<OldFarmerApplicationCropDetailsDto>(sql, new { FdId = fdId, FinancialYear = financialYear });
-                return Result<List<OldFarmerApplicationCropDetailsDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<OldFarmerApplicationCropDetailsDto>>.Failure($"Failed to fetch farmer crop details: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<OldFarmerApplicationCropDetailsDto>(sql, new { FdId = fdId, FinancialYear = financialYear });
+            return Result<List<OldFarmerApplicationCropDetailsDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<OldFarmerApplicationMachineryDetailsDto>>> GetFarmersMachineryDetailsByFdIdAsync(int fdId, int financialYear)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     m.equipment_id AS EquipmentId,
                     m.hf_id AS HfId,
@@ -309,13 +267,9 @@ namespace HortiBts.Api.Repositories.ApplicationVerification.OldApplication
                 WHERE m.fd_id= @FdId
                 AND m.financial_year= @FinancialYear
                 """;
-                var result = await connection.QueryAsync<OldFarmerApplicationMachineryDetailsDto>(sql, new { FdId = fdId, FinancialYear = financialYear });
-                return Result<List<OldFarmerApplicationMachineryDetailsDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<OldFarmerApplicationMachineryDetailsDto>>.Failure($"Failed to fetch farmer machinery details: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<OldFarmerApplicationMachineryDetailsDto>(sql, new { FdId = fdId, FinancialYear = financialYear });
+            return Result<List<OldFarmerApplicationMachineryDetailsDto>>.Success(result.ToList());
+
         }
     }
 }

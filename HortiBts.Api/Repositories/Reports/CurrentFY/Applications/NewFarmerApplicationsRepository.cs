@@ -5,15 +5,7 @@ using HortiBts.Shared.Dtos.Reports.CurrentFY.Applications;
 
 namespace HortiBts.Api.Repositories.Reports.CurrentFY.Applications;
 
-public interface INewFarmerApplicationsRepository
-{
-    Task<Result<List<DistrictWiseFarmerApplicationsDto>>> GetRptOfDistrictWiseApplicationsAsync(int financialYear);
-    Task<Result<List<BlockWiseFarmerApplicationsDto>>> GetRptOfBlockWiseApplicationsAsync(int districtCode, int financialYear);
-    Task<Result<List<RHEOWiseFarmerApplicationsDto>>> GetRptOfRheoWiseApplicationsAsync(int departmentCode, int districtCode, int subDistrictCode, int financialYear);
-    Task<Result<List<VillageWiseFarmerApplicationsDto>>> GetRptOfVillageWiseApplicationsAsync(int officerCode, int financialYear);
-    Task<Result<List<FarmerWiseFarmerApplicationsDto>>> GetRptOfFarmerWiseApplicationsAsync(int districtCode, int subDistrictCode, int villageCode, int officerCode, int financialYear);
-}
-public class NewFarmerApplicationsRepository(IDbConnectionFactory connectionFactory) : INewFarmerApplicationsRepository
+public class NewFarmerApplicationsRepository(MySqlConnectionFactory connectionFactory)
 {
     public async Task<Result<List<DistrictWiseFarmerApplicationsDto>>> GetRptOfDistrictWiseApplicationsAsync(int financialYear)
     {

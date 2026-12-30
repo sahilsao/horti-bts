@@ -6,22 +6,14 @@ using MySqlConnector;
 
 namespace HortiBts.Api.Repositories.Benefits
 {
-    public interface IBenefitsRepository
-    {
-        Task<Result<List<BenefitsTypeDto>>> GetBenefitsTypeAsync();
-        Task<Result<List<BenefitsDto>>> GetBenefitsListAsync();
-        Task<Result<List<BenefitsDto>>> GetBenefitsByTypeAsync(int benefitTypeId);
-        Task<Result<int>> SaveBenefitAsync(AddBenefitDto dto, string insertedBy, string clientIp);
-        Task<Result<bool>> UpdateFlagAsync(int benefitId, bool flag, string userId, string clientIp);
-    }
-    public class BenefitsRepository(IDbConnectionFactory dbFactory) : IBenefitsRepository
+
+    public class BenefitsRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<Result<List<BenefitsTypeDto>>> GetBenefitsTypeAsync()
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     mu.benefit_type_id AS BenefitTypeId,
                     mu.benefit_name_en AS BenefitNameEn,
@@ -30,21 +22,15 @@ namespace HortiBts.Api.Repositories.Benefits
                 WHERE mu.flag=1
                 
                 """;
-                var result = await connection.QueryAsync<BenefitsTypeDto>(sql);
-                return Result<List<BenefitsTypeDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<BenefitsTypeDto>>.Failure($"Failed to fetch benefits: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<BenefitsTypeDto>(sql);
+            return Result<List<BenefitsTypeDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<BenefitsDto>>> GetBenefitsListAsync()
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """      
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """      
                 SELECT 
                        mu.benefit_id AS BenefitId,
                        mu.benefit_type_id AS BenefitTypeId,
@@ -57,21 +43,16 @@ namespace HortiBts.Api.Repositories.Benefits
                        INNER JOIN mas_benefit_type mbt
                                ON mbt.benefit_type_id = mu.benefit_type_id
                 """;
-                var result = await connection.QueryAsync<BenefitsDto>(sql);
-                return Result<List<BenefitsDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<BenefitsDto>>.Failure($"Failed to fetch benefits list: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<BenefitsDto>(sql);
+            return Result<List<BenefitsDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<BenefitsDto>>> GetBenefitsByTypeAsync(int benefitTypeId)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     mu.benefit_id AS BenefitId,
                     mu.benefit_type_id AS BenefitTypeId,
@@ -80,13 +61,9 @@ namespace HortiBts.Api.Repositories.Benefits
                 FROM mas_benefit mu
                 WHERE mu.flag=1 AND mu.benefit_type_id=@BenefitTypeId
                 """;
-                var result = await connection.QueryAsync<BenefitsDto>(sql, new { BenefitTypeId = benefitTypeId });
-                return Result<List<BenefitsDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<BenefitsDto>>.Failure($"Failed to fetch benefits by type: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<BenefitsDto>(sql, new { BenefitTypeId = benefitTypeId });
+            return Result<List<BenefitsDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<int>> SaveBenefitAsync(AddBenefitDto dto, string insertedBy, string clientIp)
@@ -151,10 +128,6 @@ namespace HortiBts.Api.Repositories.Benefits
             {
                 return Result<int>.Failure("A benefit with this name already exists.");
             }
-            catch (Exception ex)
-            {
-                return Result<int>.Failure($"Unable to save benefit: {ex.Message}");
-            }
         }
 
         public async Task<Result<bool>> UpdateFlagAsync(int benefitId, bool flag, string userId, string clientIp)
@@ -165,24 +138,18 @@ namespace HortiBts.Api.Repositories.Benefits
                 SET flag = @Flag, updated_at = NOW(), updated_by = @UserId, ip_address = @IpAddress
                 WHERE benefit_id = @BenefitId;";
 
-            try
-            {
-                var rows = await connection.ExecuteAsync(sql, new
-                {
-                    BenefitId = benefitId,
-                    Flag = flag ? 1 : 0,
-                    UserId = userId,
-                    IpAddress = clientIp
-                });
 
-                return rows > 0
-                    ? Result<bool>.Success(true)
-                    : Result<bool>.Failure("Benefit not found.");
-            }
-            catch (Exception ex)
+            var rows = await connection.ExecuteAsync(sql, new
             {
-                return Result<bool>.Failure($"Unable to update flag: {ex.Message}");
-            }
+                BenefitId = benefitId,
+                Flag = flag ? 1 : 0,
+                UserId = userId,
+                IpAddress = clientIp
+            });
+
+            return rows > 0
+                ? Result<bool>.Success(true)
+                : Result<bool>.Failure("Benefit not found.");
         }
     }
 }

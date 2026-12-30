@@ -5,11 +5,7 @@ using HortiBts.Shared.Dtos.Reports.Component;
 
 namespace HortiBts.Api.Repositories.Reports.Component
 {
-    public interface IBacklogYearlyComponentWiseRegistrationRepository
-    {
-        Task<Result<List<ComponentWiseRegistrationDto>>> GetYearlyRptOfComponentWiseFarmerRegistrationAsync(ComponentWiseReportFilterDto filter);
-    }
-    public class BacklogYearlyComponentWiseRegistrationRepository(IDbConnectionFactory connectionFactory) : IBacklogYearlyComponentWiseRegistrationRepository
+    public class BacklogYearlyComponentWiseRegistrationRepository(MySqlConnectionFactory connectionFactory)
     {
 
         public async Task<Result<List<ComponentWiseRegistrationDto>>> GetYearlyRptOfComponentWiseFarmerRegistrationAsync(ComponentWiseReportFilterDto filter)

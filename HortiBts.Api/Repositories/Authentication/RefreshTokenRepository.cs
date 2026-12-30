@@ -6,16 +6,7 @@ using System.Text;
 
 namespace HortiBts.Api.Repositories.Authentication
 {
-    public interface IRefreshTokenRepository
-    {
-        Task<RefreshTokenRecord> StoreAsync(string userId, string rawToken, DateTime expires, string? ip);
-        Task<RefreshTokenRecord> ReplaceAsync(string userId, string rawToken, DateTime expires, string? ip);
-        Task<RefreshTokenRecord?> ValidateAsync(string rawToken);
-        Task RevokeAsync(RefreshTokenRecord token, string? replacedByHash = null);
-        Task RevokeAllForUserAsync(string userId);
-        Task<bool> HasActiveTokenAsync(string userId);
-    }
-    internal class RefreshTokenRepository(IDbConnectionFactory dbFactory) : IRefreshTokenRepository
+    public class RefreshTokenRepository(MySqlConnectionFactory dbFactory)
     {
         private static string Hash(string raw)
         {
@@ -81,21 +72,20 @@ namespace HortiBts.Api.Repositories.Authentication
 
             using var transaction = connection.BeginTransaction();
 
-            try
-            {
-                var clientId = long.Parse(userId);
-                var hash = Hash(rawToken);
 
-                await connection.ExecuteAsync(
-                    """
+            var clientId = long.Parse(userId);
+            var hash = Hash(rawToken);
+
+            await connection.ExecuteAsync(
+                """
                     DELETE FROM refresh_tokens
                     WHERE client_id = @ClientId;
                     """,
-                    new { ClientId = clientId },
-                    transaction);
+                new { ClientId = clientId },
+                transaction);
 
-                var id = await connection.ExecuteScalarAsync<long>(
-                    """
+            var id = await connection.ExecuteScalarAsync<long>(
+                """
                     INSERT INTO refresh_tokens
                     (
                         token,
@@ -117,33 +107,28 @@ namespace HortiBts.Api.Repositories.Authentication
 
                     SELECT LAST_INSERT_ID();
                     """,
-                    new
-                    {
-                        Token = hash,
-                        ClientId = clientId,
-                        ExpiresAt = expires,
-                        CreatedBy = clientId,
-                        IpAddress = ip
-                    },
-                    transaction);
-
-                await transaction.CommitAsync();
-
-                return new RefreshTokenRecord
+                new
                 {
-                    Id = id,
-                    UserId = userId,
-                    TokenHash = hash,
+                    Token = hash,
+                    ClientId = clientId,
                     ExpiresAt = expires,
-                    CreatedAt = DateTime.UtcNow,
-                    CreatedByIp = ip
-                };
-            }
-            catch
+                    CreatedBy = clientId,
+                    IpAddress = ip
+                },
+                transaction);
+
+            await transaction.CommitAsync();
+
+            return new RefreshTokenRecord
             {
-                await transaction.RollbackAsync();
-                throw;
-            }
+                Id = id,
+                UserId = userId,
+                TokenHash = hash,
+                ExpiresAt = expires,
+                CreatedAt = DateTime.UtcNow,
+                CreatedByIp = ip
+            };
+
         }
 
         public async Task<RefreshTokenRecord?> ValidateAsync(string rawToken)

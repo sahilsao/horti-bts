@@ -5,46 +5,30 @@ using HortiBts.Shared.Dtos.Bank;
 
 namespace HortiBts.Api.Repositories.Bank
 {
-    public interface IBankRepository
-    {
 
-        Task<Result<List<BankDto>>> GetAllBanksAsync();
-        Task<Result<List<BankDto>>> GetAllBanksFromStateAsync();
-        Task<Result<List<BankDto>>> GetBanksByDistrictCodeAsync(int districtCode);
-        Task<Result<List<BankBranchDto>>> GetAllBankBranchesFromStateByBankCodeAsync(int bankCode);
-        Task<Result<List<BankBranchDto>>> GetBankBranchesByDistrictCodeAndBankCodeAsync(int districtCode, int bankCode);
 
-        // all banks from mas_bank
-    }
-
-    public class BankRepository(IDbConnectionFactory dbFactory) : IBankRepository
+    public class BankRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<Result<List<BankDto>>> GetAllBanksAsync()
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     m.bank_code AS BankCode,
                     m.bank_name AS BankName
                 FROM mas_bank m
                 ORDER BY m.bank_name
                 """;
-                var result = await connection.QueryAsync<BankDto>(sql);
-                return Result<List<BankDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<BankDto>>.Failure($"Failed to fetch all banks: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<BankDto>(sql);
+            return Result<List<BankDto>>.Success(result.ToList());
+
         }
         public async Task<Result<List<BankDto>>> GetAllBanksFromStateAsync()
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT DISTINCT
                     m.bank_code AS BankCode,
                     m.bank_name AS BankName
@@ -52,21 +36,16 @@ namespace HortiBts.Api.Repositories.Bank
                 WHERE m.merge_flag IN ('O','F','N')
                 ORDER BY m.bank_name
                 """;
-                var result = await connection.QueryAsync<BankDto>(sql);
-                return Result<List<BankDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<BankDto>>.Failure($"Failed to fetch banks from district: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<BankDto>(sql);
+            return Result<List<BankDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<BankDto>>> GetBanksByDistrictCodeAsync(int districtCode)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT DISTINCT
                     m.bank_code AS BankCode,
                     m.bank_name AS BankName
@@ -75,21 +54,16 @@ namespace HortiBts.Api.Repositories.Bank
                 AND m.merge_flag IN ('O','F','N')
                 ORDER BY m.bank_name
                 """;
-                var result = await connection.QueryAsync<BankDto>(sql, new { DistrictCode = districtCode });
-                return Result<List<BankDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<BankDto>>.Failure($"Failed to fetch banks from district: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<BankDto>(sql, new { DistrictCode = districtCode });
+            return Result<List<BankDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<BankBranchDto>>> GetAllBankBranchesFromStateByBankCodeAsync(int bankCode)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     *
                 FROM mas_bankbranch
@@ -97,21 +71,16 @@ namespace HortiBts.Api.Repositories.Bank
                 AND merge_flag IN ('O','F','N')
                 ORDER BY branch_name
                 """;
-                var result = await connection.QueryAsync<BankBranchDto>(sql, new { BankCode = bankCode });
-                return Result<List<BankBranchDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<BankBranchDto>>.Failure($"Failed to fetch banks branches from district code and bank code: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<BankBranchDto>(sql, new { BankCode = bankCode });
+            return Result<List<BankBranchDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<BankBranchDto>>> GetBankBranchesByDistrictCodeAndBankCodeAsync(int districtCode, int bankCode)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     *
                 FROM mas_bankbranch
@@ -120,13 +89,9 @@ namespace HortiBts.Api.Repositories.Bank
                 AND merge_flag IN ('O','F','N')
                 ORDER BY branch_name
                 """;
-                var result = await connection.QueryAsync<BankBranchDto>(sql, new { DistrictCode = districtCode, BankCode = bankCode });
-                return Result<List<BankBranchDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<BankBranchDto>>.Failure($"Failed to fetch banks branches from district code and bank code: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<BankBranchDto>(sql, new { DistrictCode = districtCode, BankCode = bankCode });
+            return Result<List<BankBranchDto>>.Success(result.ToList());
+
         }
     }
 }

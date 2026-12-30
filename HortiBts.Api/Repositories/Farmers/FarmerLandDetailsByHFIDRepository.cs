@@ -5,19 +5,15 @@ using HortiBts.Shared.Dtos.Farmers;
 
 namespace HortiBts.Api.Repositories.Farmers;
 
-public interface IFarmerLandDetailsByHFIDRepository
-{
-    Task<Result<List<FarmerLandDetailsByHFIDDto>>> GetFarmersLandDetailsByHFIDAsync(int hfId, int officerCode, int financialYear, string villageType);
-}
 
-public class FarmerLandDetailsByHFIDRepository(IDbConnectionFactory dbFactory, ILogger<FarmerLandDetailsByHFIDRepository> logger) : IFarmerLandDetailsByHFIDRepository
+
+public class FarmerLandDetailsByHFIDRepository(MySqlConnectionFactory dbFactory)
 {
     public async Task<Result<List<FarmerLandDetailsByHFIDDto>>> GetFarmersLandDetailsByHFIDAsync(int hfId, int officerCode, int financialYear, string villageType)
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-            const string sql = """
+
+        using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+        const string sql = """
                 SELECT 
                     srno AS Srno,
                     aa.cnt AS Cnt,
@@ -65,16 +61,11 @@ public class FarmerLandDetailsByHFIDRepository(IDbConnectionFactory dbFactory, I
                 """;
 
 
-            var result = await connection.QueryAsync<FarmerLandDetailsByHFIDDto>(
-                sql,
-                new { HfId = hfId, OfficerCode = officerCode, FinancialYear = financialYear, VillageType = villageType });
+        var result = await connection.QueryAsync<FarmerLandDetailsByHFIDDto>(
+            sql,
+            new { HfId = hfId, OfficerCode = officerCode, FinancialYear = financialYear, VillageType = villageType });
 
-            return Result<List<FarmerLandDetailsByHFIDDto>>.Success(result.ToList());
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to fetch farmer details from agri for HF ID {HfId}", hfId);
-            return Result<List<FarmerLandDetailsByHFIDDto>>.Failure($"Failed to fetch farmer details from agri society:  {ex.Message}");
-        }
+        return Result<List<FarmerLandDetailsByHFIDDto>>.Success(result.ToList());
+
     }
 }

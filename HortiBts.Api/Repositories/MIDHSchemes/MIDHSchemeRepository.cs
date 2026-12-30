@@ -8,25 +8,14 @@ using System.Data;
 
 namespace HortiBts.Api.Repositories.MIDHSchemes
 {
-    public interface IMIDHSchemeRepository
-    {
-        Task<Result<List<SchemeTypeDto>>> GetSchemesTypesAsync();
-        Task<Result<List<MIDHSchemeDto>>> GetMIDHSchemesByTypeAsync(int stId);
-        Task<Result<List<MIDHSchemeDto>>> GetMIDHSchemesListAsync();
-        Task<Result<List<MIDHSchemeDto>>> GetMIDHSchemesBySchemeIDAsync(int schemeId);
-        Task<Result<int>> SaveMIDHSchemeAsync(AddMIDHSchemeDto dto, IFormFile? file, string userId, string clientIp);
-        Task<Result<int>> UpdateMIDHSchemeAsync(AddMIDHSchemeDto dto, IFormFile? file, string userId, string clientIp);
-        Task<Result<bool>> UpdateMIDHActiveFlagAsync(int schemeId, bool flag, string userId, string clientIp);
-    }
 
-    public class MIDHSchemeRepository(IDbConnectionFactory dbFactory, IWebHostEnvironment env) : IMIDHSchemeRepository
+    public class MIDHSchemeRepository(MySqlConnectionFactory dbFactory, IWebHostEnvironment env)
     {
         public async Task<Result<List<SchemeTypeDto>>> GetSchemesTypesAsync()
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     ms.s_id AS SchemeId,
                     ms.scheme_name AS SchemeName,
@@ -39,21 +28,16 @@ namespace HortiBts.Api.Repositories.MIDHSchemes
                 WHERE ms.flag='Y'
                 AND ms.st_id=0
                 """;
-                var result = await connection.QueryAsync<SchemeTypeDto>(sql);
-                return Result<List<SchemeTypeDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<SchemeTypeDto>>.Failure($"Failed to fetch scheme types: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<SchemeTypeDto>(sql);
+            return Result<List<SchemeTypeDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<MIDHSchemeDto>>> GetMIDHSchemesByTypeAsync(int stId)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string Sql = @"
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string Sql = @"
             SELECT 
                 s.scheme_id AS SchemeId,
                 s.midh_scheme_id AS MidhSchemeId,
@@ -70,22 +54,16 @@ namespace HortiBts.Api.Repositories.MIDHSchemes
             JOIN mas_scheme_type st ON st.scheme_type_id = s.scheme_type_id
             WHERE s.flag = 1
             AND s.scheme_type_id = @StId";
-                var result = await connection.QueryAsync<MIDHSchemeDto>(Sql, new { StId = stId });
-                return Result<List<MIDHSchemeDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
+            var result = await connection.QueryAsync<MIDHSchemeDto>(Sql, new { StId = stId });
+            return Result<List<MIDHSchemeDto>>.Success(result.ToList());
 
-                return Result<List<MIDHSchemeDto>>.Failure($"Failed to fetch scheme types: {ex.Message}");
-            }
         }
 
         public async Task<Result<List<MIDHSchemeDto>>> GetMIDHSchemesListAsync()
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     s.scheme_id AS SchemeId,
                     s.midh_scheme_id AS MidhSchemeId,
@@ -103,21 +81,16 @@ namespace HortiBts.Api.Repositories.MIDHSchemes
                 JOIN mas_scheme_type st ON st.scheme_type_id = s.scheme_type_id
                 WHERE s.scheme_type_id > 0 
                 """;
-                var result = await connection.QueryAsync<MIDHSchemeDto>(sql);
-                return Result<List<MIDHSchemeDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<MIDHSchemeDto>>.Failure($"Failed to fetch MIDH schemes: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<MIDHSchemeDto>(sql);
+            return Result<List<MIDHSchemeDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<MIDHSchemeDto>>> GetMIDHSchemesBySchemeIDAsync(int schemeId)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     s.scheme_id AS SchemeId,
                     s.midh_scheme_id AS MidhSchemeId,
@@ -135,13 +108,9 @@ namespace HortiBts.Api.Repositories.MIDHSchemes
                 WHERE s.flag = 1
                 AND s.scheme_type_id = @SchemeId
                 """;
-                var result = await connection.QueryAsync<MIDHSchemeDto>(sql, new { SchemeId = schemeId });
-                return Result<List<MIDHSchemeDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<MIDHSchemeDto>>.Failure($"Failed to fetch MIDH schemes: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<MIDHSchemeDto>(sql, new { SchemeId = schemeId });
+            return Result<List<MIDHSchemeDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<int>> SaveMIDHSchemeAsync(AddMIDHSchemeDto dto, IFormFile? file, string userId, string clientIp)
@@ -203,11 +172,6 @@ namespace HortiBts.Api.Repositories.MIDHSchemes
                 transaction.Rollback();
                 return Result<int>.Failure("A scheme with this name/ID already exists.");
             }
-            catch (Exception ex)
-            {
-                transaction.Rollback();
-                return Result<int>.Failure($"Unable to save scheme: {ex.Message}");
-            }
         }
 
         public async Task<Result<int>> UpdateMIDHSchemeAsync(AddMIDHSchemeDto dto, IFormFile? file, string userId, string clientIp)
@@ -219,9 +183,8 @@ namespace HortiBts.Api.Repositories.MIDHSchemes
 
             using var transaction = connection.BeginTransaction();
 
-            try
-            {
-                const string updateSql = @"
+
+            const string updateSql = @"
                 UPDATE mas_scheme_new
                 SET midh_scheme_id = @MIDHSchemeId,
                     scheme_type_id = @SchemeTypeId,
@@ -234,65 +197,61 @@ namespace HortiBts.Api.Repositories.MIDHSchemes
                     updated_ip_address = @IpAddress
                 WHERE scheme_id = @SchemeId;";
 
-                var rows = await connection.ExecuteAsync(updateSql, new
-                {
-                    dto.SchemeId,
-                    dto.MIDHSchemeId,
-                    dto.SchemeTypeId,
-                    dto.MIDHSchemeCode,
-                    dto.MIDHSchemeNameHi,
-                    dto.MIDHSchemeNameEn,
-                    dto.MIDHSchemeDescriptionHi,
-                    dto.MIDHSchemeDescriptionEn,
-                    UserId = userId,
-                    IpAddress = clientIp
-                }, transaction);
+            var rows = await connection.ExecuteAsync(updateSql, new
+            {
+                dto.SchemeId,
+                dto.MIDHSchemeId,
+                dto.SchemeTypeId,
+                dto.MIDHSchemeCode,
+                dto.MIDHSchemeNameHi,
+                dto.MIDHSchemeNameEn,
+                dto.MIDHSchemeDescriptionHi,
+                dto.MIDHSchemeDescriptionEn,
+                UserId = userId,
+                IpAddress = clientIp
+            }, transaction);
 
-                if (rows == 0)
-                {
-                    transaction.Rollback();
-                    return Result<int>.Failure("MIDH Scheme not found for update.");
-                }
+            if (rows == 0)
+            {
+                transaction.Rollback();
+                return Result<int>.Failure("MIDH Scheme not found for update.");
+            }
 
-                if (file is not null)
-                {
-                    var savedPath = await SaveFileToDiskAsync(file, dto.MIDHSchemeId!.Value);
+            if (file is not null)
+            {
+                var savedPath = await SaveFileToDiskAsync(file, dto.MIDHSchemeId!.Value);
 
-                    const string deactivateSql = @"
+                const string deactivateSql = @"
                     UPDATE mas_scheme_file_path_new
                     SET flag = 0, updated_by = @UserId, updated_ip_address = @IpAddress
                     WHERE scheme_id = @SchemeId AND flag = 1;";
 
-                    await connection.ExecuteAsync(deactivateSql, new
-                    {
-                        SchemeId = dto.MIDHSchemeId!.Value,
-                        UserId = userId,
-                        IpAddress = clientIp
-                    }, transaction);
+                await connection.ExecuteAsync(deactivateSql, new
+                {
+                    SchemeId = dto.MIDHSchemeId!.Value,
+                    UserId = userId,
+                    IpAddress = clientIp
+                }, transaction);
 
-                    const string insertFileSql = @"
+                const string insertFileSql = @"
                     INSERT INTO mas_scheme_file_path_new (scheme_id, path, file_name, created_by, ip_address, flag)
                     VALUES (@SchemeId, @Path, @FileName, @UserId, @IpAddress, 1);";
 
-                    await connection.ExecuteAsync(insertFileSql, new
-                    {
-                        SchemeId = dto.MIDHSchemeId!.Value,
-                        Path = savedPath.Path,
-                        FileName = savedPath.FileName,
-                        UserId = userId,
-                        IpAddress = clientIp
-                    }, transaction);
-                }
+                await connection.ExecuteAsync(insertFileSql, new
+                {
+                    SchemeId = dto.MIDHSchemeId!.Value,
+                    Path = savedPath.Path,
+                    FileName = savedPath.FileName,
+                    UserId = userId,
+                    IpAddress = clientIp
+                }, transaction);
+            }
 
-                transaction.Commit();
-                return Result<int>.Success(dto.MIDHSchemeId!.Value);
-            }
-            catch (Exception ex)
-            {
-                transaction.Rollback();
-                return Result<int>.Failure($"Unable to update scheme: {ex.Message}");
-            }
+            transaction.Commit();
+            return Result<int>.Success(dto.MIDHSchemeId!.Value);
         }
+
+
 
         public async Task<Result<bool>> UpdateMIDHActiveFlagAsync(int schemeId, bool flag, string userId, string clientIp)
         {
@@ -303,21 +262,16 @@ namespace HortiBts.Api.Repositories.MIDHSchemes
             SET flag = @Flag, updated_by = @UserId, updated_ip_address = @IpAddress
             WHERE scheme_id = @SchemeId;";
 
-            try
+
+            var rows = await connection.ExecuteAsync(sql, new
             {
-                var rows = await connection.ExecuteAsync(sql, new
-                {
-                    SchemeId = schemeId,
-                    Flag = flag ? 1 : 0,
-                    UserId = userId,
-                    IpAddress = clientIp
-                });
-                return rows > 0 ? Result<bool>.Success(true) : Result<bool>.Failure("midh Scheme not found.");
-            }
-            catch (Exception ex)
-            {
-                return Result<bool>.Failure($"Unable to update flag: {ex.Message}");
-            }
+                SchemeId = schemeId,
+                Flag = flag ? 1 : 0,
+                UserId = userId,
+                IpAddress = clientIp
+            });
+            return rows > 0 ? Result<bool>.Success(true) : Result<bool>.Failure("midh Scheme not found.");
+
         }
 
         private const string TargetFolderName = "scheme_files_new";

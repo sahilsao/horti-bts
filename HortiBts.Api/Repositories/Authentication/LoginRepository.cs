@@ -5,14 +5,8 @@ using HortiBts.Shared.Enums.Authentication;
 
 namespace HortiBts.Api.Repositories.Authentication
 {
-    internal interface ILoginRepository
-    {
-        Task<LoginRecord?> VerifyAsync(LoginType loginType, string loginId, string password);
-        Task<LoginRecord?> GetByIdAsync(LoginType loginType, string loginId);
-        Task<LoginRecord?> GetByUserIdAsync(string userId);
-    }
 
-    internal class LoginRepository(IDbConnectionFactory dbFactory) : ILoginRepository
+    public class LoginRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<LoginRecord?> VerifyAsync(LoginType loginType, string loginId, string password)
         {

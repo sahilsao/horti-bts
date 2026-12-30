@@ -9,28 +9,21 @@ namespace HortiBts.Api.Controllers.Components
 {
     [Route("api/components")]
     [ApiController]
-    public class ComponentsController(IComponentRepository repository, IHttpContextAccessor httpContextAccessor, ILogger<ComponentsController> logger) : ControllerBase
+    public class ComponentsController(ComponentRepository repository, IHttpContextAccessor httpContextAccessor) : ControllerBase
     {
         [HttpGet("components-list")]
         [EndpointSummary("Get components list")]
         [EndpointDescription("Retrieves the list of available components.")]
         public async Task<ActionResult<IEnumerable<ComponentDto>>> GetComponentsList()
         {
-            try
-            {
-                var result = await repository.GetComponentListAsync();
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await repository.GetComponentListAsync();
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to load components.");
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
 
-                return Problem("Failed to load components.", statusCode: 500);
-            }
+            return Ok(result);
+
         }
 
         [HttpGet("components-list-by-scheme-id")]
@@ -38,21 +31,14 @@ namespace HortiBts.Api.Controllers.Components
         [EndpointDescription("Retrieves the list of available components by scheme id.")]
         public async Task<ActionResult<IEnumerable<ComponentDto>>> GetComponentsListBySchemeId([FromQuery] int schemeId)
         {
-            try
-            {
-                var result = await repository.GetComponentListBySchemeIdAsync(schemeId);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await repository.GetComponentListBySchemeIdAsync(schemeId);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to load components.");
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
 
-                return Problem("Failed to load components.", statusCode: 500);
-            }
+            return Ok(result);
+
         }
 
         [HttpPost("save-component-data")]
@@ -60,22 +46,16 @@ namespace HortiBts.Api.Controllers.Components
         [EndpointDescription("Inserts a new component record.")]
         public async Task<IActionResult> SaveComponent([FromBody] AddComponentDto dto)
         {
-            try
-            {
-                var userId = User.Identity?.Name ?? "0";
-                var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
-                var result = await repository.SaveComponentAsync(dto, userId, clientIp);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var userId = User.Identity?.Name ?? "0";
+            var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
+            var result = await repository.SaveComponentAsync(dto, userId, clientIp);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to save component.");
-                return Problem(detail: "Failed to save component.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
 
         [HttpPost("update-component-data")]
@@ -83,46 +63,34 @@ namespace HortiBts.Api.Controllers.Components
         [EndpointDescription("Updates an existing component record.")]
         public async Task<IActionResult> UpdateComponent([FromBody] AddComponentDto dto)
         {
-            try
-            {
-                var userId = User.Identity?.Name ?? "0";
-                var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-                var result = await repository.UpdateComponentAsync(dto, userId, clientIp);
+            var userId = User.Identity?.Name ?? "0";
+            var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await repository.UpdateComponentAsync(dto, userId, clientIp);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to update component.");
-                return Problem(detail: "Failed to update component.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
 
         [HttpPatch("{id}/flag")]
         [EndpointSummary("Toggle a benefit's active status")]
         public async Task<IActionResult> UpdateFlag(int id, [FromBody] UpdateFlagDto dto)
         {
-            try
-            {
-                var userId = User.Identity?.Name ?? "0";
-                var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-                var result = await repository.UpdateComponentActiveFlagAsync(id, dto.Flag, userId, clientIp);
+            var userId = User.Identity?.Name ?? "0";
+            var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await repository.UpdateComponentActiveFlagAsync(id, dto.Flag, userId, clientIp);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to update component flag.");
-                return Problem(detail: "Failed to update component flag.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
     }
 }

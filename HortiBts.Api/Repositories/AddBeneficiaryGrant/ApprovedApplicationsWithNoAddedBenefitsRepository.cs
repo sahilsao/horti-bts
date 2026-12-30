@@ -6,15 +6,8 @@ using MySqlConnector;
 
 namespace HortiBts.Api.Repositories.AddBeneficiaryGrant;
 
-public interface IApprovedApplicationsWithNoAddedBenefitsRepository
-{
-    Task<Result<List<ApprovedApplicationsWithNoAddedBenefitsByDistrictCodeDto>>> GetApprovedApplicationsWithNoAddedBenefitsByDistrictCodeAsync(int districtCode, int financialYear);
-    Task<Result<List<ApprovedApplicationsWithNoAddedBenefitsByApplicationIdDto>>> GetApprovedApplicationsWithNoAddedBenefitsByApplicationIDAsync(int applicationId, int financialYear);
-    Task<Result<int>> SaveApplicationSchemeBenefitDataAsync(SaveApplicationSchemeBenefitDataDto dto, string createdBy, string clientIp);
 
-}
-
-public class ApprovedApplicationsWithNoAddedBenefitsRepository(IDbConnectionFactory connectionFactory) : IApprovedApplicationsWithNoAddedBenefitsRepository
+public class ApprovedApplicationsWithNoAddedBenefitsRepository(MySqlConnectionFactory connectionFactory)
 {
     public async Task<Result<List<ApprovedApplicationsWithNoAddedBenefitsByDistrictCodeDto>>> GetApprovedApplicationsWithNoAddedBenefitsByDistrictCodeAsync(int districtCode, int financialYear)
     {
@@ -213,13 +206,7 @@ public class ApprovedApplicationsWithNoAddedBenefitsRepository(IDbConnectionFact
         }
         catch (MySqlException ex) when (ex.Number == 1062)
         {
-            tran.Rollback();
             return Result<int>.Failure("Grant already added for this application.");
-        }
-        catch (Exception ex)
-        {
-            tran.Rollback();
-            return Result<int>.Failure($"Unable to save benefit data: {ex.Message}");
-        }
+        }        
     }
 }

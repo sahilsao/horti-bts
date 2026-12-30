@@ -7,27 +7,22 @@ namespace HortiBts.Api.Controllers.AddBeneficiaryGrant
 {
     [Route("api/approved-applications")]
     [ApiController]
-    public class ApprovedApplicationsWithNoAddedBenefitsController(IApprovedApplicationsWithNoAddedBenefitsRepository repository, IHttpContextAccessor httpContextAccessor, ILogger<ApprovedApplicationsWithNoAddedBenefitsController> logger) : ControllerBase
+    public class ApprovedApplicationsWithNoAddedBenefitsController(ApprovedApplicationsWithNoAddedBenefitsRepository repository, IHttpContextAccessor httpContextAccessor) : ControllerBase
     {
         [HttpGet("with-no-added-benefits-by-district")]
         [EndpointSummary("Get all approved applications with no added benefits by district code")]
         [EndpointDescription("Retrieves the list of all approved applications with no added benefits by district code available in the system.")]
         public async Task<IActionResult> GetApprovedApplicationsWithNoAddedBenefitsByDistrictCode(int districtCode, int financialYear)
         {
-            try
-            {
-                var result = await repository.GetApprovedApplicationsWithNoAddedBenefitsByDistrictCodeAsync(districtCode, financialYear);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await repository.GetApprovedApplicationsWithNoAddedBenefitsByDistrictCodeAsync(districtCode, financialYear);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to load approved applications with no added benefits by district code.");
-                return Problem(detail: "Failed to load approved applications with no added benefits by district code.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
+
         }
 
         [HttpGet("with-no-added-benefits-by-application-id")]
@@ -35,20 +30,14 @@ namespace HortiBts.Api.Controllers.AddBeneficiaryGrant
         [EndpointDescription("Retrieves the list of all approved applications with no added benefits by application id available in the system.")]
         public async Task<IActionResult> GetApprovedApplicationsWithNoAddedBenefitsByApplicationId(int applicationId, int financialYear)
         {
-            try
-            {
-                var result = await repository.GetApprovedApplicationsWithNoAddedBenefitsByApplicationIDAsync(applicationId, financialYear);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await repository.GetApprovedApplicationsWithNoAddedBenefitsByApplicationIDAsync(applicationId, financialYear);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to load approved applications with no added benefits by application id.");
-                return Problem(detail: "Failed to load approved applications with no added benefits by application id.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
 
         [HttpPost("save-application-scheme-benefit-data")]
@@ -56,26 +45,20 @@ namespace HortiBts.Api.Controllers.AddBeneficiaryGrant
         [EndpointDescription("Inserts the approved benefit and its scheme benefit rows in one transaction.")]
         public async Task<IActionResult> SaveApplicationSchemeBenefitData([FromBody] SaveApplicationSchemeBenefitDataDto dto)
         {
-            try
-            {
-                if (dto.ApplicationId <= 0 || dto.BenefitIds.Count == 0)
-                    return Problem(detail: "Invalid data.", statusCode: 400);
 
-                var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
-                var createdBy = User.Identity?.Name ?? "0"; // same as your BenefitsController
+            if (dto.ApplicationId <= 0 || dto.BenefitIds.Count == 0)
+                return Problem(detail: "Invalid data.", statusCode: 400);
 
-                var result = await repository.SaveApplicationSchemeBenefitDataAsync(dto, createdBy, clientIp);
+            var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
+            var createdBy = User.Identity?.Name ?? "0"; // same as your BenefitsController
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await repository.SaveApplicationSchemeBenefitDataAsync(dto, createdBy, clientIp);
 
-                return Ok(result); // Result<int> = new ab_id
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to save approved application benefit.");
-                return Problem(detail: "Failed to save approved application benefit.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result); // Result<int> = new ab_id
+
         }
     }
 }

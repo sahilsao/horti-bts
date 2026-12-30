@@ -12,12 +12,7 @@ public enum HortiDb
     NewUfpLive,     // maps to "HortiDbNewUfpConnLive"
 }
 
-public interface IDbConnectionFactory
-{
-    MySqlConnection CreateConnection(HortiDb db = HortiDb.Bts);
-}
-
-public class MySqlConnectionFactory(IConfiguration configuration) : IDbConnectionFactory
+public class MySqlConnectionFactory(IConfiguration configuration)
 {
     private static readonly Dictionary<HortiDb, string> ConnectionNames = new()
     {

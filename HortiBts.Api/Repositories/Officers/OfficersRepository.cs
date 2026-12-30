@@ -6,29 +6,15 @@ using MySqlConnector;
 
 namespace HortiBts.Api.Repositories.Officers
 {
-    public interface IOfficersRepository
-    {
-        Task<Result<List<DeptOfficersDto>>> GetDepartmentOfficersListByAsync(int departmentCode);
-        Task<Result<List<RheoOfficersDto>>> GetAllOfficersListByAsync(int departmentCode);
-        Task<Result<List<RheoOfficersDto>>> GetOfficersListByDistrictCodeAsync(int departmentCode, int districtCode);
-        Task<Result<List<RheoOfficersDto>>> GetOfficersListBySubDistrictCodeAsync(int departmentCode, int subDistrictCode);
-        Task<Result<List<RheoOfficersDto>>> GetOfficersListByVillageCodeAsync(int departmentCode, int villageCode);
-        Task<Result<List<RheoOfficersPreviousAvailableVillagesDto>>> GetRheoOfficerPreviousAvailableVillagesListAsync(int officerCode, int flag);
-        Task<Result<List<RheoOfficerMappedVillagesDto>>> GetRheoOfficerMappedVillagesListAsync(int departmentCode, int officerCode);
-        Task<Result<List<RheoOfficersForChargeTransferDto>>> GetRheoOfficersListForChargeTranserAsync(int departmentCode, int districtCode);
-        Task<Result<int>> SaveOfficerAsync(SaveOfficerDto dto, string createdBy, string clientIp);
-        Task<Result<ChargeTransferResultDto>> TransferChargeAsync(SaveOfficerChargeTransferDto dto, int userId, bool isAdmin, string clientIp);
-    }
 
-    public class OfficersRepository(IDbConnectionFactory dbFactory) : IOfficersRepository
+    public class OfficersRepository(MySqlConnectionFactory dbFactory)
     {
 
         public async Task<Result<List<DeptOfficersDto>>> GetDepartmentOfficersListByAsync(int departmentCode)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     designation_code AS DesignationCode,
                     designation_name AS DesignationName,
@@ -36,20 +22,15 @@ namespace HortiBts.Api.Repositories.Officers
                 FROM mas_designation md
                 WHERE md.department_code= @DepartmentCode
                 """;
-                var result = await connection.QueryAsync<DeptOfficersDto>(sql, new { DepartmentCode = departmentCode });
-                return Result<List<DeptOfficersDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<DeptOfficersDto>>.Failure($"Failed to fetch department officers: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<DeptOfficersDto>(sql, new { DepartmentCode = departmentCode });
+            return Result<List<DeptOfficersDto>>.Success(result.ToList());
+
         }
         public async Task<Result<List<RheoOfficersDto>>> GetAllOfficersListByAsync(int departmentCode)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT
                     mr.officer_code AS OfficerCode,
                     mr.name AS OfficerName,
@@ -71,20 +52,15 @@ namespace HortiBts.Api.Repositories.Officers
                     ORDER BY
                     mr.name
                 """;
-                var result = await connection.QueryAsync<RheoOfficersDto>(sql, new { DepartmentCode = departmentCode });
-                return Result<List<RheoOfficersDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<RheoOfficersDto>>.Failure($"Failed to fetch officers: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<RheoOfficersDto>(sql, new { DepartmentCode = departmentCode });
+            return Result<List<RheoOfficersDto>>.Success(result.ToList());
+
         }
         public async Task<Result<List<RheoOfficersDto>>> GetOfficersListByDistrictCodeAsync(int departmentCode, int districtCode)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT
                     mr.officer_code AS OfficerCode,
                     mr.name AS OfficerName,
@@ -108,21 +84,16 @@ namespace HortiBts.Api.Repositories.Officers
                     ORDER BY
                     mr.name
                 """;
-                var result = await connection.QueryAsync<RheoOfficersDto>(sql, new { DepartmentCode = departmentCode, DistrictCode = districtCode });
-                return Result<List<RheoOfficersDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<RheoOfficersDto>>.Failure($"Failed to fetch officers: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<RheoOfficersDto>(sql, new { DepartmentCode = departmentCode, DistrictCode = districtCode });
+            return Result<List<RheoOfficersDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<RheoOfficersDto>>> GetOfficersListBySubDistrictCodeAsync(int departmentCode, int subDistrictCode)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT
                     mr.officer_code AS OfficerCode,
                     mr.name AS OfficerName,
@@ -146,21 +117,16 @@ namespace HortiBts.Api.Repositories.Officers
                     ORDER BY
                     mr.name
                 """;
-                var result = await connection.QueryAsync<RheoOfficersDto>(sql, new { DepartmentCode = departmentCode, SubDistrictCode = subDistrictCode });
-                return Result<List<RheoOfficersDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<RheoOfficersDto>>.Failure($"Failed to fetch officers: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<RheoOfficersDto>(sql, new { DepartmentCode = departmentCode, SubDistrictCode = subDistrictCode });
+            return Result<List<RheoOfficersDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<RheoOfficersDto>>> GetOfficersListByVillageCodeAsync(int departmentCode, int villageCode)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT
                     mr.officer_code AS OfficerCode,
                     mr.name AS OfficerName,
@@ -184,21 +150,16 @@ namespace HortiBts.Api.Repositories.Officers
                     ORDER BY
                     mr.name
                 """;
-                var result = await connection.QueryAsync<RheoOfficersDto>(sql, new { DepartmentCode = departmentCode, VillageCode = villageCode });
-                return Result<List<RheoOfficersDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<RheoOfficersDto>>.Failure($"Failed to fetch officers: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<RheoOfficersDto>(sql, new { DepartmentCode = departmentCode, VillageCode = villageCode });
+            return Result<List<RheoOfficersDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<RheoOfficersPreviousAvailableVillagesDto>>> GetRheoOfficerPreviousAvailableVillagesListAsync(int officerCode, int flag)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                     SELECT 
                         ROW_NUMBER() OVER(
                     ORDER BY b.village_name) AS srno, b.village_code AS VillageCode, b.village_name AS VillageName, b.Halka AS Halka, b.subdistrict_code AS SubdistrictCode, rb.BlockNameEng AS SubdistrictName, b.DistCodeCensus AS DistrictCode, b.district_id AS DistrictId, b.DistrictName AS DistrictName, ovd.update_datetime AS last_assign_date
@@ -211,21 +172,16 @@ namespace HortiBts.Api.Repositories.Officers
                     AND ovd.flag= @Flag
                     ORDER BY b.village_name
                 """;
-                var result = await connection.QueryAsync<RheoOfficersPreviousAvailableVillagesDto>(sql, new { OfficerCode = officerCode, Flag = flag });
-                return Result<List<RheoOfficersPreviousAvailableVillagesDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<RheoOfficersPreviousAvailableVillagesDto>>.Failure($"Failed to fetch rheo officer's previously available villages: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<RheoOfficersPreviousAvailableVillagesDto>(sql, new { OfficerCode = officerCode, Flag = flag });
+            return Result<List<RheoOfficersPreviousAvailableVillagesDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<RheoOfficerMappedVillagesDto>>> GetRheoOfficerMappedVillagesListAsync(int departmentCode, int officerCode)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                     SELECT
                     b.village_code AS VillageCode,
                     b.village_lgd_code AS VillageLgdCode,
@@ -251,21 +207,16 @@ namespace HortiBts.Api.Repositories.Officers
                 ORDER BY
                     b.village_name
                 """;
-                var result = await connection.QueryAsync<RheoOfficerMappedVillagesDto>(sql, new { DepartmentCode = departmentCode, OfficerCode = officerCode });
-                return Result<List<RheoOfficerMappedVillagesDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<RheoOfficerMappedVillagesDto>>.Failure($"Failed to fetch rheo officer's mapped villages: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<RheoOfficerMappedVillagesDto>(sql, new { DepartmentCode = departmentCode, OfficerCode = officerCode });
+            return Result<List<RheoOfficerMappedVillagesDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<RheoOfficersForChargeTransferDto>>> GetRheoOfficersListForChargeTranserAsync(int departmentCode, int districtCode)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     mr.officer_code AS OfficerCode,
                     mr.name AS OfficerName,
@@ -299,13 +250,9 @@ namespace HortiBts.Api.Repositories.Officers
                 AND mr.usertype= @DepartmentCode
                 ORDER BY is_village_mapped desc,OfficerName asc
                 """;
-                var result = await connection.QueryAsync<RheoOfficersForChargeTransferDto>(sql, new { DepartmentCode = departmentCode, DistrictCode = districtCode });
-                return Result<List<RheoOfficersForChargeTransferDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<RheoOfficersForChargeTransferDto>>.Failure($"Failed to fetch rheo officer's list for charge transfer: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<RheoOfficersForChargeTransferDto>(sql, new { DepartmentCode = departmentCode, DistrictCode = districtCode });
+            return Result<List<RheoOfficersForChargeTransferDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<int>> SaveOfficerAsync(SaveOfficerDto dto, string createdBy, string clientIp)
@@ -371,11 +318,6 @@ namespace HortiBts.Api.Repositories.Officers
             {
                 tran.Rollback();
                 return Result<int>.Failure("यह अधिकारी या ग्राम मैपिंग पहले से मौजूद है।");
-            }
-            catch (Exception ex)
-            {
-                tran.Rollback();
-                return Result<int>.Failure($"Unable to save officer: {ex.Message}");
             }
         }
 
@@ -529,11 +471,6 @@ namespace HortiBts.Api.Repositories.Officers
             {
                 tran.Rollback();
                 return Result<ChargeTransferResultDto>.Failure("One or more villages are already mapped.");
-            }
-            catch (Exception ex)
-            {
-                tran.Rollback();
-                return Result<ChargeTransferResultDto>.Failure($"Unable to transfer charge: {ex.Message}");
             }
         }
     }

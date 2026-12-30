@@ -9,27 +9,21 @@ namespace HortiBts.Api.Controllers.Benefits
 {
     [Route("api/benefits")]
     [ApiController]
-    public class BenefitsController(IBenefitsRepository benefitsRepository, IHttpContextAccessor httpContextAccessor, ILogger<ComponentsController> logger) : ControllerBase
+    public class BenefitsController(BenefitsRepository benefitsRepository, IHttpContextAccessor httpContextAccessor) : ControllerBase
     {
         [HttpGet("benefits-types")]
         [EndpointSummary("Get all benefits types")]
         [EndpointDescription("Retrieves the list of all benefits types available in the system.")]
         public async Task<IActionResult> GetBenefits()
         {
-            try
-            {
-                var result = await benefitsRepository.GetBenefitsTypeAsync();
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await benefitsRepository.GetBenefitsTypeAsync();
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to load benefits types.");
-                return Problem(detail: "Failed to load benefits types.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
 
         [HttpGet("benefits-list")]
@@ -37,20 +31,14 @@ namespace HortiBts.Api.Controllers.Benefits
         [EndpointDescription("Retrieves the list of all benefits available in the system.")]
         public async Task<IActionResult> GetBenefitsList()
         {
-            try
-            {
-                var result = await benefitsRepository.GetBenefitsListAsync();
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await benefitsRepository.GetBenefitsListAsync();
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to load benefits list.");
-                return Problem(detail: "Failed to load benefits list.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
 
         [HttpGet("benefits-by-type")]
@@ -58,20 +46,13 @@ namespace HortiBts.Api.Controllers.Benefits
         [EndpointDescription("Retrieves the list of benefits for a specific benefit type.")]
         public async Task<IActionResult> GetBenefitsByType([FromQuery] int benefitTypeId)
         {
-            try
-            {
-                var result = await benefitsRepository.GetBenefitsByTypeAsync(benefitTypeId);
+            var result = await benefitsRepository.GetBenefitsByTypeAsync(benefitTypeId);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to load benefits by type.");
-                return Problem(detail: "Failed to load benefits by type.", statusCode: 500);
-            }
+            return Ok(result);
+
         }
 
         [HttpPost("save-benefit-data")]
@@ -79,47 +60,35 @@ namespace HortiBts.Api.Controllers.Benefits
         [EndpointDescription("Inserts a new benefit record linked to a benefit type.")]
         public async Task<IActionResult> SaveBenefitData([FromBody] AddBenefitDto dto)
         {
-            try
-            {
-                var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-                var insertedBy = User.Identity?.Name ?? "0"; // adjust to however you extract the logged-in user id/claim
+            var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-                var result = await benefitsRepository.SaveBenefitAsync(dto, insertedBy, clientIp);
+            var insertedBy = User.Identity?.Name ?? "0"; // adjust to however you extract the logged-in user id/claim
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await benefitsRepository.SaveBenefitAsync(dto, insertedBy, clientIp);
 
-                return Ok(result); // returns the new benefit_id, matching raw-value client expectation
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to save benefit data.");
-                return Problem(detail: "Failed to save benefit data.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result); // returns the new benefit_id, matching raw-value client expectation
+
         }
 
         [HttpPatch("{id}/flag")]
         [EndpointSummary("Toggle a benefit's active status")]
         public async Task<IActionResult> UpdateFlag(int id, [FromBody] UpdateFlagDto dto)
         {
-            try
-            {
-                var userId = User.Identity?.Name ?? "0";
-                var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-                var result = await benefitsRepository.UpdateFlagAsync(id, dto.Flag, userId, clientIp);
+            var userId = User.Identity?.Name ?? "0";
+            var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await benefitsRepository.UpdateFlagAsync(id, dto.Flag, userId, clientIp);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to update benefit flag.");
-                return Problem(detail: "Failed to update benefit flag.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
     }
 }

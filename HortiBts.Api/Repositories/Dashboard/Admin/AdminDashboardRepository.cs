@@ -5,55 +5,38 @@ using HortiBts.Shared.Dtos.Dashboard.Admin;
 
 namespace HortiBts.Api.Repositories.Dashboard.Admin;
 
-public interface IAdminDashboardRepository
-{
-    Task<Result<List<AdminDashboardCountDto>>> GetTotRHEOCountAsync();
-
-    Task<Result<List<AdminDashboardCountDto>>> GetTotRegFarmersCountAsync();
-
-    Task<Result<List<AdminDashboardCountDto>>> GetTotRegBacklogFarmersCountAsync(string finYear);
-
-    Task<Result<List<AdminApplicationDashboardDto>>> GetApplicationDashboardAsync(string finYear);
-}
-public class AdminDashboardRepository(IDbConnectionFactory dbFactory) : IAdminDashboardRepository
+public class AdminDashboardRepository(MySqlConnectionFactory dbFactory)
 {
     public async Task<Result<List<AdminDashboardCountDto>>> GetTotRHEOCountAsync()
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
 
-            const string sql = """
+        using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+
+        const string sql = """
             SELECT COUNT(1)
             FROM mas_raeo
             WHERE usertype = 3
             """;
 
-            var count = await connection.QuerySingleAsync<int>(sql);
+        var count = await connection.QuerySingleAsync<int>(sql);
 
-            return Result<List<AdminDashboardCountDto>>.Success(
-                new List<AdminDashboardCountDto>
-                {
+        return Result<List<AdminDashboardCountDto>>.Success(
+            new List<AdminDashboardCountDto>
+            {
                     new AdminDashboardCountDto
                     {
                         Count = count
                     }
-                });
-        }
-        catch (Exception ex)
-        {
-            return Result<List<AdminDashboardCountDto>>.Failure(
-                $"Failed to fetch Total RHEO Count: {ex.Message}");
-        }
+            });
+
     }
 
     public async Task<Result<List<AdminDashboardCountDto>>> GetTotRegFarmersCountAsync()
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
 
-            const string sql = """
+        using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+
+        const string sql = """
             SELECT COUNT(DISTINCT fd.hf_id)
             FROM farmer_detail_horti fd
             INNER JOIN mas_farmer_horti mf
@@ -64,32 +47,25 @@ public class AdminDashboardRepository(IDbConnectionFactory dbFactory) : IAdminDa
                 ON v.village_code = e.village_code
             """;
 
-            var count = await connection.QuerySingleAsync<int>(sql);
+        var count = await connection.QuerySingleAsync<int>(sql);
 
-            return Result<List<AdminDashboardCountDto>>.Success(
-                new List<AdminDashboardCountDto>
-                {
+        return Result<List<AdminDashboardCountDto>>.Success(
+            new List<AdminDashboardCountDto>
+            {
                     new AdminDashboardCountDto
                     {
                         Count = count
                     }
-                });
-        }
-        catch (Exception ex)
-        {
-            return Result<List<AdminDashboardCountDto>>.Failure(
-                $"Failed to fetch Total Registered Farmers Count: {ex.Message}");
-        }
+            });
+
     }
 
-    public async Task<Result<List<AdminDashboardCountDto>>> GetTotRegBacklogFarmersCountAsync(
-    string finYear)
+    public async Task<Result<List<AdminDashboardCountDto>>> GetTotRegBacklogFarmersCountAsync(string finYear)
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
 
-            const string sql = """
+        using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+
+        const string sql = """
             SELECT COUNT(DISTINCT fd.hf_id)
             FROM farmer_detail_horti fd
             INNER JOIN mas_farmer_horti mf
@@ -101,34 +77,28 @@ public class AdminDashboardRepository(IDbConnectionFactory dbFactory) : IAdminDa
             WHERE e.financial_year < @FinYear
             """;
 
-            var count = await connection.QuerySingleAsync<int>(
-                sql,
-                new { FinYear = finYear });
+        var count = await connection.QuerySingleAsync<int>(
+            sql,
+            new { FinYear = finYear });
 
-            return Result<List<AdminDashboardCountDto>>.Success(
-                new List<AdminDashboardCountDto>
-                {
+        return Result<List<AdminDashboardCountDto>>.Success(
+            new List<AdminDashboardCountDto>
+            {
                     new AdminDashboardCountDto
                     {
                         Count = count
                     }
-                });
-        }
-        catch (Exception ex)
-        {
-            return Result<List<AdminDashboardCountDto>>.Failure(
-                $"Failed to fetch Total Registered Backlog Farmers Count: {ex.Message}");
-        }
+            });
+
     }
 
     public async Task<Result<List<AdminApplicationDashboardDto>>> GetApplicationDashboardAsync(string finYear)
     {
-        try
-        {
-            using var connection =
-                dbFactory.CreateConnection(HortiDb.Bts);
 
-            const string sql = """
+        using var connection =
+            dbFactory.CreateConnection(HortiDb.Bts);
+
+        const string sql = """
             SELECT
                 COUNT(fa.application_id) AS TotalApplications,
 
@@ -163,17 +133,12 @@ public class AdminDashboardRepository(IDbConnectionFactory dbFactory) : IAdminDa
               AND fa.financial_year = @FinYear
             """;
 
-            var result =
-                await connection.QuerySingleAsync<AdminApplicationDashboardDto>(
-                    sql,
-                    new { FinYear = finYear });
+        var result =
+            await connection.QuerySingleAsync<AdminApplicationDashboardDto>(
+                sql,
+                new { FinYear = finYear });
 
-            return Result<List<AdminApplicationDashboardDto>>.Success(new List<AdminApplicationDashboardDto> { result });
-        }
-        catch (Exception ex)
-        {
-            return Result<List<AdminApplicationDashboardDto>>.Failure(
-                $"Failed to fetch application dashboard: {ex.Message}");
-        }
+        return Result<List<AdminApplicationDashboardDto>>.Success(new List<AdminApplicationDashboardDto> { result });
+
     }
 }

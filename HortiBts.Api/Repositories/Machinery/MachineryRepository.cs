@@ -5,21 +5,15 @@ using HortiBts.Shared.Dtos.Machinery;
 
 namespace HortiBts.Api.Repositories.Machinery
 {
-    public interface IMachineryRepository
-    {
-        /// <summary>Returns all machinery</summary>
-        Task<Result<List<MachineryDto>>> GetAllMachineryAsync();
-        Task<Result<List<MachineryCategoryDto>>> GetMachineryCategoryByItemCodeAsync(int itemCode);
-    }
 
-    public class MachineryRepository(IDbConnectionFactory dbFactory) : IMachineryRepository
+
+    public class MachineryRepository(MySqlConnectionFactory dbFactory)
     {
         public async Task<Result<List<MachineryDto>>> GetAllMachineryAsync()
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     mm.item_code AS ItemCode,
                     mm.item_name_en AS ItemNameEn,
@@ -27,21 +21,16 @@ namespace HortiBts.Api.Repositories.Machinery
                 FROM mas_item mm
                 WHERE mm.flag=1
                 """;
-                var result = await connection.QueryAsync<MachineryDto>(sql);
-                return Result<List<MachineryDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<MachineryDto>>.Failure($"Failed to fetch machinery: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<MachineryDto>(sql);
+            return Result<List<MachineryDto>>.Success(result.ToList());
+
         }
 
         public async Task<Result<List<MachineryCategoryDto>>> GetMachineryCategoryByItemCodeAsync(int itemCode)
         {
-            try
-            {
-                using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-                const string sql = """
+
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+            const string sql = """
                 SELECT 
                     mc.itemcategory_code AS ItemcategoryCode,
                     mc.itemcategory_name_en AS ItemcategoryNameEn,
@@ -50,13 +39,9 @@ namespace HortiBts.Api.Repositories.Machinery
                 WHERE mc.flag = 1
                 AND mc.item_code=@itemCode
                 """;
-                var result = await connection.QueryAsync<MachineryCategoryDto>(sql, new { itemCode });
-                return Result<List<MachineryCategoryDto>>.Success(result.ToList());
-            }
-            catch (Exception ex)
-            {
-                return Result<List<MachineryCategoryDto>>.Failure($"Failed to fetch machinery categories: {ex.Message}");
-            }
+            var result = await connection.QueryAsync<MachineryCategoryDto>(sql, new { itemCode });
+            return Result<List<MachineryCategoryDto>>.Success(result.ToList());
+
         }
     }
 }

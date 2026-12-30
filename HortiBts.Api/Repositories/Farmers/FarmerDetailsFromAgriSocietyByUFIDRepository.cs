@@ -5,19 +5,13 @@ using HortiBts.Shared.Dtos.Farmers;
 
 namespace HortiBts.Api.Repositories.Farmers;
 
-public interface IFarmerDetailsFromAgriSocietyByUFIDRepository
-{
-    Task<Result<List<FarmerDetailsFromAgriSocietyByUFIDDto>>> GetFarmersDetailsFromAgriSocietyByUFIDAsync(int ufId);
-}
-
-public class FarmerDetailsFromAgriSocietyByUFIDRepository(IDbConnectionFactory dbFactory, ILogger<FarmerDetailsFromAgriSocietyByUFIDRepository> logger) : IFarmerDetailsFromAgriSocietyByUFIDRepository
+public class FarmerDetailsFromAgriSocietyByUFIDRepository(MySqlConnectionFactory dbFactory)
 {
     public async Task<Result<List<FarmerDetailsFromAgriSocietyByUFIDDto>>> GetFarmersDetailsFromAgriSocietyByUFIDAsync(int ufId)
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.NewUfp);
-            const string sql = """
+
+        using var connection = dbFactory.CreateConnection(HortiDb.NewUfp);
+        const string sql = """
                 SELECT 
                     a.fs_id AS FsId,
                     a.uf_id AS UfId,
@@ -54,16 +48,11 @@ public class FarmerDetailsFromAgriSocietyByUFIDRepository(IDbConnectionFactory d
                 WHERE a.uf_id = @UfId
                 """;
 
-            var result = await connection.QuerySingleOrDefaultAsync<FarmerDetailsFromAgriSocietyByUFIDDto>(
-                sql,
-                new { UfId = ufId });
+        var result = await connection.QuerySingleOrDefaultAsync<FarmerDetailsFromAgriSocietyByUFIDDto>(
+            sql,
+            new { UfId = ufId });
 
-            return Result<List<FarmerDetailsFromAgriSocietyByUFIDDto>>.Success(result is null ? [] : [result]);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to fetch farmer details from agri for UF ID {UfId}", ufId);
-            return Result<List<FarmerDetailsFromAgriSocietyByUFIDDto>>.Failure($"Failed to fetch farmer details from agri society:  {ex.Message}");
-        }
+        return Result<List<FarmerDetailsFromAgriSocietyByUFIDDto>>.Success(result is null ? [] : [result]);
+
     }
 }

@@ -5,24 +5,14 @@ using HortiBts.Shared.Enums.Authentication;
 
 namespace HortiBts.Api.Repositories.Authentication
 {
-    public interface IAuthenticationRepository
-    {
-        Task<Result<LoginResponseDto>> LoginAsync(LoginType loginType, string loginId, string password);
-        Task<Result<LoginResponseDto>> RefreshTokenAsync(string refreshToken);
-        Task<Result<PasswordUpdateResult>> ChangeAdminPasswordAsync(string currentPassword, string newPassword);
-        Task<Result<PasswordUpdateResult>> ChangeDistrictPasswordAsync(string currentPassword, string newPassword);
-        Task<Result<PasswordUpdateResult>> ChangeRHEOPasswordAsync(string currentPassword, string newPassword);
-        Task<Result<PasswordUpdateResult>> ResetAdminPasswordAsync(string userId, string newPassword);
-        Task LogoutAsync(string? refreshToken = null);
-    }
 
-    internal class AuthenticationRepository(
-        ILoginRepository loginRepository,
-        ILoginHistoryRepository loginHistoryRepository,
-        IPasswordRepository passwordRepository,
-        IJwtTokenRepository jwtTokenRepository,
-        IRefreshTokenRepository refreshTokenRepository,
-        IHttpContextAccessor httpContextAccessor) : IAuthenticationRepository
+    public class AuthenticationRepository(
+        LoginRepository loginRepository,
+        LoginHistoryRepository loginHistoryRepository,
+        PasswordRepository passwordRepository,
+        JwtTokenRepository jwtTokenRepository,
+        RefreshTokenRepository refreshTokenRepository,
+        IHttpContextAccessor httpContextAccessor)
     {
 
         public async Task<Result<LoginResponseDto>> LoginAsync(LoginType loginType, string loginId, string password)

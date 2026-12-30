@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace HortiBts.Api.Controllers.ApplicationVerification
 {
     [Route("api/application-verification")]
-    public class ApplicationVerificationByRHEOController(IApproveRejectFarmerApplicationByRHEORepository repository, IHttpContextAccessor httpContextAccessor, ILogger<ApplicationVerificationByRHEOController> logger) : ControllerBase
+    public class ApplicationVerificationByRHEOController(ApproveRejectFarmerApplicationByRHEORepository repository, IHttpContextAccessor httpContextAccessor) : ControllerBase
     {
         [HttpPost("approve-reject-by-rheo")]
         [EndpointSummary("Approve or reject a farmer application by RHEO`")]
@@ -14,28 +14,22 @@ namespace HortiBts.Api.Controllers.ApplicationVerification
 
         public async Task<IActionResult> ApproveRejectByRHEO([FromBody] ApproveRejectNewFarmerApplicationRequestDto request)
         {
-            try
-            {
-                var userId = User.Identity?.Name ?? "0";
-                var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-                var result = await repository.ApproveRejectFarmerApplicationByRHEOAsync(
-                    request.ApplicationId,
-                    request.Status,
-                    request.Remark,
-                    clientIp,
-                    userId);
+            var userId = User.Identity?.Name ?? "0";
+            var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
 
-                if (!result.IsSuccess)
-                    return Problem(detail: result.Error, statusCode: 500);
+            var result = await repository.ApproveRejectFarmerApplicationByRHEOAsync(
+                request.ApplicationId,
+                request.Status,
+                request.Remark,
+                clientIp,
+                userId);
 
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Failed to approve or reject farmer application.");
-                return Problem("Failed to approve or reject farmer application.", statusCode: 500);
-            }
+            if (!result.IsSuccess)
+                return Problem(detail: result.Error, statusCode: 500);
+
+            return Ok(result);
+
         }
     }
 }

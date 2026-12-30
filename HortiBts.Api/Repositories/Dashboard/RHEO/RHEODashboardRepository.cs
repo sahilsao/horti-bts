@@ -5,45 +5,7 @@ using HortiBts.Shared.Dtos.Dashboard.RHEO;
 
 namespace HortiBts.Api.Repositories.Dashboard.RHEO;
 
-
-public interface IRHEODashboardRepository
-{
-    Task<Result<List<ApplicationRegistrationTrendDto>>> GetApplicationRegistrationTrendAsync(
-    int financialYear,
-    int? districtCode = null,
-    int? subDistrictCode = null,
-    int? officerCode = null,
-    int? villageCode = null);
-
-    Task<Result<List<ApplicationStatusDto>>> GetApplicationRegistrationStatusAsync(
-    int financialYear,
-    int? districtCode = null,
-    int? subDistrictCode = null,
-    int? officerCode = null,
-    int? villageCode = null);
-
-    Task<Result<List<ApplicationCategoryDto>>> GetApplicationCategoryCountAsync(
-    int financialYear,
-    int? districtCode = null,
-    int? subDistrictCode = null,
-    int? officerCode = null,
-    int? villageCode = null);
-
-    Task<Result<List<ApplicationSchemeDto>>> GetApplicationSchemeCountAsync(
-    int financialYear,
-    int? districtCode = null,
-    int? subDistrictCode = null,
-    int? officerCode = null,
-    int? villageCode = null);
-
-    Task<Result<List<RecentApplicationDto>>> GetRecentApplicationsAsync(
-    int financialYear,
-    int? districtCode,
-    int? subDistrictCode,
-    int? officerCode,
-    int? villageCode);
-}
-public class RHEODashboardRepository(IDbConnectionFactory dbFactory) : IRHEODashboardRepository
+public class RHEODashboardRepository(MySqlConnectionFactory dbFactory)
 {
     public async Task<Result<List<ApplicationRegistrationTrendDto>>> GetApplicationRegistrationTrendAsync(
     int financialYear,
@@ -52,11 +14,10 @@ public class RHEODashboardRepository(IDbConnectionFactory dbFactory) : IRHEODash
     int? officerCode = null,
     int? villageCode = null)
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
 
-            const string sql = """
+        using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+
+        const string sql = """
             SELECT
                 CONCAT(
                     MONTHNAME(fa.created_at),
@@ -95,24 +56,19 @@ public class RHEODashboardRepository(IDbConnectionFactory dbFactory) : IRHEODash
                 MONTH(fa.created_at);
             """;
 
-            var result = await connection.QueryAsync<ApplicationRegistrationTrendDto>(
-                sql,
-                new
-                {
-                    FinancialYear = financialYear,
-                    DistrictCode = districtCode,
-                    SubDistrictCode = subDistrictCode,
-                    OfficerCode = officerCode,
-                    VillageCode = villageCode
-                });
+        var result = await connection.QueryAsync<ApplicationRegistrationTrendDto>(
+            sql,
+            new
+            {
+                FinancialYear = financialYear,
+                DistrictCode = districtCode,
+                SubDistrictCode = subDistrictCode,
+                OfficerCode = officerCode,
+                VillageCode = villageCode
+            });
 
-            return Result<List<ApplicationRegistrationTrendDto>>.Success(result.ToList());
-        }
-        catch (Exception ex)
-        {
-            return Result<List<ApplicationRegistrationTrendDto>>.Failure(
-                $"Failed to fetch application trend: {ex.Message}");
-        }
+        return Result<List<ApplicationRegistrationTrendDto>>.Success(result.ToList());
+
     }
 
     public async Task<Result<List<ApplicationStatusDto>>> GetApplicationRegistrationStatusAsync(
@@ -122,11 +78,10 @@ public class RHEODashboardRepository(IDbConnectionFactory dbFactory) : IRHEODash
     int? officerCode = null,
     int? villageCode = null)
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
 
-            const string sql = """
+        using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+
+        const string sql = """
             SELECT
                 COUNT(fa.application_id) AS Total,
 
@@ -178,24 +133,19 @@ public class RHEODashboardRepository(IDbConnectionFactory dbFactory) : IRHEODash
               )
             """;
 
-            var result = await connection.QuerySingleAsync<ApplicationStatusDto>(
-                sql,
-                new
-                {
-                    FinancialYear = financialYear,
-                    DistrictCode = districtCode,
-                    SubDistrictCode = subDistrictCode,
-                    OfficerCode = officerCode,
-                    VillageCode = villageCode
-                });
+        var result = await connection.QuerySingleAsync<ApplicationStatusDto>(
+            sql,
+            new
+            {
+                FinancialYear = financialYear,
+                DistrictCode = districtCode,
+                SubDistrictCode = subDistrictCode,
+                OfficerCode = officerCode,
+                VillageCode = villageCode
+            });
 
-            return Result<List<ApplicationStatusDto>>.Success([result]);
-        }
-        catch (Exception ex)
-        {
-            return Result<List<ApplicationStatusDto>>.Failure(
-                $"Failed to fetch application status: {ex.Message}");
-        }
+        return Result<List<ApplicationStatusDto>>.Success([result]);
+
     }
 
     public async Task<Result<List<ApplicationCategoryDto>>> GetApplicationCategoryCountAsync(
@@ -205,11 +155,10 @@ public class RHEODashboardRepository(IDbConnectionFactory dbFactory) : IRHEODash
     int? officerCode = null,
     int? villageCode = null)
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
 
-            const string sql = """
+        using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+
+        const string sql = """
             SELECT
                 c.caste_name AS Category,
                 COUNT(DISTINCT fa.application_id) AS Count
@@ -238,22 +187,17 @@ public class RHEODashboardRepository(IDbConnectionFactory dbFactory) : IRHEODash
             ORDER BY c.caste_name;
             """;
 
-            var result = await connection.QueryAsync<ApplicationCategoryDto>(sql, new
-            {
-                FinancialYear = financialYear,
-                DistrictCode = districtCode,
-                SubDistrictCode = subDistrictCode,
-                OfficerCode = officerCode,
-                VillageCode = villageCode
-            });
-
-            return Result<List<ApplicationCategoryDto>>.Success(result.ToList());
-        }
-        catch (Exception ex)
+        var result = await connection.QueryAsync<ApplicationCategoryDto>(sql, new
         {
-            return Result<List<ApplicationCategoryDto>>.Failure(
-                $"Failed to fetch application category count: {ex.Message}");
-        }
+            FinancialYear = financialYear,
+            DistrictCode = districtCode,
+            SubDistrictCode = subDistrictCode,
+            OfficerCode = officerCode,
+            VillageCode = villageCode
+        });
+
+        return Result<List<ApplicationCategoryDto>>.Success(result.ToList());
+
     }
 
     public async Task<Result<List<ApplicationSchemeDto>>> GetApplicationSchemeCountAsync(
@@ -263,11 +207,10 @@ public class RHEODashboardRepository(IDbConnectionFactory dbFactory) : IRHEODash
     int? officerCode = null,
     int? villageCode = null)
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
 
-            const string sql = """
+        using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+
+        const string sql = """
             SELECT
                 msh.scheme_name AS SchemeName,
                 COUNT(tsd.sd_id) AS Count
@@ -296,22 +239,17 @@ public class RHEODashboardRepository(IDbConnectionFactory dbFactory) : IRHEODash
             ORDER BY msh.scheme_name;
             """;
 
-            var result = await connection.QueryAsync<ApplicationSchemeDto>(sql, new
-            {
-                FinancialYear = financialYear,
-                DistrictCode = districtCode,
-                SubDistrictCode = subDistrictCode,
-                OfficerCode = officerCode,
-                VillageCode = villageCode
-            });
-
-            return Result<List<ApplicationSchemeDto>>.Success(result.ToList());
-        }
-        catch (Exception ex)
+        var result = await connection.QueryAsync<ApplicationSchemeDto>(sql, new
         {
-            return Result<List<ApplicationSchemeDto>>.Failure(
-               $"Failed to fetch application scheme count: {ex.Message}");
-        }
+            FinancialYear = financialYear,
+            DistrictCode = districtCode,
+            SubDistrictCode = subDistrictCode,
+            OfficerCode = officerCode,
+            VillageCode = villageCode
+        });
+
+        return Result<List<ApplicationSchemeDto>>.Success(result.ToList());
+
     }
 
     public async Task<Result<List<RecentApplicationDto>>> GetRecentApplicationsAsync(
@@ -321,11 +259,10 @@ public class RHEODashboardRepository(IDbConnectionFactory dbFactory) : IRHEODash
     int? officerCode,
     int? villageCode)
     {
-        try
-        {
-            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
 
-            const string sql = """
+        using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+
+        const string sql = """
             SELECT
                 fa.application_id AS ApplicationId,
                 mf.farmer_name_eng AS FarmerName,
@@ -366,22 +303,17 @@ public class RHEODashboardRepository(IDbConnectionFactory dbFactory) : IRHEODash
             LIMIT 10;
             """;
 
-            var result = (await connection.QueryAsync<RecentApplicationDto>(
-                sql, new
-                {
-                    FinancialYear = financialYear,
-                    DistrictCode = districtCode,
-                    SubDistrictCode = subDistrictCode,
-                    OfficerCode = officerCode,
-                    VillageCode = villageCode
-                }));
+        var result = (await connection.QueryAsync<RecentApplicationDto>(
+            sql, new
+            {
+                FinancialYear = financialYear,
+                DistrictCode = districtCode,
+                SubDistrictCode = subDistrictCode,
+                OfficerCode = officerCode,
+                VillageCode = villageCode
+            }));
 
-            return Result<List<RecentApplicationDto>>.Success(result.ToList());
-        }
-        catch (Exception ex)
-        {
-            return Result<List<RecentApplicationDto>>.Failure(
-                $"Failed to fetch recent applications: {ex.Message}");
-        }
+        return Result<List<RecentApplicationDto>>.Success(result.ToList());
+
     }
 }

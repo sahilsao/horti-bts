@@ -4,12 +4,8 @@ using HortiBts.Shared.Dtos.Notices;
 
 namespace HortiBts.Api.Repositories.Notices;
 
-public interface INoticeDocRepository
-{
-    Task<IEnumerable<NoticeDocDto>> GetByNoticeIdAsync(int noticeId);
-}
 
-public class NoticeDocRepository(IDbConnectionFactory connectionFactory) : INoticeDocRepository
+public class NoticeDocRepository(MySqlConnectionFactory connectionFactory)
 {
     public async Task<IEnumerable<NoticeDocDto>> GetByNoticeIdAsync(int noticeId)
     {
