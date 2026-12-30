@@ -93,5 +93,5 @@ public class SubmitApplicationResult
     public long UfId { get; set; }
     public long ApplicationId { get; set; }
     public string? ViewToken { get; set; }
-    
+
 }

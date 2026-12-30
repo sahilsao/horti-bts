@@ -6,7 +6,7 @@ using HortiBts.Shared.Enums.Authentication;
 namespace HortiBts.Api.Repositories.Authentication
 {
 
-    public class PasswordRepository(MySqlConnectionFactory dbFactory, IHttpContextAccessor httpContextAccessor) 
+    public class PasswordRepository(MySqlConnectionFactory dbFactory, IHttpContextAccessor httpContextAccessor)
     {
         public async Task<PasswordUpdateResult> UpdateAdminPasswordAsync(string userId, string currentPassword, string newPassword)
         {

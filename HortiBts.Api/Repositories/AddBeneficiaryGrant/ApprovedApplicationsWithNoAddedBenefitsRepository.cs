@@ -207,6 +207,6 @@ public class ApprovedApplicationsWithNoAddedBenefitsRepository(MySqlConnectionFa
         catch (MySqlException ex) when (ex.Number == 1062)
         {
             return Result<int>.Failure("Grant already added for this application.");
-        }        
+        }
     }
 }

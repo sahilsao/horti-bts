@@ -6,7 +6,7 @@ using HortiBts.Shared.Dtos.ApplicationVerification.OldApplication;
 namespace HortiBts.Api.Repositories.ApplicationVerification.OldApplication;
 
 
-public class SchemeTypeWiseOldFarmerVerificationRepository(    MySqlConnectionFactory connectionFactory)
+public class SchemeTypeWiseOldFarmerVerificationRepository(MySqlConnectionFactory connectionFactory)
 {
     public async Task<Result<List<SchemeTypeWiseOldApplicationsListDto>>> GetSchemeTypeWiseOldFarmerVerificationAsync(
         int districtCode,
