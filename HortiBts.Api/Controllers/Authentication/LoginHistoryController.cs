@@ -41,10 +41,8 @@ namespace HortiBts.Api.Controllers.Authentication
         [EndpointDescription("Logs out a user by updating their login history using the specified login history ID.")]
         public async Task<IActionResult> Logout(long loginHistoryId)
         {
-
             await repository.LogoutAsync(loginHistoryId);
             return Ok(Result.Success());
-
         }
     }
 }
