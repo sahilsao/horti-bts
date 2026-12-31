@@ -7,7 +7,7 @@ namespace HortiBts.Api.Controllers.Authentication;
 
 [ApiController]
 [Route("api/authentication")]
-public class AuthenticationController(AuthenticationRepository AuthenticationRepository) : ControllerBase
+public class AuthenticationController(AuthenticationRepository AuthenticationRepository, CaptchaService captcha) : ControllerBase
 {
     [HttpPost("login")]
     [AllowAnonymous]
@@ -15,6 +15,8 @@ public class AuthenticationController(AuthenticationRepository AuthenticationRep
     [EndpointDescription("Authenticates a user using their login type, user ID, and password, and returns authentication tokens on successful login.")]
     public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
     {
+        if (!captcha.Verify(request.CaptchaId, request.CaptchaInput))
+            return BadRequest("Incorrect captcha.");
 
         var result = await AuthenticationRepository.LoginAsync(
             request.LoginType,

@@ -9,7 +9,9 @@ namespace HortiBts.Shared.Dtos.Authentication
         public string UserId { get; set; } = "";
 
         public string Password { get; set; } = "";
+        public string CaptchaId { get; set; } = "";
 
+        public string CaptchaInput { get; set; } = "";
         public bool ForceLogout { get; init; } = false;
     }
 }

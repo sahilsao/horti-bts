@@ -22,6 +22,9 @@ public sealed class CaptchaService(IMemoryCache cache)
         return (id, "data:image/svg+xml;base64," + Convert.ToBase64String(Encoding.UTF8.GetBytes(svg)));
     }
 
+    public void Restore(string id, string text) =>
+   cache.Set($"captcha:{id}", text.Trim(), TimeSpan.FromMinutes(2));
+
     // single use: the entry is removed on the first check, right or wrong
     public bool Verify(string? id, string? text)
     {

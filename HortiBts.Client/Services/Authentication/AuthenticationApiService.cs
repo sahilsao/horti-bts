@@ -9,7 +9,7 @@ namespace HortiBts.Client.Services.Authentication
     {
         private readonly TokenAuthenticationStateProvider _authStateProvider = (TokenAuthenticationStateProvider)authStateProvider;
 
-        public async Task<Result<LoginResponseDto>> LoginAsync(LoginType loginType, string userId, string password)
+        public async Task<Result<LoginResponseDto>> LoginAsync(LoginType loginType, string userId, string password, string captchaId, string captchaInput)
         {
             try
             {
@@ -17,7 +17,9 @@ namespace HortiBts.Client.Services.Authentication
                 {
                     LoginType = loginType,
                     UserId = userId,
-                    Password = password
+                    Password = password,
+                    CaptchaId = captchaId,
+                    CaptchaInput = captchaInput
                 });
                 if (!response.IsSuccessStatusCode)
                 {

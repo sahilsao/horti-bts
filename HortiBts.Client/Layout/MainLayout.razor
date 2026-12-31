@@ -1,12 +1,14 @@
 @using HortiBts.Client.MultiLanguage
 @using HortiBts.Client.Services.Authentication
 @using HortiBts.Client.Services.Common
+@using HortiBts.Shared.Enums.Authentication
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Authorization
 @using MudBlazor
 
 @inject LanguageService Lang
 @inject AuthenticationApiService AuthService
+@inject LoginHistoryApiService LoginHistoryService
 @inject LocalStorageService Storage
 @inject NavigationManager Nav
 @inject IDialogService DialogService
@@ -71,8 +73,8 @@
         </MudTooltip>
 
         <!-- Settings -->
-        <MudTooltip Text="@Lang.Text("Log Out", "लॉग आउट")">      
-            <MudIconButton Icon="@Icons.Material.Filled.Logout" Color="Color.Primary" OnClick="Logout" />       
+        <MudTooltip Text="@Lang.Text("Log Out", "लॉग आउट")">
+            <MudIconButton Icon="@Icons.Material.Filled.Logout" Color="Color.Primary" OnClick="Logout" />
         </MudTooltip>
 
     </MudAppBar>
@@ -240,6 +242,15 @@
 
         if (result == true)
         {
+            var active = await LoginHistoryService.GetActiveLoginAsync(
+                Convert.ToInt16(_currentUser.UserId),
+                Convert.ToInt16(_currentUser.UserType).ToString());
+
+            if (active.IsSuccess && active.Data?.LoginHistoryId is long loginHistoryId)
+            {
+                await LoginHistoryService.LogoutAsync(loginHistoryId);
+            }
+
             await AuthService.LogoutAsync();
             Nav.NavigateTo("login", replace: true);
         }

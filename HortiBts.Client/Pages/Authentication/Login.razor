@@ -20,12 +20,9 @@
 <PageTitle>@Lang.Text("Login", "लॉगिन")</PageTitle>
 <MudStack AlignItems="AlignItems.Center" Justify="Justify.Center" Style="min-height:calc(100vh - 64px);">
     <MudGrid Justify="Justify.FlexEnd">
-        <MudHidden Breakpoint="Breakpoint.Lg" Invert >
+        <MudHidden Breakpoint="Breakpoint.Lg" Invert>
             <MudItem sm="5" Class="ml-15 mt-10">
-                <MudImage Src="images/illustrations/login.svg"
-                          Alt="Background"
-                          Width="400"
-                          Fluid  />
+                <MudImage Src="images/illustrations/login.svg" Alt="Background" Width="400" Fluid />
             </MudItem>
         </MudHidden>
         <MudSpacer />
@@ -262,13 +259,18 @@
             var result = await AuthService.LoginAsync(
                 _loginModel.LoginType,
                 _loginModel.UserId!,
-                _loginModel.Password!);
+                _loginModel.Password!,
+                _captchaId,
+                _captchaInput);
 
             if (!result.IsSuccess)
             {
-                Console.WriteLine($"Login failed: {result.Error}"); // temporary
-                Snackbar.Add(Lang.Text("Invalid User ID or Password!", "अमान्य यूजर आईडी या पासवर्ड!"), Severity.Error);
+                Snackbar.Add(Lang.Text("Login failed. Check your User ID, password and captcha.",
+                    "लॉगिन विफल। यूजर आईडी, पासवर्ड और कैप्चा जांचें।"), Severity.Error);
+                _captchaInput = string.Empty;
+                await _captcha!.RefreshAsync(); // the old captcha is used up
                 return;
+            
             }
             
             var data = result.Data!;
