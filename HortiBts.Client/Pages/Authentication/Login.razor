@@ -249,7 +249,7 @@
                         _ => ""
                     });
 
-                if (active.IsSuccess)
+                if (active.IsSuccess && active.Data?.LoginHistoryId is long loginHistoryId)
                 {
                     await LoginHistoryService.LogoutAsync(active.Data!.LoginHistoryId);
                 }
