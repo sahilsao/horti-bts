@@ -4,15 +4,7 @@ using Microsoft.AspNetCore.Components.Authorization;
 using System.Security.Claims;
 
 namespace HortiBts.Client.Services.Authentication
-{
-    public interface IUserContextService
-    {
-        Task<CurrentUserInfo> GetCurrentUserAsync();
-        string GetUserRoleText(CurrentUserInfo currentUser);
-        string GetUserNameText(CurrentUserInfo currentUser);
-        string GetRheoUserDistrictCode(CurrentUserInfo currentUser);
-        string GetRheoUserSubDistrictCode(CurrentUserInfo currentUser);
-    }
+{ 
 
     public record CurrentUserInfo(
         string UserId,
@@ -22,7 +14,7 @@ namespace HortiBts.Client.Services.Authentication
         string DistrictCode = "",
         string SubDistrictCode = "");
 
-    public class UserContextService : IUserContextService, IDisposable
+    public class UserContextService : IDisposable
     {
         private readonly AuthenticationStateProvider authStateProvider;
         private readonly LanguageService lang;
