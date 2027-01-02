@@ -19,15 +19,11 @@ namespace HortiBts.Client.Services.Authentication
 
                 var identity = new ClaimsIdentity();
 
-                if (!string.IsNullOrWhiteSpace(token) && !IsExpired(token))
+                if (!string.IsNullOrWhiteSpace(token)
+                 && (!IsExpired(token) || await GetRefreshTokenAsync() is not null))
                 {
                     identity = new ClaimsIdentity(ParseClaimsFromJwt(token), "jwt");
                 }
-                else if (!string.IsNullOrWhiteSpace(token))
-                {
-                    await js.InvokeVoidAsync("localStorage.removeItem", AccessTokenKey);
-                }
-
                 return new AuthenticationState(new ClaimsPrincipal(identity));
             }
             catch (Exception ex) when (ex is JSException or InvalidOperationException)

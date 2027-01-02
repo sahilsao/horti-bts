@@ -22,7 +22,6 @@ namespace HortiBts.Api.Controllers.AddBeneficiaryGrant
 
             return Ok(result);
 
-
         }
 
         [HttpGet("with-no-added-benefits-by-application-id")]

@@ -3,6 +3,16 @@
 
 <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy"
+      content="default-src 'self';
+               base-uri 'self';
+               object-src 'none';
+               form-action 'self';
+               script-src 'self' 'wasm-unsafe-eval';
+               style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+               font-src 'self' https://fonts.gstatic.com;
+               img-src 'self' data: blob:;
+               connect-src 'self' http://localhost:5170 ws://localhost:*;" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HortiBts.Client</title>
     <base href="/">
@@ -62,13 +72,8 @@
     </div>
     <script src="_content/MudBlazor/MudBlazor.min.js"></script>
     <script src="js/filedownload.js"></script>
+    <script src="js/app.js"></script>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
-    <script>
-        //scrollAndFocus function to scroll to the element and focus on it
-        window.scrollAndFocus = (element) => {
-            element.scrollIntoView({ behavior: "smooth", block: "center" });
-        };
-    </script>
 </body>
 
 </html>

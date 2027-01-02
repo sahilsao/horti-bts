@@ -160,18 +160,16 @@ namespace HortiBts.Api.Repositories.Authentication
             return token.IsActive ? token : null;
         }
 
-        public async Task RevokeAsync(RefreshTokenRecord token, string? replacedByHash = null)
+        public async Task<bool> RevokeAsync(RefreshTokenRecord token)
         {
-            const string sql = """
-            DELETE FROM refresh_tokens
-            WHERE id = @Id
-            """;
-
             using var connection = dbFactory.CreateConnection(HortiDb.Bts);
 
-            await connection.ExecuteAsync(sql, new { token.Id });
-        }
+            var rows = await connection.ExecuteAsync(
+                "DELETE FROM refresh_tokens WHERE id = @Id",
+                new { token.Id });
 
+            return rows == 1;
+        }
         public async Task RevokeAllForUserAsync(string userId)
         {
             const string sql = """

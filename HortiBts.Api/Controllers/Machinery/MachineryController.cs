@@ -1,10 +1,12 @@
 using HortiBts.Api.Repositories.Machinery;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.Machinery
 {
     [Route("api/machinery")]
     [ApiController]
+    [AllowAnonymous]
     public class MachineryController(MachineryRepository machineryRepository) : ControllerBase
     {
         [HttpGet("all-machinery")]

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace HortiBts.Api.Controllers.ApplicationVerification
 {
 
-    [Route("api/district")]
+    [Route("api/old-application-verification")]
     [ApiController]
     public class SchemeTypeWiseOldFarmerVerificationController(SchemeTypeWiseOldFarmerVerificationRepository repository) : ControllerBase
     {

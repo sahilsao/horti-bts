@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components.Authorization;
 using System.Security.Claims;
 
 namespace HortiBts.Client.Services.Authentication
-{ 
+{
 
     public record CurrentUserInfo(
         string UserId,

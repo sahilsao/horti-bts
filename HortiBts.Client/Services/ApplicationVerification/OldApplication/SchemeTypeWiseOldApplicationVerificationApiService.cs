@@ -16,7 +16,7 @@ public class SchemeTypeWiseOldApplicationVerificationApiService(HttpClient http)
 
         try
         {
-            var url = $"api/district/scheme-type-wise-old-applications" +
+            var url = $"api/old-application-verification/scheme-type-wise-old-applications" +
                        $"?districtCode={districtCode}" +
                        $"&subDistrictCode={subDistrictCode}" +
                        $"&villageCode={villageCode}" +

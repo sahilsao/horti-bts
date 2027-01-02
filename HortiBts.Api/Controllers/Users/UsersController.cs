@@ -1,5 +1,6 @@
 ﻿using HortiBts.Api.Helpers;
 using HortiBts.Api.Repositories.Users;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.Users
@@ -11,6 +12,7 @@ namespace HortiBts.Api.Controllers.Users
         [HttpGet("district/login-users")]
         [EndpointSummary("Get all districts users")]
         [EndpointDescription("Retrieves the list of all districts login users.")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetDistrictsUsers(int departmentCode, int userType)
         {
 
@@ -26,6 +28,7 @@ namespace HortiBts.Api.Controllers.Users
         [HttpPost("district/reset-password")]
         [EndpointSummary("Reset password for districts users")]
         [EndpointDescription("Resets the password for districts login users.")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DistrictResetPassword([FromQuery] int districtCode, [FromQuery] int departmentCode, [FromQuery] int userType)
         {
 
@@ -50,6 +53,7 @@ namespace HortiBts.Api.Controllers.Users
         }
 
         [HttpPost("shdo/reset-password")]
+        [Authorize(Roles = "Admin")]
         [EndpointSummary("Reset password for shdo users")]
         [EndpointDescription("Resets the password for shdo login users.")]
         public async Task<IActionResult> ShdoResetPassword([FromQuery] int officerCode, [FromQuery] int userType)
@@ -76,6 +80,7 @@ namespace HortiBts.Api.Controllers.Users
         }
 
         [HttpPost("rheo/reset-password")]
+        [Authorize(Roles = "Admin")]
         [EndpointSummary("Reset password for rheo users")]
         [EndpointDescription("Resets the password for rheo login users.")]
         public async Task<IActionResult> RheoResetPassword([FromQuery] int officerCode, [FromQuery] int userType)

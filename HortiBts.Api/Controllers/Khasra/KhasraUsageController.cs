@@ -1,10 +1,12 @@
 using HortiBts.Api.Repositories.Khasra;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.Khasra
 {
     [Route("api/farmer-details")]
     [ApiController]
+    [AllowAnonymous]
     public class KhasraUsageController(KhasraUsageRepository _khasraUsageRepository) : ControllerBase
     {
         [HttpGet("khasra-usage-for-backlog-registration")]

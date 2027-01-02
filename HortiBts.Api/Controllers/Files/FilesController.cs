@@ -1,16 +1,16 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.StaticFiles;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.Files;
 
 // Serves files straight from wwwroot/docs/{scheme_files|notification_files|manual_files},
 // forcing a download (Content-Disposition: attachment)
-[ApiController]
+
 [Route("api/files")]
+[ApiController]
+[AllowAnonymous]
 public class FilesController(IWebHostEnvironment env) : ControllerBase
 {
-    private static readonly FileExtensionContentTypeProvider ContentTypeProvider = new();
-
     // GET api/files/scheme/{fileName}
     // Files at: wwwroot/docs/scheme_files/{fileName}
     [HttpGet("scheme/{fileName}")]
@@ -89,15 +89,6 @@ public class FilesController(IWebHostEnvironment env) : ControllerBase
             return NotFound();
         }
 
-        if (!ContentTypeProvider.TryGetContentType(
-                fullPath,
-                out var contentType))
-        {
-            contentType = "application/octet-stream";
-        }
-
-        var bytes = System.IO.File.ReadAllBytes(fullPath);
-
-        return File(bytes, contentType, safeFileName);
+        return PhysicalFile(fullPath, "application/pdf", safeFileName);
     }
 }

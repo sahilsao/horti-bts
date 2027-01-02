@@ -2,6 +2,7 @@
 using HortiBts.Api.Repositories.Schemes;
 using HortiBts.Shared.Dtos.Flag;
 using HortiBts.Shared.Dtos.Schemes;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.Schemes;
@@ -15,6 +16,7 @@ public class SchemesController(SchemeRepository repository, IHttpContextAccessor
     [HttpGet("schemes-by-type")]
     [EndpointSummary("Get schemes by type")]
     [EndpointDescription("Retrieves the list of schemes based on the specified scheme type. Use 1 for state-sponsored schemes and 2 for centrally sponsored schemes.")]
+    [AllowAnonymous]
     public async Task<ActionResult<IEnumerable<SchemeDto>>> GetByType([FromQuery] int stId)
     {
 
@@ -26,6 +28,7 @@ public class SchemesController(SchemeRepository repository, IHttpContextAccessor
     [HttpGet("schemes-types")]
     [EndpointSummary("Get schemes types")]
     [EndpointDescription("Retrieves the list of available schemes types.")]
+    [Authorize]
     public async Task<ActionResult<IEnumerable<SchemeTypeDto>>> GetSchemesTypes()
     {
 
@@ -41,6 +44,7 @@ public class SchemesController(SchemeRepository repository, IHttpContextAccessor
     [HttpGet("schemes-list")]
     [EndpointSummary("Get schemes list")]
     [EndpointDescription("Retrieves the list of available schemes.")]
+    [Authorize]
     public async Task<ActionResult<IEnumerable<SchemeDto>>> GetSchemesList()
     {
 
@@ -57,6 +61,7 @@ public class SchemesController(SchemeRepository repository, IHttpContextAccessor
     [EndpointSummary("Save a new scheme")]
     [EndpointDescription("Inserts a new scheme record, optionally with a PDF attachment.")]
     [RequestSizeLimit(2 * 1024 * 1024 + 1024)] // 2MB file + small buffer
+    [Authorize]
     public async Task<IActionResult> SaveSchemeData([FromForm] AddSchemeDto dto, [FromForm] IFormFile? file)
     {
         var fileValidation = ValidatePdf(file, required: true);
@@ -80,6 +85,7 @@ public class SchemesController(SchemeRepository repository, IHttpContextAccessor
     [EndpointSummary("Update an existing scheme")]
     [EndpointDescription("Updates a scheme record, optionally replacing its PDF attachment.")]
     [RequestSizeLimit(2 * 1024 * 1024 + 1024)]
+    [Authorize]
     public async Task<IActionResult> UpdateSchemeData([FromForm] AddSchemeDto dto, [FromForm] IFormFile? file)
     {
         if (dto.SchemeId is null or 0)
@@ -105,6 +111,7 @@ public class SchemesController(SchemeRepository repository, IHttpContextAccessor
     [HttpPatch("{id}/beneficiary-flag")]
     [EndpointSummary("Toggle a scheme's beneficiary flag")]
     [EndpointDescription("Toggles the beneficiary flag for a specific scheme.")]
+    [Authorize]
     public async Task<IActionResult> UpdateBeneficiaryFlag(int id, [FromBody] UpdateFlagDto dto)
     {
         var userId = User.Identity?.Name ?? "0";
@@ -122,6 +129,7 @@ public class SchemesController(SchemeRepository repository, IHttpContextAccessor
     [HttpPatch("{id}/active-flag")]
     [EndpointSummary("Toggle a scheme's active flag")]
     [EndpointDescription("Toggles the active flag for a specific scheme.")]
+    [Authorize]
     public async Task<IActionResult> UpdateActiveFlag(int id, [FromBody] UpdateFlagDto dto)
     {
         var userId = User.Identity?.Name ?? "0";

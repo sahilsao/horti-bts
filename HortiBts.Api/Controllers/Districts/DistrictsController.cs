@@ -1,15 +1,17 @@
 ﻿using HortiBts.Api.Repositories.Districts;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.Districts
 {
-    [Route("api/[controller]")]
+    [Route("api/districts")]
     [ApiController]
     public class DistrictsController(DistrictsRepository districtRepository) : ControllerBase
     {
         [HttpGet]
         [EndpointSummary("Get all districts")]
         [EndpointDescription("Retrieves the list of all districts.")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetDistricts()
         {
 
@@ -25,6 +27,7 @@ namespace HortiBts.Api.Controllers.Districts
         [HttpGet("by-state-code")]
         [EndpointSummary("Get all districts by state code")]
         [EndpointDescription("Retrieves the list of all districts by state cod.")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetDistrictsByStateCode([FromQuery] int stateCode)
         {
 

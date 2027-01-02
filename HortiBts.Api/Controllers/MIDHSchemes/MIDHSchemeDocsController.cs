@@ -1,11 +1,13 @@
 ﻿using HortiBts.Api.Repositories.MIDHSchemes;
 using HortiBts.Shared.Dtos.MIDHSchemes;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.MIDHSchemes;
 
-[ApiController]
 [Route("api/midh-schemes")]
+[ApiController]
+[AllowAnonymous]
 public class MIDHSchemeDocsController(MIDHSchemeDocRepository repository) : ControllerBase
 {
     // GET api/midh-schemes/{schemeId}/documents

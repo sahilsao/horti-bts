@@ -1,4 +1,5 @@
 ﻿using HortiBts.Shared.Dtos.Schemes;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.Gallery
@@ -17,6 +18,7 @@ namespace HortiBts.Api.Controllers.Gallery
         ];
 
         [HttpGet]
+        [AllowAnonymous]
         [EndpointSummary("Get scheme gallery images")]
         [EndpointDescription("Retrieves the list of available scheme gallery images along with their file names and URLs.")]
         public ActionResult<IEnumerable<SchemesGalleryDto>> GetImages()

@@ -53,8 +53,9 @@ namespace HortiBts.Api.Repositories.Authentication
                     FROM tbl_login
                     WHERE district_code = 100
                       AND department_code = 3
+                      AND district_code = @LoginId
                     """,
-                    new { }
+                    new { LoginId = loginId }
                 ),
 
                 LoginType.District => (

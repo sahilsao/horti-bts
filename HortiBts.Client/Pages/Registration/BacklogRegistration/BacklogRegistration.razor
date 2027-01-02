@@ -371,11 +371,13 @@
                             </MudItem>
 
                             <MudItem xs="12" sm="4">
+                                <div @onpaste:preventDefault @oncopy:preventDefault>
                                 <MudTextField T="string" @ref="_confirmAccountField" @bind-Value="_confirmAccountNo" Immediate
                                               Label="@Lang.Text("Confirm Account Number", "खाता क्रमांक की पुष्टि करें")" MaxLength="17"
                                               InputMode="InputMode.numeric" Variant="Variant.Outlined"
                                               Validation="@V.ConfirmAccountNo(() => _accountNo)" ReadOnly="@Locked("confirmAccountField")"
-                                              Required onpaste="return false" oncopy="return false" />
+                                              Required />
+                                </div>              
                             </MudItem>
                         }
                     </MudGrid>

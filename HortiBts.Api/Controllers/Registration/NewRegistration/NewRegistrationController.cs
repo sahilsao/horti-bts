@@ -4,6 +4,7 @@ using HortiBts.Shared.Dtos.Registration.NewRegistration;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace HortiBts.Api.Controllers.NewRegistration
 {
@@ -14,6 +15,7 @@ namespace HortiBts.Api.Controllers.NewRegistration
         [HttpGet("check-beneficiary-last-year-data")]
         [EndpointSummary("check beneficiary last year data")]
         [EndpointDescription("checks the beneficiary last year data.")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetBeneficiaryHistoryCheck([FromQuery] int ufId, [FromQuery] string khasraNo, [FromQuery] string componentId, [FromQuery] string villageCode)
         {
 
@@ -47,29 +49,30 @@ namespace HortiBts.Api.Controllers.NewRegistration
             return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
 
-        [HttpGet("application-detail/{applicationId:long}")]
-        [EndpointSummary("Gets the application detail for specified application id")]
-        [EndpointDescription("Gets the application detail for specified application id.")]
-        [AllowAnonymous]
-        public async Task<IActionResult> GetApplicationDetail(long applicationId)
-        {
-            var result = await newRegistrationRepository.GetApplicationDetailAsync(applicationId);
-            return result.IsSuccess ? Ok(result) : NotFound(result);
-        }
-
         [HttpPost("application-detail")]
-        [EndpointSummary("Gets the application detail for specified application id with aadhaar for verification")]
-        [EndpointDescription("Gets the application detail for specified application id with aadhaar for verification.")]
         [AllowAnonymous]
-        public async Task<IActionResult> GetApplicationDetail([FromBody] ApplicationDetailRequest req)
+        [EnableRateLimiting("lookup")]
+        [EndpointSummary("Get application detail")]
+        [EndpointDescription("Returns application details after verifying the application number and Aadhaar last 4 digits.")]
+        public async Task<IActionResult> GetApplicationDetail([FromBody] ApplicationDetailRequest req, [FromServices] IMemoryCache cache)
         {
-            var allowed = await newRegistrationRepository
-                .ApplicationMatchesLast4Async(req.ApplicationId!.Value, req.AadhaarLast4 ?? "");
+            var mismatch = Result<ApplicationDetailDto>.Failure("Application number and Aadhaar digits do not match.");
 
-            if (!allowed)
-                return NotFound(Result<ApplicationDetailDto>.Failure("Application number and Aadhaar digits do not match."));
+            if (req.ApplicationId is not long applicationId)
+                return NotFound(mismatch);
 
-            var result = await newRegistrationRepository.GetApplicationDetailAsync(req.ApplicationId!.Value);
+            var key = $"detail-fail:{applicationId}";
+            var failures = cache.Get<int>(key);
+            if (failures >= 5)
+                return NotFound(Result<ApplicationDetailDto>.Failure("Too many wrong attempts. Try again after 15 minutes."));
+
+            if (!await newRegistrationRepository.ApplicationMatchesLast4Async(applicationId, req.AadhaarLast4 ?? ""))
+            {
+                cache.Set(key, failures + 1, TimeSpan.FromMinutes(15));
+                return NotFound(mismatch);
+            }
+
+            var result = await newRegistrationRepository.GetApplicationDetailAsync(applicationId);
             return result.IsSuccess ? Ok(result) : NotFound(result);
         }
     }

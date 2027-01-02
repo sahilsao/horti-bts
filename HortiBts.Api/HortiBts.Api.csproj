@@ -13,14 +13,17 @@
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
 		<PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
-		<PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.25.0" />
-		<PackageReference Include="MySqlConnector" Version="3.0.0" />
+		<PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.26.0" />
+		<PackageReference Include="MySqlConnector" Version="3.1.1" />
 		<PackageReference Include="Scalar.AspNetCore" Version="3.6.0" />
-		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
+		<PackageReference Include="SkiaSharp" Version="4.159.0" />
+		<PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
+		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.26.0" />
 	</ItemGroup>
 
 	<ItemGroup>
 	  <ProjectReference Include="..\HortiBts.Shared\HortiBts.Shared.csproj" />
+	   <EmbeddedResource Include="wwwroot\fonts\captcha.ttf" LogicalName="captcha.ttf" />
 	</ItemGroup>
 	<ItemGroup>
 		<Watch Remove="wwwroot\docs\**\*" />

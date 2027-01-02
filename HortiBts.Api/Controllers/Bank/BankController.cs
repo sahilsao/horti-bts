@@ -1,10 +1,12 @@
 ﻿using HortiBts.Api.Repositories.Bank;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace HortiBts.Api.Controllers.Bank
 {
     [Route("api/bank")]
     [ApiController]
+    [AllowAnonymous]
     public class BankController(BankRepository bankRepository) : ControllerBase
     {
         [HttpGet("all")]

@@ -9,7 +9,7 @@ public class SchemeWiseOldBeneficiaryApplicationApiService(HttpClient http)
     {
         try
         {
-            var response = await http.GetAsync("api/district/scheme-wise-old-beneficiaries-applications?schemeId=" + schemeId + "&districtCode=" + districtCode + "&financialYear=" + financialYear);
+            var response = await http.GetAsync("api/old-application-verification/scheme-wise-old-beneficiaries-applications?schemeId=" + schemeId + "&districtCode=" + districtCode + "&financialYear=" + financialYear);
             return await ApiResultHelper.ReadResultAsync<List<SchemeWiseOldBeneficiaryApplicationListDto>>(response);
         }
         catch (Exception ex)

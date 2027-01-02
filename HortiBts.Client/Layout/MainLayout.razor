@@ -8,7 +8,6 @@
 
 @inject LanguageService Lang
 @inject AuthenticationApiService AuthService
-@inject LoginHistoryApiService LoginHistoryService
 @inject LocalStorageService Storage
 @inject NavigationManager Nav
 @inject IDialogService DialogService
@@ -241,16 +240,7 @@
             cancelText: Lang.Text("Cancel", "रद्द करें"));
 
         if (result == true)
-        {
-            var active = await LoginHistoryService.GetActiveLoginAsync(
-                Convert.ToInt16(_currentUser.UserId),
-                Convert.ToInt16(_currentUser.UserType).ToString());
-
-            if (active.IsSuccess && active.Data?.LoginHistoryId is long loginHistoryId)
-            {
-                await LoginHistoryService.LogoutAsync(loginHistoryId);
-            }
-
+        {            
             await AuthService.LogoutAsync();
             Nav.NavigateTo("login", replace: true);
         }

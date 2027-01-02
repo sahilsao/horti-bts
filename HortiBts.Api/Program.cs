@@ -1,4 +1,7 @@
 using Dapper;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 using HortiBts.Api.Data;
 using HortiBts.Api.Repositories.AddBeneficiaryGrant;
 using HortiBts.Api.Repositories.ApplicationVerification.NewApplication;
@@ -155,35 +158,19 @@ builder.Services.AddScoped<InvalidWordsRepository>();
 builder.Services.AddScoped<NewRegistrationRepository>();
 builder.Services.AddScoped<LandVerificationService>();
 
-// CORS: required because the Blazor client is a STANDALONE app (separate origin),
-// not hosted by this server project. Update the origin list for your actual client URLs.
-const string BtsClientCorsPolicy = "HortiBtsClient";
-const string PublicClientCorsPolicy = "HortiPublicClient";
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy(BtsClientCorsPolicy, policy =>
-    {
-        policy.WithOrigins(
-                "http://localhost:5032",               // local Blazor dev server -- confirm your actual port
-                "https://cghorticulture.gov.in",
-                "https://www.cghorticulture.gov.in")     // production client origin, once deployed
-              .AllowAnyHeader()
-              .AllowAnyMethod();
-    });
+const string CorsPolicy = "HortiClients";
+List<string> origins = ["https://cghorticulture.gov.in", "https://www.cghorticulture.gov.in"];
+if (builder.Environment.IsDevelopment())
+    origins.AddRange(["http://localhost:5032", "http://localhost:5066"]);
 
-    options.AddPolicy(PublicClientCorsPolicy, policy =>
-    {
-        policy
-            .WithOrigins(
-                "http://localhost:5066",               // local Blazor dev server -- confirm your actual port
-                "https://cghorticulture.gov.in",
-                "https://www.cghorticulture.gov.in")
-            .AllowAnyHeader()
-            .AllowAnyMethod();
-    });
-});
+builder.Services.AddCors(o => o.AddPolicy(CorsPolicy, p =>
+    p.WithOrigins([.. origins]).AllowAnyHeader().AllowAnyMethod()));
 
 var jwtSection = builder.Configuration.GetSection("Jwt");
+var jwtKey = jwtSection["Key"];
+if (string.IsNullOrEmpty(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
+    throw new InvalidOperationException("Jwt:Key must be at least 32 bytes.");
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -195,32 +182,67 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             ValidIssuer = jwtSection["Issuer"],
             ValidAudience = jwtSection["Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSection["Key"]!))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            ClockSkew = TimeSpan.FromSeconds(30)
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(o =>
+    o.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build());
+
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 20,
+            Window = TimeSpan.FromMinutes(1)
+        }));
+    o.AddPolicy("lookup", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 10,
+            Window = TimeSpan.FromMinutes(1)
+        }));
+});
 
 var app = builder.Build();
 app.UseExceptionHandler();
 
-// Configure the HTTP request pipeline.
+app.Use(async (ctx, next) =>
+{
+    ctx.Response.OnStarting(() =>
+    {
+        var h = ctx.Response.Headers;
+        h["X-Content-Type-Options"] = "nosniff";
+        h["X-Frame-Options"] = "DENY";
+        h["Referrer-Policy"] = "no-referrer";
+        h["Cache-Control"] = "no-store";
+        return Task.CompletedTask;
+    });
+    await next();
+});
+
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.MapScalarApiReference(); // default route: /scalar/v1
+    app.MapOpenApi().AllowAnonymous();
+    app.MapScalarApiReference().AllowAnonymous();
 }
-
-if (!app.Environment.IsDevelopment())
+else
 {
+    app.UseHsts();
     app.UseHttpsRedirection();
 }
 
 app.UseStaticFiles();
-app.UseCors(BtsClientCorsPolicy);
-app.UseCors(PublicClientCorsPolicy);
-
-app.UseAuthentication(); // will start doing something once JWT is added
+app.UseCors(CorsPolicy);
+app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapControllers();
 app.Run();

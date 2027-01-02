@@ -2,12 +2,14 @@
 using HortiBts.Api.Services.Soil;
 using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.Soil;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.Soil;
 
 [Route("api")]
 [ApiController]
+[AllowAnonymous]
 public sealed class SoilDetailsController(SoilDetailsService service) : ControllerBase
 {
     // Existing: ownership / land details

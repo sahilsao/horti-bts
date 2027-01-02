@@ -55,7 +55,7 @@ namespace HortiBts.Api.Repositories.Authentication
                 UserId = userId,
                 UserType = userType,
                 LoginHistoryId = loginHistoryId,
-                Jwt = jwt,
+                Jwt = string.Empty,
                 Browser = browser
             });
         }
@@ -73,6 +73,15 @@ namespace HortiBts.Api.Repositories.Authentication
 
             await connection.ExecuteAsync(sql,
                 new { LoginHistoryId = loginHistoryId });
+        }
+
+        public async Task CloseAllAsync(int userId)
+        {
+            using var connection = dbFactory.CreateConnection(HortiDb.Bts);
+
+            await connection.ExecuteAsync(
+                "UPDATE login_history SET status = 0, time_out = NOW() WHERE user_id = @UserId AND status = 1",
+                new { UserId = userId });
         }
 
         public async Task<LoginHistoryRecord?> GetActiveLoginAsync(int userId, string userType)

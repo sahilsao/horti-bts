@@ -24,6 +24,7 @@ namespace HortiBts.Api.Repositories.Authentication
 
             var newHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
             await connection.ExecuteAsync(updateSql, new { NewPassword = newHash, UserId = userId, ClientIp = clientIp });
+
             return PasswordUpdateResult.Success;
         }
 
@@ -71,11 +72,12 @@ namespace HortiBts.Api.Repositories.Authentication
             const string updateSql = "UPDATE tbl_login SET password = @NewPassword, password_flag = 1, ipaddress = @ClientIp, updated_at = CURRENT_TIMESTAMP WHERE district_code = @UserId AND department_code = 3 AND usertype = 13";
 
             using var connection = dbFactory.CreateConnection(HortiDb.Bts);
-            var exists = await connection.QuerySingleOrDefaultAsync<string>(fetchSql, new { UserId = userId });
+            var clientIp = IpAddressHelper.GetClientIp(httpContextAccessor);
+            var exists = await connection.QuerySingleOrDefaultAsync<string>(fetchSql, new { UserId = userId, ClientIp = clientIp });
             if (exists is null) return PasswordUpdateResult.UserNotFound;
 
             var newHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
-            await connection.ExecuteAsync(updateSql, new { NewPassword = newHash, UserId = userId });
+            await connection.ExecuteAsync(updateSql, new { NewPassword = newHash, UserId = userId, ClientIp = clientIp });
             return PasswordUpdateResult.Success;
         }
     }

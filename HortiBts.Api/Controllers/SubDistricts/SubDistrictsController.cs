@@ -1,10 +1,12 @@
 ﻿using HortiBts.Api.Repositories.SubDistricts;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace HortiBts.Api.Controllers.SubDistricts
 {
     [Route("api/sub-districts-from-district")]
     [ApiController]
+    [AllowAnonymous]
     public class SubDistrictsController(SubDistrictsRepository subDistrictRepository) : ControllerBase
     {
         [HttpGet]

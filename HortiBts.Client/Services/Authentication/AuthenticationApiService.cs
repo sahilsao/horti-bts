@@ -9,7 +9,7 @@ namespace HortiBts.Client.Services.Authentication
     {
         private readonly TokenAuthenticationStateProvider _authStateProvider = (TokenAuthenticationStateProvider)authStateProvider;
 
-        public async Task<Result<LoginResponseDto>> LoginAsync(LoginType loginType, string userId, string password, string captchaId, string captchaInput)
+        public async Task<Result<LoginResponseDto>> LoginAsync(LoginType loginType, string userId, string password, string captchaId, string captchaInput, bool forceLogin = false)
         {
             try
             {
@@ -19,8 +19,12 @@ namespace HortiBts.Client.Services.Authentication
                     UserId = userId,
                     Password = password,
                     CaptchaId = captchaId,
-                    CaptchaInput = captchaInput
+                    CaptchaInput = captchaInput,
+                    ForceLogin = forceLogin
                 });
+                if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+                    return Result<LoginResponseDto>.Failure("ALREADY_LOGGED_IN");
+
                 if (!response.IsSuccessStatusCode)
                 {
                     var error = await response.Content.ReadAsStringAsync();

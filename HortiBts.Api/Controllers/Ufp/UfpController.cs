@@ -2,6 +2,8 @@ using HortiBts.Api.Services.Ufp;
 using HortiBts.Shared.Common;
 using HortiBts.Shared.Dtos.Ufp;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace HortiBts.Api.Controllers.Ufp;
 
@@ -12,6 +14,8 @@ public sealed class UfpController(UfpService ufpService) : ControllerBase
     [HttpPost("farmer-details-by-aadhaar")]
     [EndpointSummary("Get farmer details by Aadhaar")]
     [EndpointDescription("Fetches farmer details from the UFP API using Aadhaar number.")]
+    [AllowAnonymous]
+    [EnableRateLimiting("lookup")]
     public async Task<IActionResult> GetFarmerDataByAadhaar([FromBody] FarmerAadhaarRequest request, CancellationToken ct)
     {
         if (!DataEncoder.TryDecode(request.AadhaarNo, out var aadhaar))

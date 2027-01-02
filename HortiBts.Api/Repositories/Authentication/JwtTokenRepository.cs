@@ -16,9 +16,9 @@ namespace HortiBts.Api.Repositories.Authentication
             var key = jwtSection["Key"]!;
             var issuer = jwtSection["Issuer"]!;
             var audience = jwtSection["Audience"]!;
-            var expiryHours = double.Parse(jwtSection["ExpiryHours"] ?? "8");
+            var expiryMinutes = double.Parse(jwtSection["ExpiryMinutes"] ?? "15");
 
-            var expires = DateTime.UtcNow.AddHours(expiryHours);
+            var expires = DateTime.UtcNow.AddMinutes(expiryMinutes);
 
             var loginHistoryId = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
@@ -66,7 +66,7 @@ namespace HortiBts.Api.Repositories.Authentication
         {
             var bytes = RandomNumberGenerator.GetBytes(64);
             var token = Convert.ToBase64String(bytes);
-            var expires = DateTime.UtcNow.AddDays(7);
+            var expires = DateTime.UtcNow.AddHours(10);
             return (token, expires);
         }
 
@@ -79,7 +79,7 @@ namespace HortiBts.Api.Repositories.Authentication
                 1 => "District",
                 12 => "RHEO",
                 3 => "RHEO",
-                _ => "User"
+                _ => throw new InvalidOperationException("Unsupported user type.")
             };
         }
     }

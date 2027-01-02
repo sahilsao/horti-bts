@@ -1,4 +1,5 @@
 ﻿using HortiBts.Api.Repositories.FinancialYears;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.FinancialYears
@@ -10,6 +11,7 @@ namespace HortiBts.Api.Controllers.FinancialYears
         [HttpGet("all")]
         [EndpointSummary("Get all financial years")]
         [EndpointDescription("Retrieves the all financial years.")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetForReport()
         {
             var result = await repository.GetFYearForReportAsync();

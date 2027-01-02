@@ -1,10 +1,12 @@
 ﻿using HortiBts.Api.Repositories.Crop;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HortiBts.Api.Controllers.Crop
 {
     [Route("api/crop")]
     [ApiController]
+    [AllowAnonymous]
     public class CropController(CropRepository CropRepository) : ControllerBase
     {
         [HttpGet("crop-categories")]

@@ -1,11 +1,13 @@
 ﻿using HortiBts.Api.Repositories.Notices;
 using HortiBts.Shared.Dtos.Notices;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace HortiBts.Api.Controllers.Notices;
 
-[ApiController]
 [Route("api/notices")]
+[ApiController]
+[AllowAnonymous]
 public class NoticeDocsController(NoticeDocRepository repository) : ControllerBase
 {
     [HttpGet("{noticeId}/documents")]

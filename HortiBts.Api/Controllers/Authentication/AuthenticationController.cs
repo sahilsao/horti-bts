@@ -2,6 +2,7 @@
 using HortiBts.Shared.Dtos.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace HortiBts.Api.Controllers.Authentication;
 
@@ -11,6 +12,7 @@ public class AuthenticationController(AuthenticationRepository AuthenticationRep
 {
     [HttpPost("login")]
     [AllowAnonymous]
+    [EnableRateLimiting("login")]
     [EndpointSummary("User login")]
     [EndpointDescription("Authenticates a user using their login type, user ID, and password, and returns authentication tokens on successful login.")]
     public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
@@ -21,7 +23,14 @@ public class AuthenticationController(AuthenticationRepository AuthenticationRep
         var result = await AuthenticationRepository.LoginAsync(
             request.LoginType,
             request.UserId,
-            request.Password);
+            request.Password,
+            request.ForceLogin);
+
+        if (result.Error == AuthenticationRepository.AlreadyLoggedIn)
+        {
+            captcha.Restore(request.CaptchaId!, request.CaptchaInput!); // password was correct
+            return Conflict();
+        }
 
         return result.IsSuccess
             ? Ok(result.Data)

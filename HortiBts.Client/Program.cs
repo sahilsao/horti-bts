@@ -99,13 +99,13 @@ builder.Services.AddHttpClient("Api", client =>
 
 builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("Api"));
 
+builder.Services.AddHttpClient("Api.Refresh", client =>
+    client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"] ?? "http://localhost:5170"));
+
 builder.Services.AddSingleton<LanguageService>();
 
 // ── Feature Services (Master Data) — API-backed implementations
 builder.Services.AddScoped<SoilDetailsApiService>();
-
-// Authentication and Authorization Related
-builder.Services.AddScoped<LoginHistoryApiService>();
 
 // Common Related
 builder.Services.AddScoped<CaptchaApiService>();
